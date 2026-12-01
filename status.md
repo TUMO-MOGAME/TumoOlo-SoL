@@ -21,6 +21,29 @@ Clash: X Layer TapeOut is due Fri 4 Dec at 18:00 SAST.
   - ~0.03 SOL per market (create, seed and ATAs). The faucet is `POST https://pm-amm-devnet.vercel.app/api/faucet {wallet}`.
   - The pm-AMM source is in `anchor/programs/pm_amm/` in the repo (MIT). `initialize_market`: the authority signs and
     pays for the market, mints, vault and 2 Metaplex metadata accounts. `resolve_market` checks only the authority and `now >= end_ts`.
+- 1 Dec, day 1 step 3 (spike 1: CPI with a PDA authority) ✅ **PASS**
+  - Program `nearcast_resolver` (Anchor 1.2.2, `declare_program!(pm_amm)` from the real IDL) deployed on devnet:
+    **`CCxdxnma6mLeYWMSDPdbqa4wnf97WgksUDfABvu9iVUX`**. Authority PDA `["authority"]` = `DY4x2ZX26Y1BP7aZ86wVfxw3fu3cGjKVkXvJHHM3Mymj`
+    (data-less, SOL-funded; pays rent and signs by `invoke_signed`).
+  - `create_market`: hashes `market_id` on-chain (`sha256("nearcast:market:v1"|city|0|metric|threshold|date)[..8]`) and requires the
+    pm-AMM market PDA to match. It then CPIs `initialize_market` (PDA as authority and payer) and `deposit_liquidity` (from the creator)
+    in one instruction, and creates the PDA's mUSDC ATA, which collects the creator fees. Swaps need that account to exist.
+  - `resolve_market`: for the spike only, the market's creator picks the side after `end_ts`, then the CPI is signed by the PDA. Spike 2 replaces this with the oracle check.
+  - 13 LiteSVM tests pass, run against the pm-AMM and Metaplex `.so` files dumped from devnet. They cover:
+    - the PDA is the authority, and the market is seeded in the same instruction
+    - resolving: not before `end_ts`, not by a stranger, not directly on pm-AMM (Unauthorized), not twice
+    - ids: the id must match the hash, a duplicate question fails, a squatted id is never adopted
+    - inputs: mUSDC only, the minimum seed, the city length
+    - id hash stability, and a repo-wide guard against the mainnet USDC mint
+  - Devnet run (`spikes/pm-amm-quickstart/resolver-flow.cjs` → `resolver-results.json`): market `4UonzwBhxUCfwmED9kKrvt3XU2JvFrB9964xbt95wcfJ`,
+    create `5ihmfUS5…WahE`, buy `5b6CwyMk…pA5Q`, resolve-by-CPI `EStnYxyz…ZT`, claim `3CYohpJ5…3TwDh`.
+  - Build gotchas:
+    - Use the Anchor template's pinned `Cargo.lock` (LiteSVM 0.15 only resolves with it) and toolchain 1.89.
+    - Build in the WSL mirror (`scripts/wsl-sync.sh` → `~/nearcast-build`); the program keypair lives there, with a backup in `~/nearcast-home/keys`.
+    - `anchor deploy`'s IDL upload fails under WSL (it calls a Windows tool). Harmless: clients use `idls/nearcast_resolver.json`.
+    - In Anchor 1.x, `CpiContext::new` takes the program id (a `Pubkey`).
+  - Squatting: anyone can create a pm-AMM market at our hashed id first. That only blocks the question (DoS); it never hijacks it,
+    because our rule account is never created for a market whose authority isn't our PDA. Day 2: add a salt or nonce if this matters.
 - 1 Dec: research (3 passes) → research.md; plan updated (FX via Switchboard+Frankfurter not Pyth; no Blinks; Phantom embedded wallet; PDA authority must be SOL-funded; hash ids; fallback side). START-PROMPT.md written.
 - 1 Dec: read the hackathon page and the pm-AMM docs. Wrote plan.md, submission.md and this file.
 

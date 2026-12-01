@@ -1,0 +1,15 @@
+{
+  "steps": {
+    "fundAuthority": "3eogZ34ez1VLfBYViJdso4LdrXEbEdPwh2DZMrXQRjtqbmJGPtr641hqdVtPAQseHhmmWjJ6A5Pt1WPaVfFzLSpQ",
+    "create": "5ihmfUS5KJXTuECF2WgVMzXyPKyKfCsgG2YhiR9AMvmiZui74mcqYLvk6g5yqaADNAeNGPhGkH89sWSPgqf9WahE",
+    "buy": "5b6CwyMkSaVqCxpat9X712r3BshYKTUHiyVRbdDFnsT4jhSYLgiX2EzQUSuyRue12HVSYDo6yyYr4EJuAyF4pA5Q",
+    "resolve": "EStnYxyziejspHTrWWn7YNh62MnjBaAzV8h1otLxBM3cPBBPyga2DsJuw9pVBBLGtmfBdXou8ACCd9c3z6oC6ZT",
+    "claim": "3CYohpJ5wDfCzWyHbNa3VAtCW9MAWdfKTUnaTM1YKK3qTUygNdYM8e2p1rbgEtYGoBr9hZqnUnmUFYvomQi3TwDh"
+  },
+  "program": "CCxdxnma6mLeYWMSDPdbqa4wnf97WgksUDfABvu9iVUX",
+  "authority": "DY4x2ZX26Y1BP7aZ86wVfxw3fu3cGjKVkXvJHHM3Mymj",
+  "marketId": "3273782795531005121",
+  "pmMarket": "4UonzwBhxUCfwmED9kKrvt3XU2JvFrB9964xbt95wcfJ",
+  "marketAuthority": "DY4x2ZX26Y1BP7aZ86wVfxw3fu3cGjKVkXvJHHM3Mymj",
+  "resolved": true
+}
