@@ -1,3 +1,5 @@
+// HISTORICAL (spike 1, 1 Dec): ran against the first deploy, whose creator-gated resolve_market has since been removed.
+// The program now resolves only by rule (settle from a reading, or resolve_fallback). Kept as evidence; do not rerun.
 // Day-1 spike 1 on devnet: our resolver program creates + seeds a pm-AMM market by CPI with its
 // ["authority"] PDA, a trader buys YES, then our program resolves it by CPI (invoke_signed), then claim.
 //

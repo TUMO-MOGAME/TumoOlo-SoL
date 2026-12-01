@@ -4,11 +4,12 @@
 //! market authority and payer, so no person holds the key that decides a market. Market ids are a
 //! hash of the question, and the market is created and seeded in one instruction.
 //!
-//! Spike 1 scope: create + seed + resolve by CPI. The oracle check (Switchboard quote) replaces the
-//! creator-gated `resolve_market` in spike 2.
+//! Markets resolve only by rule: from a reading (settle, oracle or keeper route, next) or, if no reading
+//! arrives in time, to the fallback side declared at creation. No person ever chooses the winning side.
 
 pub mod constants;
 pub mod error;
+pub mod events;
 pub mod instructions;
 pub mod state;
 
@@ -30,7 +31,7 @@ pub mod nearcast_resolver {
         instructions::create_market::handle_create_market(ctx, args)
     }
 
-    pub fn resolve_market(ctx: Context<ResolveMarket>, yes_wins: bool) -> Result<()> {
-        instructions::resolve_market::handle_resolve_market(ctx, yes_wins)
+    pub fn resolve_fallback(ctx: Context<ResolveFallback>) -> Result<()> {
+        instructions::resolve_fallback::handle_resolve_fallback(ctx)
     }
 }

@@ -1,4 +1,4 @@
-//! Spike 1: our program creates, seeds and resolves a real pm-AMM market by CPI with a PDA authority.
+//! Our program creates, seeds and resolves real pm-AMM markets by CPI with a PDA authority, by rule only.
 //! Runs in LiteSVM against the pm-AMM and Metaplex programs dumped from devnet
 //! (`scripts/dump-fixtures.sh`), the pattern from gabchess/worldcup-pari-market (MIT).
 
@@ -11,7 +11,11 @@ use {
     base64::Engine,
     litesvm::LiteSVM,
     nearcast_resolver::{
-        constants::*, instructions::CreateMarketArgs, pm_amm, state::market_id, MarketRule,
+        constants::*,
+        instructions::CreateMarketArgs,
+        pm_amm,
+        state::{market_id, Comparison, Metric, RuleStatus},
+        MarketRule,
     },
     solana_account::Account,
     solana_clock::Clock,
@@ -128,17 +132,31 @@ fn send(svm: &mut LiteSVM, ix: Instruction, signers: &[&Keypair]) -> Result<Vec<
     }
 }
 
+const END: i64 = NOW + 600;
+const SETTLE_AFTER: i64 = END + 6 * 3600;
+const FEED: [u8; 32] = [7u8; 32];
+
 fn args(city: &str, end_ts: i64) -> CreateMarketArgs {
     CreateMarketArgs {
         city: city.to_string(),
-        metric: 1, // rain mm
-        threshold: 5,
+        lat_e2: -129,
+        lon_e2: 3682,
+        metric: Metric::RainMm,
+        comparison: Comparison::AtLeast,
+        threshold_e2: 500,
         date: 20261204,
         end_ts,
+        settle_after: end_ts + 6 * 3600,
+        feed_hash: FEED,
+        fallback_yes: false,
         name: format!("Rain in {city} on Fri 4 Dec?"),
         initial_price_bps: 5000,
         seed_amount: 50 * USDC,
     }
+}
+
+fn id_of(a: &CreateMarketArgs) -> u64 {
+    market_id(&a.city, a.metric, a.comparison, a.threshold_e2, a.date)
 }
 
 fn pm_market_for(id: u64) -> Pubkey {
@@ -189,19 +207,27 @@ fn create_ix(env: &Env, a: CreateMarketArgs, pm_market: Pubkey, mint: Pubkey) ->
     )
 }
 
-fn resolve_ix(authority: Pubkey, resolver: Pubkey, pm_market: Pubkey, yes_wins: bool) -> Instruction {
+fn fallback_ix(authority: Pubkey, caller: Pubkey, pm_market: Pubkey) -> Instruction {
     Instruction::new_with_bytes(
         nearcast_resolver::id(),
-        &nearcast_resolver::instruction::ResolveMarket { yes_wins }.data(),
-        nearcast_resolver::accounts::ResolveMarket {
-            resolver,
+        &nearcast_resolver::instruction::ResolveFallback {}.data(),
+        nearcast_resolver::accounts::ResolveFallback {
+            caller,
             authority,
-            rule: Pubkey::find_program_address(&[RULE_SEED, pm_market.as_ref()], &nearcast_resolver::id()).0,
+            rule: rule_pda(&pm_market),
             pm_market,
             pm_amm_program: pm_amm::ID,
         }
         .to_account_metas(None),
     )
+}
+
+fn rule_pda(pm_market: &Pubkey) -> Pubkey {
+    Pubkey::find_program_address(&[RULE_SEED, pm_market.as_ref()], &nearcast_resolver::id()).0
+}
+
+fn read_rule(svm: &LiteSVM, pm_market: &Pubkey) -> MarketRule {
+    MarketRule::try_deserialize(&mut svm.get_account(&rule_pda(pm_market)).unwrap().data.as_slice()).unwrap()
 }
 
 fn read_market(svm: &LiteSVM, pm_market: &Pubkey) -> pm_amm::accounts::Market {
@@ -210,23 +236,31 @@ fn read_market(svm: &LiteSVM, pm_market: &Pubkey) -> pm_amm::accounts::Market {
     pm_amm::accounts::Market::try_deserialize(&mut acc.data.as_slice()).unwrap()
 }
 
-fn create_default(env: &mut Env, city: &str) -> Pubkey {
-    let a = args(city, NOW + 600);
-    let pm_market = pm_market_for(market_id(&a.city, a.metric, a.threshold, a.date));
+fn try_create(env: &mut Env, a: CreateMarketArgs) -> Result<(Pubkey, Vec<String>), String> {
+    let pm_market = pm_market_for(id_of(&a));
     let ix = create_ix(env, a, pm_market, MUSDC_MINT);
     let c = env.creator.insecure_clone();
-    send(&mut env.svm, ix, &[&c]).expect("create_market");
-    pm_market
+    send(&mut env.svm, ix, &[&c]).map(|logs| (pm_market, logs))
 }
 
-// ---------- happy path ----------
+fn create_default(env: &mut Env, city: &str) -> Pubkey {
+    try_create(env, args(city, END)).expect("create_market").0
+}
+
+fn stranger(env: &mut Env) -> Keypair {
+    let k = Keypair::new();
+    env.svm.airdrop(&k.pubkey(), 1_000_000_000).unwrap();
+    k
+}
+
+// ---------- create: authority, seed, rule ----------
 
 #[test]
-fn creates_seeds_and_resolves_by_cpi_with_pda_authority() {
+fn creates_and_seeds_with_pda_authority_and_stores_the_rule() {
     let mut env = setup();
-    let a = args("Nairobi", NOW + 600);
-    let id = market_id(&a.city, a.metric, a.threshold, a.date);
-    let pm_market = create_default(&mut env, "Nairobi");
+    let a = args("Nairobi", END);
+    let id = id_of(&a);
+    let (pm_market, logs) = try_create(&mut env, a).unwrap();
 
     // Authority check: the pm-AMM market's authority is our PDA, not a person.
     let m = read_market(&env.svm, &pm_market);
@@ -239,12 +273,19 @@ fn creates_seeds_and_resolves_by_cpi_with_pda_authority() {
     let vault = env.svm.get_account(&m.vault).unwrap();
     assert_eq!(u64::from_le_bytes(vault.data[64..72].try_into().unwrap()), 50 * USDC);
 
-    // Our rule account mirrors the question.
-    let rule_pda = Pubkey::find_program_address(&[RULE_SEED, pm_market.as_ref()], &nearcast_resolver::id()).0;
-    let rule = MarketRule::try_deserialize(&mut env.svm.get_account(&rule_pda).unwrap().data.as_slice()).unwrap();
-    assert_eq!(rule.market_id, id);
-    assert_eq!(rule.city, "Nairobi");
-    assert_eq!(rule.end_ts, NOW + 600);
+    // The rule is stored exactly as asked.
+    let r = read_rule(&env.svm, &pm_market);
+    assert_eq!(r.market_id, id);
+    assert_eq!(r.city, "Nairobi");
+    assert_eq!((r.lat_e2, r.lon_e2), (-129, 3682));
+    assert_eq!(r.metric, Metric::RainMm);
+    assert_eq!(r.comparison, Comparison::AtLeast);
+    assert_eq!(r.threshold_e2, 500);
+    assert_eq!(r.end_ts, END);
+    assert_eq!(r.settle_after, SETTLE_AFTER);
+    assert_eq!(r.feed_hash, FEED);
+    assert!(!r.fallback_yes);
+    assert_eq!(r.status, RuleStatus::Open);
 
     // The PDA paid rent for the pm-AMM accounts and is still a data-less system account.
     let auth = env.svm.get_account(&env.authority).unwrap();
@@ -255,45 +296,85 @@ fn creates_seeds_and_resolves_by_cpi_with_pda_authority() {
     // The creator-fee account exists for the PDA (pm-AMM swaps need it).
     assert!(env.svm.get_account(&get_associated_token_address(&env.authority, &MUSDC_MINT)).is_some());
 
-    // Timing + resolve by CPI with invoke_signed.
-    set_time(&mut env.svm, NOW + 600);
-    let c = env.creator.insecure_clone();
-    send(&mut env.svm, resolve_ix(env.authority, c.pubkey(), pm_market, true), &[&c]).expect("resolve");
-    let m = read_market(&env.svm, &pm_market);
-    assert!(m.resolved);
+    // MarketCreated event emitted (indexed by /stats).
+    assert!(logs.iter().any(|l| l.starts_with("Program data:")), "{logs:?}");
 }
 
-// ---------- timing ----------
+// ---------- fallback: timing, side, permissionless, once ----------
 
 #[test]
-fn cannot_resolve_before_end_ts() {
+fn fallback_is_too_early_until_settle_after_plus_delay() {
     let mut env = setup();
     let pm_market = create_default(&mut env, "Lagos");
-    set_time(&mut env.svm, NOW + 599);
-    let c = env.creator.insecure_clone();
-    let err = send(&mut env.svm, resolve_ix(env.authority, c.pubkey(), pm_market, true), &[&c]).unwrap_err();
-    assert!(err.contains("TooEarly"), "{err}");
+    let s = stranger(&mut env);
+    for t in [END, SETTLE_AFTER, SETTLE_AFTER + FALLBACK_DELAY_SECS - 1] {
+        set_time(&mut env.svm, t);
+        let err = send(&mut env.svm, fallback_ix(env.authority, s.pubkey(), pm_market), &[&s]).unwrap_err();
+        assert!(err.contains("TooEarly"), "t={t}: {err}");
+    }
+}
+
+#[test]
+fn anyone_can_trigger_fallback_and_it_resolves_to_the_declared_side() {
+    let mut env = setup();
+    let mut a_no = args("Lima", END);
+    a_no.fallback_yes = false;
+    let mut a_yes = args("Lima", END);
+    a_yes.threshold_e2 = 600; // a different question
+    a_yes.fallback_yes = true;
+    let (m_no, _) = try_create(&mut env, a_no).unwrap();
+    let (m_yes, _) = try_create(&mut env, a_yes).unwrap();
+
+    set_time(&mut env.svm, SETTLE_AFTER + FALLBACK_DELAY_SECS);
+    let s = stranger(&mut env); // not the creator: fallback is permissionless
+    let logs = send(&mut env.svm, fallback_ix(env.authority, s.pubkey(), m_no), &[&s]).expect("fallback no");
+    send(&mut env.svm, fallback_ix(env.authority, s.pubkey(), m_yes), &[&s]).expect("fallback yes");
+
+    let (r_no, r_yes) = (read_rule(&env.svm, &m_no), read_rule(&env.svm, &m_yes));
+    assert_eq!(r_no.status, RuleStatus::FallbackResolved);
+    assert_eq!(r_yes.status, RuleStatus::FallbackResolved);
+    assert!(!r_no.yes_won);
+    assert!(r_yes.yes_won);
+
+    // pm-AMM agrees: both resolved, with different winning sides.
+    let (p_no, p_yes) = (read_market(&env.svm, &m_no), read_market(&env.svm, &m_yes));
+    assert!(p_no.resolved && p_yes.resolved);
+    assert_ne!(p_no.winning_side, p_yes.winning_side);
+    assert!(logs.iter().any(|l| l.starts_with("Program data:")), "MarketResolved event: {logs:?}");
+}
+
+#[test]
+fn fallback_only_once() {
+    let mut env = setup();
+    let pm_market = create_default(&mut env, "Accra");
+    set_time(&mut env.svm, SETTLE_AFTER + FALLBACK_DELAY_SECS);
+    let s = stranger(&mut env);
+    send(&mut env.svm, fallback_ix(env.authority, s.pubkey(), pm_market), &[&s]).unwrap();
+    let err = send(&mut env.svm, fallback_ix(env.authority, s.pubkey(), pm_market), &[&s]).unwrap_err();
+    assert!(err.contains("AlreadyResolved"), "{err}");
+}
+
+#[test]
+fn fallback_rejects_a_rule_for_another_market() {
+    let mut env = setup();
+    let m1 = create_default(&mut env, "Seoul");
+    let m2 = create_default(&mut env, "Tokyo");
+    set_time(&mut env.svm, SETTLE_AFTER + FALLBACK_DELAY_SECS);
+    let s = stranger(&mut env);
+    let mut ix = fallback_ix(env.authority, s.pubkey(), m1);
+    ix.accounts[2].pubkey = rule_pda(&m2); // m2's rule with m1's market
+    assert!(send(&mut env.svm, ix, &[&s]).is_err());
+    assert_eq!(read_rule(&env.svm, &m1).status, RuleStatus::Open);
 }
 
 // ---------- authority ----------
 
 #[test]
-fn stranger_cannot_resolve() {
-    let mut env = setup();
-    let pm_market = create_default(&mut env, "Lima");
-    set_time(&mut env.svm, NOW + 700);
-    let stranger = Keypair::new();
-    env.svm.airdrop(&stranger.pubkey(), 1_000_000_000).unwrap();
-    let err = send(&mut env.svm, resolve_ix(env.authority, stranger.pubkey(), pm_market, false), &[&stranger]).unwrap_err();
-    assert!(err.contains("NotCreator"), "{err}");
-}
-
-#[test]
 fn nobody_can_resolve_directly_on_pm_amm() {
     // Only our PDA is the authority, so a direct pm-AMM resolve_market by any person fails.
     let mut env = setup();
-    let pm_market = create_default(&mut env, "Seoul");
-    set_time(&mut env.svm, NOW + 700);
+    let pm_market = create_default(&mut env, "Berlin");
+    set_time(&mut env.svm, END + 100);
     let c = env.creator.insecure_clone();
     let ix = Instruction::new_with_bytes(
         pm_amm::ID,
@@ -304,24 +385,13 @@ fn nobody_can_resolve_directly_on_pm_amm() {
     assert!(err.contains("Unauthorized"), "{err}");
 }
 
-#[test]
-fn cannot_resolve_twice() {
-    let mut env = setup();
-    let pm_market = create_default(&mut env, "Accra");
-    set_time(&mut env.svm, NOW + 700);
-    let c = env.creator.insecure_clone();
-    send(&mut env.svm, resolve_ix(env.authority, c.pubkey(), pm_market, true), &[&c]).unwrap();
-    let err = send(&mut env.svm, resolve_ix(env.authority, c.pubkey(), pm_market, false), &[&c]).unwrap_err();
-    assert!(err.contains("AlreadyResolved"), "{err}");
-}
-
 // ---------- ids and squatting ----------
 
 #[test]
 fn market_account_must_match_hashed_id() {
     let mut env = setup();
-    let a = args("Cairo", NOW + 600);
-    let wrong = pm_market_for(market_id("Cairo", 1, 6, 20261204)); // a different threshold
+    let a = args("Cairo", END);
+    let wrong = pm_market_for(market_id("Cairo", Metric::RainMm, Comparison::AtLeast, 600, 20261204));
     let ix = create_ix(&env, a, wrong, MUSDC_MINT);
     let c = env.creator.insecure_clone();
     let err = send(&mut env.svm, ix, &[&c]).unwrap_err();
@@ -332,19 +402,15 @@ fn market_account_must_match_hashed_id() {
 fn same_question_cannot_be_created_twice() {
     let mut env = setup();
     create_default(&mut env, "Dhaka");
-    let a = args("Dhaka", NOW + 600);
-    let pm_market = pm_market_for(market_id(&a.city, a.metric, a.threshold, a.date));
-    let ix = create_ix(&env, a, pm_market, MUSDC_MINT);
-    let c = env.creator.insecure_clone();
-    assert!(send(&mut env.svm, ix, &[&c]).is_err());
+    assert!(try_create(&mut env, args("Dhaka", END)).is_err());
 }
 
 #[test]
 fn squatted_id_is_never_adopted() {
     // An attacker creates a pm-AMM market at our hashed id first, with themselves as authority.
     let mut env = setup();
-    let a = args("Manila", NOW + 600);
-    let id = market_id(&a.city, a.metric, a.threshold, a.date);
+    let a = args("Manila", END);
+    let id = id_of(&a);
     let pm_market = pm_market_for(id);
     let attacker = Keypair::new();
     env.svm.airdrop(&attacker.pubkey(), 5_000_000_000).unwrap();
@@ -352,13 +418,8 @@ fn squatted_id_is_never_adopted() {
     let no = Pubkey::find_program_address(&[b"no_mint", pm_market.as_ref()], &pm_amm::ID).0;
     let squat = Instruction::new_with_bytes(
         pm_amm::ID,
-        &pm_amm::client::args::InitializeMarket {
-            market_id: id,
-            end_ts: NOW + 600,
-            name: "squat".into(),
-            initial_price_bps: 5000,
-        }
-        .data(),
+        &pm_amm::client::args::InitializeMarket { market_id: id, end_ts: END, name: "squat".into(), initial_price_bps: 5000 }
+            .data(),
         pm_amm::client::accounts::InitializeMarket {
             authority: attacker.pubkey(),
             market: pm_market,
@@ -378,11 +439,8 @@ fn squatted_id_is_never_adopted() {
     send(&mut env.svm, squat, &[&attacker]).expect("attacker squats the id");
 
     // Our create fails (the id is taken), and no Nearcast rule ever points at the squatted market.
-    let ix = create_ix(&env, a, pm_market, MUSDC_MINT);
-    let c = env.creator.insecure_clone();
-    assert!(send(&mut env.svm, ix, &[&c]).is_err());
-    let rule_pda = Pubkey::find_program_address(&[RULE_SEED, pm_market.as_ref()], &nearcast_resolver::id()).0;
-    assert!(env.svm.get_account(&rule_pda).map_or(true, |a| a.data.is_empty()));
+    assert!(try_create(&mut env, a).is_err());
+    assert!(env.svm.get_account(&rule_pda(&pm_market)).map_or(true, |a| a.data.is_empty()));
     assert_eq!(read_market(&env.svm, &pm_market).authority, attacker.pubkey());
 }
 
@@ -395,45 +453,47 @@ fn rejects_any_mint_but_devnet_musdc() {
     let mainnet: Pubkey = ["EPjFWdd5", "AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"].concat().parse().unwrap();
     load_mint_at(&mut env.svm, mainnet);
     give_usdc(&mut env.svm, &mainnet, &env.creator.pubkey(), 1_000 * USDC);
-    let a = args("Mumbai", NOW + 600);
-    let pm_market = pm_market_for(market_id(&a.city, a.metric, a.threshold, a.date));
+    let a = args("Mumbai", END);
+    let pm_market = pm_market_for(id_of(&a));
     let ix = create_ix(&env, a, pm_market, mainnet);
     let c = env.creator.insecure_clone();
     let err = send(&mut env.svm, ix, &[&c]).unwrap_err();
     assert!(err.contains("WrongCollateral"), "{err}");
 }
 
+fn expect_create_error(mutate: impl FnOnce(&mut CreateMarketArgs), code: &str) {
+    let mut env = setup();
+    let mut a = args("Jakarta", END);
+    mutate(&mut a);
+    let err = try_create(&mut env, a).unwrap_err();
+    assert!(err.contains(code), "expected {code}: {err}");
+}
+
 #[test]
 fn rejects_tiny_seed() {
-    let mut env = setup();
-    let mut a = args("Jakarta", NOW + 600);
-    a.seed_amount = 9 * USDC;
-    let pm_market = pm_market_for(market_id(&a.city, a.metric, a.threshold, a.date));
-    let ix = create_ix(&env, a, pm_market, MUSDC_MINT);
-    let c = env.creator.insecure_clone();
-    let err = send(&mut env.svm, ix, &[&c]).unwrap_err();
-    assert!(err.contains("SeedTooSmall"), "{err}");
+    expect_create_error(|a| a.seed_amount = 9 * USDC, "SeedTooSmall");
 }
 
 #[test]
 fn rejects_bad_city() {
-    let mut env = setup();
-    let a = args(&"x".repeat(MAX_CITY_LEN + 1), NOW + 600);
-    let pm_market = pm_market_for(market_id(&a.city, a.metric, a.threshold, a.date));
-    let ix = create_ix(&env, a, pm_market, MUSDC_MINT);
-    let c = env.creator.insecure_clone();
-    let err = send(&mut env.svm, ix, &[&c]).unwrap_err();
-    assert!(err.contains("InvalidCity"), "{err}");
+    expect_create_error(|a| a.city = "x".repeat(MAX_CITY_LEN + 1), "InvalidCity");
+    expect_create_error(|a| a.city = String::new(), "InvalidCity");
 }
 
 #[test]
-fn market_id_is_stable_and_distinct() {
-    let a = market_id("Nairobi", 1, 5, 20261204);
-    assert_eq!(a, market_id("Nairobi", 1, 5, 20261204));
-    assert_ne!(a, market_id("Nairobi", 1, 5, 20261205));
-    assert_ne!(a, market_id("Nairobi", 2, 5, 20261204));
-    assert_ne!(a, market_id("Nairobi", 1, 6, 20261204));
-    assert_ne!(a, market_id("Nairobl", 1, 5, 20261204));
+fn rejects_out_of_range_coordinates() {
+    expect_create_error(|a| a.lat_e2 = 9001, "InvalidCoordinates");
+    expect_create_error(|a| a.lon_e2 = -18001, "InvalidCoordinates");
+}
+
+#[test]
+fn rejects_settle_after_before_trading_ends() {
+    expect_create_error(|a| a.settle_after = a.end_ts - 1, "InvalidSettleWindow");
+}
+
+#[test]
+fn rejects_settle_after_too_far_out() {
+    expect_create_error(|a| a.settle_after = a.end_ts + MAX_SETTLE_GAP_SECS + 1, "InvalidSettleWindow");
 }
 
 // ---------- repo guard ----------

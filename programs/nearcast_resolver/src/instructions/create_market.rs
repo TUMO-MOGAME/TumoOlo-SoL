@@ -7,17 +7,24 @@ use anchor_spl::{
 use crate::{
     constants::*,
     error::NearcastError,
+    events::MarketCreated,
     pm_amm::{self, program::PmAmm},
-    state::{market_id, MarketRule},
+    state::{market_id, Comparison, MarketRule, Metric, RuleStatus},
 };
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone)]
 pub struct CreateMarketArgs {
     pub city: String,
-    pub metric: u8,
-    pub threshold: i64,
+    pub lat_e2: i32,
+    pub lon_e2: i32,
+    pub metric: Metric,
+    pub comparison: Comparison,
+    pub threshold_e2: i64,
     pub date: u32,
     pub end_ts: i64,
+    pub settle_after: i64,
+    pub feed_hash: [u8; 32],
+    pub fallback_yes: bool,
     pub name: String,
     pub initial_price_bps: u16,
     pub seed_amount: u64,
@@ -96,9 +103,18 @@ pub fn handle_create_market(ctx: Context<CreateMarket>, args: CreateMarketArgs) 
         NearcastError::InvalidCity
     );
     require!(args.seed_amount >= MIN_SEED_AMOUNT, NearcastError::SeedTooSmall);
+    require!(
+        (-9000..=9000).contains(&args.lat_e2) && (-18000..=18000).contains(&args.lon_e2),
+        NearcastError::InvalidCoordinates
+    );
+    require!(
+        args.settle_after >= args.end_ts
+            && args.settle_after - args.end_ts <= MAX_SETTLE_GAP_SECS,
+        NearcastError::InvalidSettleWindow
+    );
 
     // The pm-AMM market PDA must be the one for the hashed question, so ids can't be picked freely.
-    let id = market_id(&args.city, args.metric, args.threshold, args.date);
+    let id = market_id(&args.city, args.metric, args.comparison, args.threshold_e2, args.date);
     let (expected, _) =
         Pubkey::find_program_address(&[PM_MARKET_SEED, &id.to_le_bytes()], &pm_amm::ID);
     require_keys_eq!(expected, ctx.accounts.pm_market.key(), NearcastError::MarketIdMismatch);
@@ -156,11 +172,31 @@ pub fn handle_create_market(ctx: Context<CreateMarket>, args: CreateMarketArgs) 
     rule.market_id = id;
     rule.creator = ctx.accounts.creator.key();
     rule.city = args.city;
+    rule.lat_e2 = args.lat_e2;
+    rule.lon_e2 = args.lon_e2;
     rule.metric = args.metric;
-    rule.threshold = args.threshold;
+    rule.comparison = args.comparison;
+    rule.threshold_e2 = args.threshold_e2;
     rule.date = args.date;
     rule.end_ts = args.end_ts;
-    rule.resolved = false;
+    rule.settle_after = args.settle_after;
+    rule.feed_hash = args.feed_hash;
+    rule.fallback_yes = args.fallback_yes;
+    rule.status = RuleStatus::Open;
+    rule.settled_value_e2 = 0;
+    rule.yes_won = false;
     rule.bump = ctx.bumps.rule;
+
+    emit!(MarketCreated {
+        pm_market: rule.pm_market,
+        market_id: id,
+        creator: rule.creator,
+        metric: rule.metric,
+        comparison: rule.comparison,
+        threshold_e2: rule.threshold_e2,
+        date: rule.date,
+        settle_after: rule.settle_after,
+        fallback_yes: rule.fallback_yes,
+    });
     Ok(())
 }

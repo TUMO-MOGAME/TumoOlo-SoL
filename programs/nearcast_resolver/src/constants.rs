@@ -7,7 +7,7 @@ pub const RULE_SEED: &[u8] = b"rule";
 /// pm-AMM's market PDA seed: `["market", market_id.to_le_bytes()]`.
 pub const PM_MARKET_SEED: &[u8] = b"market";
 /// Domain separator for market ids.
-pub const MARKET_ID_DOMAIN: &[u8] = b"nearcast:market:v1";
+pub const MARKET_ID_DOMAIN: &[u8] = b"nearcast:market:v2";
 
 /// Devnet mock USDC (mUSDC). The only collateral this program accepts.
 /// pm-AMM mainnet shares the program id and holds real money, so the mint is pinned here.
@@ -20,3 +20,8 @@ pub const METAPLEX_PROGRAM_ID: Pubkey = pubkey!("metaqbxxUerdq28cj1RbAWkYQm3ybzj
 pub const MIN_SEED_AMOUNT: u64 = 10_000_000;
 /// Longest city label stored on-chain.
 pub const MAX_CITY_LEN: usize = 32;
+
+/// If no reading settles a market within this long after `settle_after`, anyone may resolve it to its fallback side.
+pub const FALLBACK_DELAY_SECS: i64 = 3 * 24 * 60 * 60;
+/// `settle_after` may be at most this long after trading ends (keeps rules sane).
+pub const MAX_SETTLE_GAP_SECS: i64 = 7 * 24 * 60 * 60;

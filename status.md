@@ -63,6 +63,20 @@ Clash: X Layer TapeOut is due Fri 4 Dec at 18:00 SAST.
   - `pnpm test` (node:test) checks three things: a repo-wide mainnet-mint guard (the Rust guard can't see `app/`), that mUSDC is pinned,
     and that translation keys are a subset of en. Typecheck, lint and `next build` are clean.
     Smoke-tested: `/` → `/en`, Accept-Language fr → `/fr`, `/ar` is RTL.
+- 1 Dec, route-independent resolver work (day 2 pulled forward) ✅ (local build; not yet redeployed to devnet)
+  - `MarketRule` stores the full rule: city label and coordinates ×100, `Metric` (RainMm, TempMaxC, TempMinC, FxPerUsd),
+    `Comparison` (AtLeast = value ≥ threshold; Below = value < threshold), threshold ×100, date, `end_ts`, `settle_after`,
+    `feed_hash` (pinned job), `fallback_yes`, status (Open / Settled / FallbackResolved), settled value and outcome.
+    The id hash (v2) now includes the comparison.
+  - Create checks: coordinates in range; `end_ts ≤ settle_after ≤ end_ts + 7 days`.
+  - `resolve_fallback`: anyone may call it once `now ≥ settle_after + 3 days`; it resolves to the declared side, once only.
+  - The creator-gated `resolve_market` from spike 1 is **removed**: no person can pick a winner.
+  - All resolution goes through `cpi_resolve` (PDA-signed).
+  - `decide(value_e18, threshold_e2, cmp)` is pure integer maths, shared by both settle routes.
+  - Events `MarketCreated` and `MarketResolved` feed /stats.
+  - Tests: 5 unit tests (decide boundaries, negatives, ×100 conversion, id hash) and 16 LiteSVM tests (create and rule storage,
+    fallback timing, fallback sides, permissionless, once only, rule/market mismatch, no direct pm-AMM resolve, ids, squatting,
+    mUSDC, seed, city, coordinates, settle window, mainnet guard). All pass.
 - 1 Dec: pushed to https://github.com/TUMO-MOGAME/TumoOlo-SoL (public). History was scanned first: no keys, no `.env`, no mainnet mint.
 - 1 Dec: research (3 passes) → research.md; plan updated (FX via Switchboard+Frankfurter not Pyth; no Blinks; Phantom embedded wallet; PDA authority must be SOL-funded; hash ids; fallback side). START-PROMPT.md written.
 - 1 Dec: read the hackathon page and the pm-AMM docs. Wrote plan.md, submission.md and this file.

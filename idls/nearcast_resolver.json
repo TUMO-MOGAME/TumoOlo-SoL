@@ -240,20 +240,20 @@
       ]
     },
     {
-      "name": "resolve_market",
+      "name": "resolve_fallback",
       "discriminator": [
-        155,
-        23,
-        80,
-        173,
-        46,
-        74,
-        23,
-        239
+        51,
+        72,
+        4,
+        153,
+        63,
+        213,
+        145,
+        215
       ],
       "accounts": [
         {
-          "name": "resolver",
+          "name": "caller",
           "signer": true
         },
         {
@@ -310,12 +310,7 @@
           "address": "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y"
         }
       ],
-      "args": [
-        {
-          "name": "yes_wins",
-          "type": "bool"
-        }
-      ]
+      "args": []
     }
   ],
   "accounts": [
@@ -330,6 +325,34 @@
         173,
         88,
         159
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "MarketCreated",
+      "discriminator": [
+        88,
+        184,
+        130,
+        231,
+        226,
+        84,
+        6,
+        58
+      ]
+    },
+    {
+      "name": "MarketResolved",
+      "discriminator": [
+        89,
+        67,
+        230,
+        95,
+        143,
+        106,
+        199,
+        202
       ]
     }
   ],
@@ -356,21 +379,43 @@
     },
     {
       "code": 6004,
-      "name": "TooEarly",
-      "msg": "The market has not reached its end time"
+      "name": "InvalidCoordinates",
+      "msg": "Coordinates are out of range"
     },
     {
       "code": 6005,
-      "name": "NotCreator",
-      "msg": "Only the market creator may resolve during the spike"
+      "name": "InvalidSettleWindow",
+      "msg": "settle_after must be at or after end_ts, and within the allowed gap"
     },
     {
       "code": 6006,
+      "name": "TooEarly",
+      "msg": "Too early for this action"
+    },
+    {
+      "code": 6007,
       "name": "AlreadyResolved",
       "msg": "The market is already resolved"
     }
   ],
   "types": [
+    {
+      "name": "Comparison",
+      "docs": [
+        "How the reading is compared with the threshold to decide YES."
+      ],
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "AtLeast"
+          },
+          {
+            "name": "Below"
+          }
+        ]
+      }
+    },
     {
       "name": "CreateMarketArgs",
       "type": {
@@ -381,11 +426,31 @@
             "type": "string"
           },
           {
-            "name": "metric",
-            "type": "u8"
+            "name": "lat_e2",
+            "type": "i32"
           },
           {
-            "name": "threshold",
+            "name": "lon_e2",
+            "type": "i32"
+          },
+          {
+            "name": "metric",
+            "type": {
+              "defined": {
+                "name": "Metric"
+              }
+            }
+          },
+          {
+            "name": "comparison",
+            "type": {
+              "defined": {
+                "name": "Comparison"
+              }
+            }
+          },
+          {
+            "name": "threshold_e2",
             "type": "i64"
           },
           {
@@ -395,6 +460,23 @@
           {
             "name": "end_ts",
             "type": "i64"
+          },
+          {
+            "name": "settle_after",
+            "type": "i64"
+          },
+          {
+            "name": "feed_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "fallback_yes",
+            "type": "bool"
           },
           {
             "name": "name",
@@ -412,9 +494,96 @@
       }
     },
     {
+      "name": "MarketCreated",
+      "docs": [
+        "Emitted when a market is created. The /stats page and keeper index these from the chain."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pm_market",
+            "type": "pubkey"
+          },
+          {
+            "name": "market_id",
+            "type": "u64"
+          },
+          {
+            "name": "creator",
+            "type": "pubkey"
+          },
+          {
+            "name": "metric",
+            "type": {
+              "defined": {
+                "name": "Metric"
+              }
+            }
+          },
+          {
+            "name": "comparison",
+            "type": {
+              "defined": {
+                "name": "Comparison"
+              }
+            }
+          },
+          {
+            "name": "threshold_e2",
+            "type": "i64"
+          },
+          {
+            "name": "date",
+            "type": "u32"
+          },
+          {
+            "name": "settle_after",
+            "type": "i64"
+          },
+          {
+            "name": "fallback_yes",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MarketResolved",
+      "docs": [
+        "Emitted when a market is resolved, by a reading or by the fallback. Never by a person choosing a side."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "pm_market",
+            "type": "pubkey"
+          },
+          {
+            "name": "market_id",
+            "type": "u64"
+          },
+          {
+            "name": "yes_won",
+            "type": "bool"
+          },
+          {
+            "name": "by_fallback",
+            "type": "bool"
+          },
+          {
+            "name": "value_e2",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
       "name": "MarketRule",
       "docs": [
-        "The settlement rule for one pm-AMM market. Holds no personal data: a city label and a rule."
+        "The settlement rule for one pm-AMM market. Fixed at creation; nothing can edit it afterwards.",
+        "Holds no personal data: a city label, its public coordinates, and a rule."
       ],
       "type": {
         "kind": "struct",
@@ -436,11 +605,37 @@
             "type": "string"
           },
           {
-            "name": "metric",
-            "type": "u8"
+            "name": "lat_e2",
+            "docs": [
+              "City coordinates ×100 (2 decimals, ~1 km): public place data, not a user's location."
+            ],
+            "type": "i32"
           },
           {
-            "name": "threshold",
+            "name": "lon_e2",
+            "type": "i32"
+          },
+          {
+            "name": "metric",
+            "type": {
+              "defined": {
+                "name": "Metric"
+              }
+            }
+          },
+          {
+            "name": "comparison",
+            "type": {
+              "defined": {
+                "name": "Comparison"
+              }
+            }
+          },
+          {
+            "name": "threshold_e2",
+            "docs": [
+              "Threshold ×100."
+            ],
             "type": "i64"
           },
           {
@@ -452,15 +647,99 @@
           },
           {
             "name": "end_ts",
+            "docs": [
+              "Trading ends (pm-AMM `end_ts`)."
+            ],
             "type": "i64"
           },
           {
-            "name": "resolved",
+            "name": "settle_after",
+            "docs": [
+              "Earliest time a reading may settle the market (end of the local day plus a margin)."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "feed_hash",
+            "docs": [
+              "Hash of the exact data job (Switchboard feed id), pinned so nobody can swap the source."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "fallback_yes",
+            "docs": [
+              "Side the market resolves to if no reading arrives by `settle_after + FALLBACK_DELAY`."
+            ],
+            "type": "bool"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "RuleStatus"
+              }
+            }
+          },
+          {
+            "name": "settled_value_e2",
+            "docs": [
+              "The reading that settled the market, ×100 (0 until settled)."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "yes_won",
             "type": "bool"
           },
           {
             "name": "bump",
             "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Metric",
+      "docs": [
+        "What a market measures. Thresholds and values are fixed-point ×100 (5 mm → 500, 28.5 °C → 2850)."
+      ],
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "RainMm"
+          },
+          {
+            "name": "TempMaxC"
+          },
+          {
+            "name": "TempMinC"
+          },
+          {
+            "name": "FxPerUsd"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RuleStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Open"
+          },
+          {
+            "name": "Settled"
+          },
+          {
+            "name": "FallbackResolved"
           }
         ]
       }
