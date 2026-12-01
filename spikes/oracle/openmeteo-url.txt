@@ -1,0 +1,1 @@
+https://archive-api.open-meteo.com/v1/archive?latitude=-1.29&longitude=36.82&start_date=2026-11-28&end_date=2026-11-28&daily=precipitation_sum&timezone=Africa%2FNairobi&models=ecmwf_ifs

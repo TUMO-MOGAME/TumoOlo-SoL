@@ -1,0 +1,14 @@
+{
+  "at": "2026-12-01T16:25:45.984Z",
+  "feedId_2026_11_28": "82da2ce3106be1a183cd42a13849c35bfac94e120d2430f6ba35bd20b8639999",
+  "feedId_2026_11_29": "035332c6a0d7b7483d7bbdbc5dddb56261af6e22d68de261570ec00b0def30fd",
+  "distinct": true,
+  "deterministic": true,
+  "outage": {
+    "crossbar.switchboardlabs.xyz": "resolves 139.162.92.192, TCP 443 ECONNREFUSED",
+    "crossbar.switchboard.xyz": "no A record (also via 1.1.1.1)",
+    "*.xip.switchboard-oracles.xyz (all 9 devnet oracle gateways)": "SERVFAIL (also via 1.1.1.1)"
+  },
+  "devnetQueue": "EYiAmGSdsQTuCw413V5BzaruWuCCSDgTPtBGvLkXHbe7",
+  "devnetPid": "Aio4gaXjXzJNVLtzwtNVmSqGKpANtXhybbkhtAC94ji2"
+}

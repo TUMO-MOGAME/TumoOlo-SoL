@@ -1,0 +1,1 @@
+{"name":"oracle-spike","private":true,"dependencies":{"@coral-xyz/anchor":"^0.31.1","@solana/web3.js":"^1.99.0","@switchboard-xyz/common":"^5.8.5","@switchboard-xyz/on-demand":"^3.10.6"}}

@@ -44,6 +44,17 @@ Clash: X Layer TapeOut is due Fri 4 Dec at 18:00 SAST.
     - In Anchor 1.x, `CpiContext::new` takes the program id (a `Pubkey`).
   - Squatting: anyone can create a pm-AMM market at our hashed id first. That only blocks the question (DoS); it never hijacks it,
     because our rule account is never created for a market whose authority isn't our PDA. Day 2: add a salt or nonce if this matters.
+- 1 Dec, day 1 step 4 (spike 2: oracle) ⏸ **BLOCKED by a Switchboard outage** (16:20–16:30 UTC); partial results:
+  - Crate: `switchboard-on-demand` 0.13.0 with `features=["anchor"]` does **not** build with Anchor 1.2.2. Its glue imports
+    `solana_program::sysvar::{clock,slot_hashes,instructions}`, which Anchor 1.x's re-export lacks.
+    **It does build** with `default-features = false, features = ["solana-v3"]` plus `getrandom = { version = "0.2", features = ["custom"] }`
+    (cargo build-sbf OK). Plan: use its plain-Solana `QuoteVerifier` (queue, slothashes, ix sysvar as raw accounts). **No need to leave Anchor 1.x.**
+  - Feed id: `FeedHash.computeOracleFeedId` (JS, offline) is deterministic, and a different date gives a different id. Nairobi 2026-11-28 rain feed id =
+    `82da2ce3…9999` (`spikes/oracle/quote-results.json`).
+  - Outage, confirmed through 1.1.1.1 too: `crossbar.switchboardlabs.xyz` refuses TCP 443; `crossbar.switchboard.xyz` has no A record;
+    all 9 devnet oracle gateways (`*.xip.switchboard-oracles.xyz`, read on-chain from queue `EYiAmGSd…be7`) return SERVFAIL.
+    So no quote can be fetched yet, and the on-chain verification and `feed_id` checks are untested.
+  - Open-Meteo: Nairobi 2026-11-28 `precipitation_sum` = 3.00 mm at 16:22 UTC (`spikes/oracle/openmeteo-fetch-1.txt`); a re-fetch runs at ~19:23 UTC.
 - 1 Dec: research (3 passes) → research.md; plan updated (FX via Switchboard+Frankfurter not Pyth; no Blinks; Phantom embedded wallet; PDA authority must be SOL-funded; hash ids; fallback side). START-PROMPT.md written.
 - 1 Dec: read the hackathon page and the pm-AMM docs. Wrote plan.md, submission.md and this file.
 
