@@ -1,5 +1,5 @@
 allowBuilds:
   bigint-buffer: false
   bufferutil: false
-  protobufjs: set this to true or false
+  protobufjs: false
   utf-8-validate: false
