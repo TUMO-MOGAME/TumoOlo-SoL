@@ -109,12 +109,21 @@ Prior art in **weather**:
 - Post every day on X (Superteam says this is non-negotiable). Also post in local Superteam chapters, campus groups and WhatsApp groups.
 - The voice agent in local languages is the hook people will clip and share.
 
-## 7. Still unverified (test on day 1)
+## 7. Still unverified (test on day 1; annotated 1 Dec evening)
 
-- [x] Which pm-AMM program ID is live on devnet → `GV1FMG…N16y` (1 Dec; the full flow passed, see status.md)
-- [ ] Whether the `switchboard-on-demand` 0.13.0 `anchor` feature builds with Anchor 1.0. If not, our program can call pm-AMM with plain `invoke_signed` and its own instruction encoding, and use Anchor 0.31/0.32
-- [ ] The devnet Switchboard queue/program IDs, the unit of `max_age`, and whether devnet allows ≥2 oracle samples
-- [ ] Whether Open-Meteo `ecmwf_ifs` past-day values stay stable
-- [ ] Frankfurter coverage of KES/GHS
-- [ ] Whether ElevenLabs switches language mid-call, and whether it covers Swahili/Zulu
+- [x] Which pm-AMM program ID is live on devnet → `GV1FMG…N16y` (1 Dec; the full flow passed, see status.md).
+  Our resolver is deployed at `CCxdxnma6mLeYWMSDPdbqa4wnf97WgksUDfABvu9iVUX` (authority PDA `DY4x2ZX2…Mymj`)
+- [x] Whether the `switchboard-on-demand` 0.13.0 `anchor` feature builds with Anchor 1.0 → **no** (1 Dec: its glue imports
+  `solana_program::sysvar::{clock,slot_hashes,instructions}`, missing from Anchor 1.x). It **does** build with
+  `default-features = false, features = ["solana-v3"]` plus getrandom 0.2 `custom`; we use its plain `QuoteVerifier` and stay on Anchor 1.2.2
+- [ ] The devnet Switchboard queue/program IDs, the unit of `max_age`, and whether devnet allows ≥2 oracle samples.
+  Partly: the devnet queue (`EYiAmGSd…be7`) and its 9 gateways were read on-chain. Crossbar and all gateways have been
+  unreachable since 1 Dec 16:20 UTC (`node scripts/check-switchboard.mjs` → DOWN at 20:31 UTC), so quotes are untested. Gate: midday Wed 2 Dec
+- [x] Whether Open-Meteo `ecmwf_ifs` past-day values stay stable → Nairobi 2026-11-28 `precipitation_sum` = 3.00 mm at 16:22 and
+  20:24 UTC (4 h apart, unchanged). One sample; the rule still takes the first valid reading after `settle_after`
+- [x] Frankfurter coverage of KES/GHS → **v2** (`rates?base=USD&quotes=X&date=D`) covers KES, GHS, NGN and all 34 of our
+  currencies (v1 has only ECB currencies). A date with no publication returns the latest earlier rate
+- [ ] Whether ElevenLabs switches language mid-call, and whether it covers Swahili/Zulu.
+  Docs disagree (1 Dec): the `language_detection` system tool says it switches mid-call; the language page says the language
+  is fixed per call. Swahili/Zulu aren't named in the docs. Test on day 4 (docs/voice-agent.md §7)
 - [ ] Solana Pay transaction requests on devnet in Phantom
