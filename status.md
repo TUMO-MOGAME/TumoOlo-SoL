@@ -106,6 +106,21 @@ Clash: X Layer TapeOut is due Fri 4 Dec at 18:00 SAST.
   Switchboard is still down at 20:24 UTC.
 - 1 Dec: Tumo chose **10 focus cities** for daily markets (about 29 markets/day ≈ 0.9 SOL + 290 mUSDC): Lagos, Nairobi, Accra,
   Johannesburg, Cairo, Mumbai, Manila, São Paulo, London, New York.
+- 1 Dec ~21:00 UTC, Agent A: **keeper-attested settle route ("trusted fallback (admin key)") live on devnet** ✅
+  - `Config` PDA `["config"]` = `4vn7dMU9FTE6qbc1kHB1f3koiLn2ihTpyifWEWfDLHPo`.
+    Admin = dev wallet `CzQ8h5k…eTSZm`; attester = `yGeh1t5cybNSSSSZsrX61xRXZW2GDSi2SUJaJL2WjxM`
+    (key at `~/nearcast-home/keys/attester.json`, mode 600, needs no SOL). `set_attester` is admin-only.
+  - `settle_attested(value_e6, observed_at)` needs an Ed25519 verify instruction immediately before it, with exactly one signature
+    whose offsets stay inside that instruction (anti-spoofing). The signer must be the attester, and the message must be the 98 bytes
+    `"nearcast:attest:v1" | pm_market | feed_hash | value_e6 i64 LE | observed_at i64 LE`.
+    Timing: `settle_after ≤ now < settle_after + 3 d` and `observed_at ≥ settle_after`.
+  - The attester signs the RAW reading; the program decides the side with `decide()`.
+  - 40 tests pass (8 unit + 16 market + 16 settle, including a real offset-spoof attempt). I reproduced them myself.
+  - Devnet: extended to 247,288 bytes. Upgrade sig `2cCrNA6o…B5u` (slot 528427459), init_config sig `4ngZB6f7…UftKh`.
+  - Gotchas: LiteSVM needs `features=["precompiles"]`; the program uses `solana-instructions-sysvar = "3"` (the Anchor
+    re-export lacks the loaders); nothing may sit between the Ed25519 ix and settle.
+- 1 Dec, Agent E: README, MIT LICENSE, docs/voice-agent.md, scripts/check-switchboard.mjs (DOWN at 20:31 UTC); research §7
+  annotated; submission "How it works" updated; one-liner 204/280. sb-on-demand-examples has **no licence**, so ideas only.
 - 1 Dec: pushed to https://github.com/TUMO-MOGAME/TumoOlo-SoL (public). History was scanned first: no keys, no `.env`, no mainnet mint.
 - 1 Dec: research (3 passes) → research.md; plan updated (FX via Switchboard+Frankfurter not Pyth; no Blinks; Phantom embedded wallet; PDA authority must be SOL-funded; hash ids; fallback side). START-PROMPT.md written.
 - 1 Dec: read the hackathon page and the pm-AMM docs. Wrote plan.md, submission.md and this file.
