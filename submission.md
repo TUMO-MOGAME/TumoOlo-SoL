@@ -7,8 +7,8 @@ with real, checked numbers. Limits: one-liner 280 characters, description 5,000.
 
 **Project name:** Nearcast
 
-**One-liner** (TODO: recount characters at the end):
-> Prediction markets about the place you live: rain, heat and your currency, in your own city and your own language. Built on pm-AMM, settled by on-chain oracles, not by an admin.
+**One-liner** (204/280 characters, counted 1 Dec; recount if edited):
+> Prediction markets about the place you live: rain, heat and your currency, in your own city and your own language. Built on pm-AMM. Each market settles by a rule stored on-chain, never by an admin's pick.
 
 **Description** (markdown; TODO: final numbers and links):
 
@@ -33,9 +33,18 @@ one person, one city, one week.
   time-decaying liquidity (L·√(T−t)) is built for. One AMM quotes hundreds of thin local markets from the first second,
   where an order book would sit empty, and unlike a parimutuel pool you can sell early when the forecast changes.
 - **The missing piece of pm-AMM, added.** pm-AMM today lets one admin key resolve a market. Nearcast's Anchor
-  program creates each market by CPI with a **PDA as the authority**, stores its settlement rule on-chain, and lets
-  *anyone* trigger `settle`, which checks the oracle reading and resolves by CPI. If the feed never reports,
-  the market falls back to a refund path. TODO: confirm the route we shipped (program or keeper) and describe it here.
+  program (`CCxdxn…iVUX` on devnet) creates each market by CPI with a **PDA as the authority** and seeds it in the
+  same instruction, so no person holds the resolving key. It stores the market's rule on-chain: city, metric,
+  threshold, date, the pinned data source and a fallback side declared up front. The market id is a hash of
+  the question. A market resolves only by that rule, through one of two permissionless routes: *settle* from a
+  data reading (the program applies the rule and resolves by CPI), or, if no reading arrives within 3 days,
+  *fallback* to the declared side. No instruction lets anyone pick the winner. YES+NO pairs can always be
+  redeemed for 1 mUSDC. TODO: name the reading route we shipped (Switchboard oracle quote, or the
+  keeper-attested "admin key" route where the keeper signs the raw reading and the program decides).
+- **Tested against the real pm-AMM.** LiteSVM tests run our program against pm-AMM dumped from devnet: only our
+  PDA can resolve, not before the end time, not twice, mUSDC only, fallback timing, id squatting. TODO: final test count.
+- **Daily local markets.** A keeper opens markets from templates for 40 cities (rain, heat, local currency per USD)
+  using Open-Meteo and Frankfurter data, priced to open near the forecast. TODO: markets opened so far.
 - **Earns from day one.** As market creator, the resolver vault receives pm-AMM's creator fee share.
 
 ## Why Solana
@@ -46,7 +55,7 @@ TODO: unique wallets · trades · volume · fees · markets settled without an a
 
 ## Built during the hackathon
 Everything: the resolver program, keeper, web app, agent and stats. Open-source parts we use: pm-AMM
-(MIT, sparkfun-labs/pm-amm), Open-Meteo data, Switchboard / Pyth oracles. RPC by OrbitFlare.
+(MIT, sparkfun-labs/pm-amm), Open-Meteo and Frankfurter data, Switchboard On-Demand (if the oracle route ships). RPC by OrbitFlare.
 
 ## Honest notes
 Devnet and test money only. Real-money prediction markets are regulated differently in each country;
