@@ -1,0 +1,38 @@
+{
+  "meta": {
+    "title": "Nearcast: prediction markets about the place you live",
+    "description": "Rain, heat and your currency, in your own city. Built on pm-AMM, settled by oracles, not by an admin. Devnet test money only."
+  },
+  "nav": {
+    "brand": "Nearcast",
+    "search": "Search your city",
+    "nearMe": "Near me",
+    "wallet": "Connect wallet",
+    "skip": "Skip to content"
+  },
+  "tabs": {
+    "nearMe": "Near me",
+    "live": "Live",
+    "closingSoon": "Closing soon",
+    "new": "New",
+    "weather": "Weather",
+    "currency": "Currency"
+  },
+  "home": {
+    "discover": "Discover",
+    "cities": "Lagos,Lima,Seoul,Nairobi,Manila,London",
+    "lede": "Will it rain on your farm this weekend? Will your currency fall by Friday? Take a position in a few taps. Every market settles itself from public data, not from a person's say-so.",
+    "comingSoon": "Markets for your city are coming soon."
+  },
+  "outcome": {
+    "yes": "Yes",
+    "no": "No"
+  },
+  "notice": {
+    "testMoney": "Devnet test money only. It has no real value."
+  },
+  "footer": {
+    "privacy": "Privacy",
+    "builtOn": "Built on PREDICT pm-AMM · Weather data by Open-Meteo (CC BY 4.0)"
+  }
+}

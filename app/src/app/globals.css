@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+/*
+ * Nearcast design tokens (plan §6a): world.xyz's style language in our own brand.
+ * Change values here only; components use the Tailwind names from @theme below.
+ */
+:root {
+  --bg: #e4eaee;
+  --surface: rgb(255 255 255 / 0.6);
+  --surface-strong: #ffffff;
+  --fg: #000000;
+  --muted: #3d484f; /* 7.4:1 on --bg */
+  --pill-secondary: rgb(243 245 248 / 0.6);
+  --yes: #0e9f6e;
+  --no: #e5484d;
+  --focus: #0b57d0;
+
+  --radius-card: 32px;
+  --radius-pill: 48px;
+
+  --text-display: clamp(48px, 8vw, 88px);
+  --tracking-display: -0.06em;
+  --text-section: 24px;
+  --text-body: 16px;
+  --text-label: 14px;
+}
+
+:root[data-theme="dark"] {
+  --bg: #0b0d0f;
+  --surface: rgb(255 255 255 / 0.06);
+  --surface-strong: #15191c;
+  --fg: #f5f7f8;
+  --muted: #a7b1b8;
+  --pill-secondary: rgb(255 255 255 / 0.08);
+  --focus: #8ab4f8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b0d0f;
+    --surface: rgb(255 255 255 / 0.06);
+    --surface-strong: #15191c;
+    --fg: #f5f7f8;
+    --muted: #a7b1b8;
+    --pill-secondary: rgb(255 255 255 / 0.08);
+    --focus: #8ab4f8;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-strong: var(--surface-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-pill: var(--pill-secondary);
+  --color-yes: var(--yes);
+  --color-no: var(--no);
+  --radius-card: var(--radius-card);
+  --radius-pill: var(--radius-pill);
+  --text-display: var(--text-display);
+  --text-section: var(--text-section);
+  --text-label: var(--text-label);
+  --font-sans: "Schibsted Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* CSS-only entrance (never waits on JavaScript). */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.fade-in { animation: rise 0.5s ease-out both; }
+
+/* Rotating city word: pure CSS, paused for reduced motion. */
+@keyframes cycle {
+  0%, 15% { transform: translateY(0); }
+  16.6%, 31.6% { transform: translateY(-1.1em); }
+  33.3%, 48.3% { transform: translateY(-2.2em); }
+  50%, 65% { transform: translateY(-3.3em); }
+  66.6%, 81.6% { transform: translateY(-4.4em); }
+  83.3%, 98.3% { transform: translateY(-5.5em); }
+  100% { transform: translateY(0); }
+}
+.city-cycle { display: inline-block; height: 1.1em; overflow: hidden; vertical-align: bottom; }
+.city-cycle > span { display: flex; flex-direction: column; animation: cycle 12s infinite; }
+.city-cycle > span > span { height: 1.1em; line-height: 1.1em; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-in { animation: none; }
+  .city-cycle > span { animation: none; }
+}
