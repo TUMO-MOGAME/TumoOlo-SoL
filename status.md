@@ -128,6 +128,18 @@ Clash: X Layer TapeOut is due Fri 4 Dec at 18:00 SAST.
     Wallet now ~7.38 SOL and 221.8 mUSDC: **claim the faucet before the next day's run**.
   - Gotcha: under Git Bash pass `WALLET=//wsl.localhost/Ubuntu/home/tumo/nearcast-home/.config/solana/id.json`.
   - 23 keeper tests pass. Addresses are pinned against a live devnet market; args are round-tripped through the IDL coder.
+- 1 Dec, Agent C: **live market browsing** merged ✅
+  - Home `/[locale]?city=…&tab=…`: city search (accessible combobox), "Near me" (haversine in the browser; coordinates
+    never sent), featured market, all of the city's markets incl. its currency, "Moving today", working tabs.
+  - Market page `/[locale]/m/[pmMarket]`: big % with text YES/NO labels, rule in plain words, the pinned source link,
+    fallback sentence, countdown, status, Solscan devnet link.
+  - Server-only chain reads (getProgramAccounts by discriminator + size, batched pm-AMM reads, price via `priceFromReserves`,
+    30 s cache). The RPC URL is never sent to the browser. Example markets show (badged) only if devnet is empty or unreachable.
+  - Lead merge: resolved the en.json conflict (no key clashes); added `pageMetadata` canonicals on home and market pages;
+    refreshed the app's IDL copies (a test caught the stale one).
+  - Smoke test against real devnet data: home 200, market page 200 with its own canonical, bad id 404, **no Set-Cookie**,
+    no RPC key in the HTML. App: 32 tests, lint, typecheck, build clean.
+  - Deferred to the trading pass: the wallet pill is disabled ("Trading opens here soon"); countdowns aren't announced to screen readers.
 - 1 Dec, Agent D: launch standard merged.
   - Pages and files: privacy policy (TEMPLATE, POPIA, Information Regulator details verified), ECTA footer with placeholders,
     localised 404, sitemap (8 locales × home and privacy), robots.
