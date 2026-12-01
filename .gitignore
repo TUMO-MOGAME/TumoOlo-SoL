@@ -1,0 +1,6 @@
+.env*
+node_modules/
+.next/
+target/
+*.json.key
+devnet-wallet.json
