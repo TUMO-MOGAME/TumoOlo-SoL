@@ -34,5 +34,134 @@
   "footer": {
     "privacy": "Privacy",
     "builtOn": "Built on PREDICT pm-AMM · Weather data by Open-Meteo (CC BY 4.0)"
+  },
+  "city": {
+    "searchLabel": "Search your city",
+    "placeholder": "Search your city",
+    "listLabel": "Cities",
+    "noMatch": "No city on our list matches “{query}”.",
+    "results": "{count, plural, =0 {No cities match.} one {# city matches. Use the up and down arrows to choose.} other {# cities match. Use the up and down arrows to choose.}}",
+    "nearMe": "Near me",
+    "nearMeLabel": "Use my location to pick the nearest city",
+    "locating": "Finding the nearest city…",
+    "denied": "Location permission was refused. Search for your city instead.",
+    "unavailable": "Your location isn't available. Search for your city instead.",
+    "found": "Showing {city}, the nearest city on our list.",
+    "privacy": "Near me reads your location only inside this browser to pick the nearest city. It is never sent to us and never stored.",
+    "current": "Showing markets for {city}",
+    "change": "Change city"
+  },
+  "markets": {
+    "heading": "Markets in {city}",
+    "pickCity": "Pick your city, or press Near me, to see the markets about where you live.",
+    "featured": "Featured in {city}",
+    "cityList": "All markets for {city}",
+    "movingToday": "Moving today",
+    "movingHint": "Other places, biggest moves since each market opened.",
+    "empty": "No markets for {city} yet. New markets open every day.",
+    "emptyTab": "No markets match this filter right now.",
+    "examples": "No markets are live on devnet yet, so these examples show how they will look.",
+    "offline": "We couldn't reach Solana devnet just now. These are examples, not live markets.",
+    "exampleBadge": "Example",
+    "tabsLabel": "Market filters",
+    "chance": "{percent}% chance",
+    "chanceLabel": "{percent}% chance of YES",
+    "noPrice": "No price yet",
+    "closes": "Trading ends {when}",
+    "movedUp": "Up {points} points since it opened",
+    "movedDown": "Down {points} points since it opened",
+    "movedFlat": "Unchanged since it opened",
+    "tabHeading": {
+      "nearMe": "Near me",
+      "live": "Live markets",
+      "closingSoon": "Closing soon",
+      "new": "New markets",
+      "weather": "Weather markets",
+      "currency": "Currency markets"
+    },
+    "count": "{count, plural, =0 {No markets} one {# market} other {# markets}}"
+  },
+  "market": {
+    "metric": {
+      "RainMm": "Rain",
+      "TempMaxC": "Heat",
+      "TempMinC": "Cold",
+      "FxPerUsd": "Currency"
+    },
+    "question": {
+      "RainMm": {
+        "AtLeast": "Will at least {threshold} mm of rain fall in {city} on {day}?",
+        "Below": "Will less than {threshold} mm of rain fall in {city} on {day}?"
+      },
+      "TempMaxC": {
+        "AtLeast": "Will {city} reach {threshold} °C on {day}?",
+        "Below": "Will {city} stay below {threshold} °C on {day}?"
+      },
+      "TempMinC": {
+        "AtLeast": "Will {city} stay at or above {threshold} °C overnight on {day}?",
+        "Below": "Will {city} drop below {threshold} °C on {day}?"
+      },
+      "FxPerUsd": {
+        "AtLeast": "Will 1 US dollar buy at least {threshold} {currency} on {day}?",
+        "Below": "Will 1 US dollar buy less than {threshold} {currency} on {day}?"
+      }
+    },
+    "rule": {
+      "RainMm": {
+        "AtLeast": "YES if at least {threshold} mm of rain falls in {city} on {day}, local time.",
+        "Below": "YES if less than {threshold} mm of rain falls in {city} on {day}, local time."
+      },
+      "TempMaxC": {
+        "AtLeast": "YES if the highest temperature in {city} on {day}, local time, is at least {threshold} °C.",
+        "Below": "YES if the highest temperature in {city} on {day}, local time, is below {threshold} °C."
+      },
+      "TempMinC": {
+        "AtLeast": "YES if the lowest temperature in {city} on {day}, local time, is at least {threshold} °C.",
+        "Below": "YES if the lowest temperature in {city} on {day}, local time, is below {threshold} °C."
+      },
+      "FxPerUsd": {
+        "AtLeast": "YES if 1 US dollar buys at least {threshold} {currency} in the rate published for {day} (UTC).",
+        "Below": "YES if 1 US dollar buys less than {threshold} {currency} in the rate published for {day} (UTC)."
+      }
+    },
+    "units": {
+      "RainMm": "{value} mm",
+      "TempMaxC": "{value} °C",
+      "TempMinC": "{value} °C",
+      "FxPerUsd": "{value} {currency}"
+    },
+    "chanceHeading": "Chance of YES",
+    "yes": "YES {percent}%",
+    "no": "NO {percent}%",
+    "barLabel": "YES {yes}%, NO {no}%",
+    "ruleHeading": "The rule",
+    "sourceHeading": "Where the answer comes from",
+    "sourceLink": "Open the pinned data source",
+    "sourceNewTab": "(opens in a new tab)",
+    "settlesAuto": "This market settles automatically from that source, from {when}. No person picks the winner.",
+    "fallback": "If the data never arrives, this market resolves {side}.",
+    "feedId": "Pinned data job: {id}",
+    "weatherCredit": "Weather data by Open-Meteo (CC BY 4.0).",
+    "fxCredit": "Exchange rates from Frankfurter.",
+    "statusHeading": "Status",
+    "status": {
+      "open": "Open for trading",
+      "closed": "Trading closed. Waiting for the data.",
+      "settled": "Settled: the reading was {value}, so {outcome} won.",
+      "fallback": "The data never arrived, so this market resolved {outcome}."
+    },
+    "endsIn": "Trading ends in {time}",
+    "ended": "Trading has ended",
+    "endsAt": "Trading ends {when} ({zone})",
+    "countdownDays": "{d} d {h} h {m} min",
+    "countdownHours": "{h} h {m} min {s} s",
+    "localTime": "{city} time",
+    "utc": "UTC",
+    "solscan": "View on Solscan (devnet)",
+    "back": "All markets",
+    "example": "This is an example market. It is not on devnet and can't be traded.",
+    "tradingSoon": "Trading opens here soon.",
+    "detailsHeading": "Market details",
+    "addressLabel": "Market account"
   }
 }
