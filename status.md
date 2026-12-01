@@ -99,6 +99,13 @@ Clash: X Layer TapeOut is due Fri 4 Dec at 18:00 SAST.
     26 °C; Lagos rain 69%, 30 °C.
   - Cost check for day 2: ~0.03 SOL rent + 10 mUSDC minimum seed per market, so 114 markets ≈ 3.4 SOL + 1,140 mUSDC a day.
     Start with a subset.
+- 1 Dec 20:30 UTC: resolver **upgraded on devnet** with create (full rule) + resolve_fallback (sig 5oJ6R1KN…, slot 528424665).
+  Gotcha: plain `solana program deploy` rejects our SBF v3 ELF ("sbpf_version … not enabled"); `anchor deploy --provider.cluster devnet`
+  works. Bigger builds need `solana program extend` first.
+- 1 Dec: Open-Meteo stability ✅ Nairobi 2026-11-28 `precipitation_sum` = 3.00 mm at 16:22 and at 20:24 UTC (4 h apart, unchanged).
+  Switchboard is still down at 20:24 UTC.
+- 1 Dec: Tumo chose **10 focus cities** for daily markets (about 29 markets/day ≈ 0.9 SOL + 290 mUSDC): Lagos, Nairobi, Accra,
+  Johannesburg, Cairo, Mumbai, Manila, São Paulo, London, New York.
 - 1 Dec: pushed to https://github.com/TUMO-MOGAME/TumoOlo-SoL (public). History was scanned first: no keys, no `.env`, no mainnet mint.
 - 1 Dec: research (3 passes) → research.md; plan updated (FX via Switchboard+Frankfurter not Pyth; no Blinks; Phantom embedded wallet; PDA authority must be SOL-funded; hash ids; fallback side). START-PROMPT.md written.
 - 1 Dec: read the hackathon page and the pm-AMM docs. Wrote plan.md, submission.md and this file.
