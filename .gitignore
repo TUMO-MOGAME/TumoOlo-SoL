@@ -10,3 +10,5 @@ test-ledger
 tests/fixtures/*.so
 tests/fixtures/*.json
 !.env.example
+.worktrees/
+.claude/
