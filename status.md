@@ -77,7 +77,7 @@ Clash: X Layer TapeOut is due Fri 4 Dec at 18:00 SAST.
 5. Tumo: hackathon registration ✅ and OrbitFlare account ✅ (1 Dec). OrbitFlare Solana Free has a devnet tab in API-key mode
    (no IPs whitelisted). Limits: 10 req/s and 1 tx/s, shared with mainnet; no gRPC; websockets on. Fine for building; ask for
    Developer from about Thu 3 Dec for the traction push. It has "Devnet Allowed Domains": on day 3, lock it to localhost and the Vercel
-   domain so the browser can use OrbitFlare directly. Devnet URL: `https://devnet.rpc.orbitflare.com?api_key=<License Key>` (or the `x-api-key` header); `{region}.rpc.orbitflare.com` is MAINNET. Check any URL with `node scripts/check-rpc.mjs` (devnet only). Still to do: put the devnet URL in `app/.env.local` + WSL `.profile`, open the
+   domain so the browser can use OrbitFlare directly. ✅ 1 Dec: the devnet endpoint works (616 ms vs ~1,080 ms public); WSL loads it from `~/nearcast-home/.rpc` (mode 600, outside the repo) via `scripts/wsl-env.sh`. Devnet URL: `https://devnet.rpc.orbitflare.com?api_key=<License Key>` (or the `x-api-key` header); `{region}.rpc.orbitflare.com` is MAINNET. Check any URL with `node scripts/check-rpc.mjs` (devnet only). Still to do: put the devnet URL in `app/.env.local` + WSL `.profile`, open the
    Discord ticket for the free Developer plan, and check Switchboard's Discord or status page for the outage.
 
 ## Decisions log

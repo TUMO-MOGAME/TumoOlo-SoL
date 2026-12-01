@@ -11,3 +11,6 @@ if [ ! -f "$HOME/.config/solana/id.json" ]; then
   solana-keygen new --no-bip39-passphrase --silent -o "$HOME/.config/solana/id.json" >/dev/null
 fi
 solana config set --url https://api.devnet.solana.com --keypair "$HOME/.config/solana/id.json" >/dev/null
+# Private RPC (OrbitFlare devnet). Lives outside the repo; never commit or print it.
+[ -f "$HOME/.rpc" ] && source "$HOME/.rpc"
+export RPC_URL="${RPC_URL:-https://api.devnet.solana.com}"
