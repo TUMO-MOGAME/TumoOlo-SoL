@@ -119,6 +119,26 @@ Clash: X Layer TapeOut is due Fri 4 Dec at 18:00 SAST.
   - Devnet: extended to 247,288 bytes. Upgrade sig `2cCrNA6o…B5u` (slot 528427459), init_config sig `4ngZB6f7…UftKh`.
   - Gotchas: LiteSVM needs `features=["precompiles"]`; the program uses `solana-instructions-sysvar = "3"` (the Anchor
     re-export lacks the loaders); nothing may sit between the Ed25519 ix and settle.
+- 1 Dec, Agent B: **58 real markets live on devnet** ✅. All 10 focus cities for Thu 3 Dec (29) and Fri 4 Dec (29): rain, heat,
+  and FX per currency. Re-verified by the lead on-chain: 58/58 have our rule account and the PDA as pm-AMM authority.
+  - `keeper/src/open.ts YYYY-MM-DD --focus [--dry-run] [--limit N]`. It is idempotent: it checks the rule PDA and the
+    city/metric/date already in `out/`. It also has a devnet genesis guard, a post-create check of authority, vault and rule
+    fields, a SOL floor (stops below 3.2 SOL), 429 back-off and a 3-strikes stop. Evidence: `keeper/out/opened-2026-12-0{3,4}.json`.
+  - Cost measured: 0.0305 SOL + 10 mUSDC per market, so ~0.88 SOL + 290 mUSDC per focus day. The authority PDA is topped up 0.5 SOL at a time.
+    Wallet now ~7.38 SOL and 221.8 mUSDC: **claim the faucet before the next day's run**.
+  - Gotcha: under Git Bash pass `WALLET=//wsl.localhost/Ubuntu/home/tumo/nearcast-home/.config/solana/id.json`.
+  - 23 keeper tests pass. Addresses are pinned against a live devnet market; args are round-tripped through the IDL coder.
+- 1 Dec, Agent D: launch standard merged.
+  - Pages and files: privacy policy (TEMPLATE, POPIA, Information Regulator details verified), ECTA footer with placeholders,
+    localised 404, sitemap (8 locales × home and privacy), robots.
+  - Security headers: HSTS, nosniff, Referrer-Policy, Permissions-Policy (geolocation and mic self only), frame DENY, COOP.
+  - Static CSP. A nonce CSP would kill static rendering; the reason is in a comment in `next.config.ts`.
+  - The lead then set `localeCookie: false`, so **the site sets no cookies**.
+  - Still to do:
+    - fill `legal.*` placeholders (see Blockers)
+    - self-host ElevenLabs `libsamplerate` or add its CDN to the CSP when the voice agent lands
+    - set `NEXT_PUBLIC_SITE_URL` in production
+  - 11 app tests, lint, typecheck and a 21-page build all clean.
 - 1 Dec, Agent E: README, MIT LICENSE, docs/voice-agent.md, scripts/check-switchboard.mjs (DOWN at 20:31 UTC); research §7
   annotated; submission "How it works" updated; one-liner 204/280. sb-on-demand-examples has **no licence**, so ideas only.
 - 1 Dec: pushed to https://github.com/TUMO-MOGAME/TumoOlo-SoL (public). History was scanned first: no keys, no `.env`, no mainnet mint.
@@ -153,3 +173,7 @@ Clash: X Layer TapeOut is due Fri 4 Dec at 18:00 SAST.
 
 ## Blockers
 - Switchboard's off-chain servers have been unreachable since 1 Dec 16:20 UTC, which blocks spike 2 end to end. Retry tonight and Wed morning.
+  The keeper-attested route is live as the fallback.
+- Tumo to supply the ECTA/POPIA details for `app/src/content/messages/en.json` → `legal.*`: legal name, legal status, registration
+  number (or "not registered"), physical address, phone, email, information officer name and email.
+- Tumo to decide the ElevenLabs plan (Free while building; Creator $22/mo from Thu if the agent goes public).
