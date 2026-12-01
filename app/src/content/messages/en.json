@@ -34,5 +34,107 @@
   "footer": {
     "privacy": "Privacy",
     "builtOn": "Built on PREDICT pm-AMM · Weather data by Open-Meteo (CC BY 4.0)"
+  },
+  "legal": {
+    "legalName": "[LEGAL NAME]",
+    "legalStatus": "[LEGAL STATUS, e.g. sole proprietor]",
+    "registration": "[REGISTRATION NUMBER, or Not registered]",
+    "address": "[PHYSICAL ADDRESS]",
+    "phone": "[PHONE]",
+    "email": "[EMAIL]",
+    "infoOfficerName": "[INFORMATION OFFICER NAME]",
+    "infoOfficerEmail": "[INFORMATION OFFICER EMAIL]",
+    "footerHeading": "Legal details",
+    "nameLabel": "Name",
+    "statusLabel": "Legal status",
+    "registrationLabel": "Registration",
+    "addressLabel": "Address",
+    "phoneLabel": "Phone",
+    "emailLabel": "Email",
+    "testMoney": "Test money, no real value. Nearcast runs on Solana devnet only.",
+    "pmAmm": "Markets run on the PREDICT pm-AMM.",
+    "openMeteoBefore": "Weather data by",
+    "openMeteo": "Open-Meteo",
+    "openMeteoLicence": "CC BY 4.0",
+    "privacy": "Privacy policy"
+  },
+  "privacy": {
+    "metaTitle": "Privacy policy · Nearcast",
+    "metaDescription": "What Nearcast collects (almost nothing), why, who else sees it, and your rights under POPIA.",
+    "title": "Privacy policy",
+    "template": "Template: this policy has not yet been reviewed by a legal adviser. Text in [square brackets] must be filled in or checked before launch.",
+    "lastUpdated": "Last updated: 1 December 2026",
+    "sections": {
+      "summary": {
+        "heading": "In short",
+        "body": "Nearcast has no accounts, no sign-up forms and no tracking or advertising cookies. Your location is worked out in your own browser and never sent to us. When you trade, your wallet address and trades are written to the Solana devnet, a public test blockchain that anyone can read. Devnet money is test money with no real value."
+      },
+      "responsible": {
+        "heading": "Who is responsible",
+        "body": "The responsible party under the Protection of Personal Information Act (POPIA) is {legalName} ({legalStatus}, registration: {registration}), {address}. Phone {phone}, email {email}."
+      },
+      "officer": {
+        "heading": "Information officer",
+        "body": "Our information officer is {infoOfficerName}. Contact them at {infoOfficerEmail} about anything in this policy."
+      },
+      "collect": {
+        "heading": "What is collected, and why",
+        "items": {
+          "accounts": "No accounts and no tracking. We do not ask for your name, email or phone number. The only cookie is NEXT_LOCALE, which remembers the language you chose; it holds nothing else and is never used to track you.",
+          "location": "Your location: if you press \"Near me\", your browser asks for permission and works out the nearest city on our list. The coordinates stay in your browser. They are never sent to us or stored.",
+          "wallet": "Your wallet address and trades: when you connect a wallet and trade, your public wallet address, the market, the side and the amount are sent to the Solana devnet. That is how a blockchain works: the record is public, permanent and visible to anyone. Use a wallet that is not linked to your real identity if you prefer.",
+          "ip": "Your IP address: our host and the blockchain RPC providers see your IP address and browser details, because every request on the internet carries them. They use it to deliver the page, keep the service secure and block abuse.",
+          "analytics": "Visitor statistics: we count page views with Vercel Web Analytics, which uses no cookies and does not identify you. It is used only to see which pages are useful.",
+          "voice": "Voice agent (only if you use it): if you press the microphone button, your voice and the conversation are sent to ElevenLabs so the agent can understand and answer you. The microphone is never switched on without you pressing it.",
+          "faucet": "Test money: if you ask for devnet test money, your wallet address (and your IP address, to limit abuse) is sent to the pm-AMM faucet."
+        }
+      },
+      "operators": {
+        "heading": "Who else processes information (operators)",
+        "items": {
+          "vercel": "Vercel Inc. (United States): hosts the website and runs cookie-free Web Analytics. Sees IP addresses and request details.",
+          "rpc": "OrbitFlare [verify country] and the Solana Foundation's public devnet RPC (api.devnet.solana.com): pass your transactions to the Solana devnet. See IP addresses and wallet addresses.",
+          "faucet": "The PREDICT pm-AMM devnet faucet (pm-amm-devnet.vercel.app, hosted by Vercel): sends test money. Sees your wallet address and IP address.",
+          "elevenlabs": "ElevenLabs (United States), only when you use the voice agent: processes your voice and the conversation.",
+          "data": "Open-Meteo (weather, Switzerland), Frankfurter (exchange rates) and Switchboard (oracles): supply the public data that settles markets. Our own servers and the oracles call them; your browser does not, and they receive no information about you."
+        },
+        "wallets": "Your wallet app (for example Phantom or Solflare) is chosen by you and works under its own privacy policy."
+      },
+      "crossBorder": {
+        "heading": "Cross-border transfers",
+        "body": "Our host, RPC providers and the voice agent are based outside South Africa, mainly in the United States. We use them because they are needed to run the service, and they are bound by their own data-protection terms. POPIA section 72 allows such transfers where the recipient is subject to comparable protection or the transfer is needed to provide the service you ask for. [Legal adviser: confirm the basis for each operator.]"
+      },
+      "retention": {
+        "heading": "How long it is kept",
+        "items": {
+          "location": "Location: never stored.",
+          "logs": "Hosting and RPC request logs (IP addresses): kept by Vercel and the RPC providers for a short period under their own policies [verify periods].",
+          "analytics": "Visitor statistics: kept only as anonymous totals.",
+          "voice": "Voice conversations: [CONFIGURE in the ElevenLabs agent settings, e.g. deleted after 30 days].",
+          "chain": "Wallet addresses and trades on Solana devnet: permanent and public. Nobody, including us, can delete them. Devnet may be reset by Solana from time to time."
+        }
+      },
+      "rights": {
+        "heading": "Your rights",
+        "body": "Under POPIA you may ask whether we hold information about you and for a copy of it, ask us to correct or delete it, object to its processing, and complain to the Information Regulator. Because we hold almost nothing that identifies you, most requests will be answered with \"we have nothing\". We cannot change or delete records on a public blockchain. Contact our information officer at {infoOfficerEmail}."
+      },
+      "regulator": {
+        "heading": "The Information Regulator (South Africa)",
+        "body": "Woodmead North Office Park, 54 Maxwell Drive, Woodmead, Johannesburg, 2191. Phone 010 023 5200, toll free 0800 017 160. General enquiries: enquiries@inforegulator.org.za. POPIA complaints: POPIAComplaints@inforegulator.org.za. Website: inforegulator.org.za."
+      },
+      "security": {
+        "heading": "Security",
+        "body": "The site is served only over HTTPS with strict security headers. We keep no database of visitors. Only your wallet can sign a trade; the AI agent can explain and prepare a trade but never sign it."
+      },
+      "changes": {
+        "heading": "Changes",
+        "body": "If this policy changes, the new version will be posted on this page with a new date."
+      }
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "That page does not exist, or the market has closed and moved on.",
+    "home": "Back to the markets"
   }
 }
