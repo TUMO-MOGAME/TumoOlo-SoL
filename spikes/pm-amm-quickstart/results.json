@@ -1,0 +1,25 @@
+{
+  "programId": "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y",
+  "mint": "3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ",
+  "rpc": "https://api.devnet.solana.com",
+  "steps": {
+    "faucet": "5gei6PAYj5cTGKkbBQia1nAuffoyWMdjqPpwwvJ46ttysbzSJ3Eie8budrjPX8LGYTYZYeE7Ani4LSGVZYo1rk4b",
+    "create": "4BY6VXnnP2UmjVS5RZeyBihJSqTF3zfoZVyWH5Hwp7Dtznd4fQ3RzMdrPAdNfocKCaN579LcH14NSe2WZTC393mD",
+    "buy": "g1EJEqee2fMmzzzZXs5R1RLvV1cs2yqFPUetmZeJu2AtMD2XHvYi7rBiewMJH7Z3JxCWfrK88RjZ9mxru6Dix7k",
+    "sell": "3yubJFSuV8nGu85rQyuGXCkqJuUjthLHqE6k8zBSkZTpsCZN7S321TckDiHYLTqXi55sF9WRHaoLyKdvcmH1NtYD",
+    "resolve": "3wczpRkd9xD9zeUZYQanmwf9XUEvG3CSxvvZq74ahNy6Fev8EZb2FaRc9NNCUXPkMnFVx2tXGH3rTCr3f9a8hU59",
+    "claim": "2cQK7KJwk194hKhT7Zpf2mXcsb9QwzKNeq1RgjjctqcpU1bXKbPMk8Z2ajZFLM7XU5Pr7ZZmmfJZAMSkTRMUgqJY"
+  },
+  "notes": [
+    "end_ts must be > now+300 strictly; SDK uses local clock, so use >=330 s",
+    "SDK estimateSwapOutput ignores pre-swap accrual -> 6007 on short markets; quote by simulating the swap (minOutput 0)",
+    "when trader == market creator, simulated USDC delta includes the 1% creator fee share; minOutput must exclude it",
+    "~0.03 SOL per market (create+seed+ATAs)"
+  ],
+  "wallet": "CzQ8h5kPEg7zQAxsd4p18oFh534x5Zx4RZ2JtFzeTSZm",
+  "marketId": 73468397910584,
+  "marketPda": "7LCevQH4xSKnLpNe6RDrawBK4d5fR4QJ5aGtZm7KEZ7n",
+  "buyQuoteRaw": "9510881",
+  "sellQuoteRaw": "2461197",
+  "claimedUsdc": 4.754808
+}

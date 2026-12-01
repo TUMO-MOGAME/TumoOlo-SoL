@@ -1,0 +1,45 @@
+# Nearcast — status
+
+**Phase:** planning done (Tue 1 Dec). Next: day 1, which proves the risky parts (plan §8).
+**Deadlines:** our submit target is **Sun 6 Dec**. The hackathon closes Tue 8 Dec at 4:00pm ET (23:00 SAST).
+Clash: X Layer TapeOut is due Fri 4 Dec at 18:00 SAST.
+
+## Done
+- 1 Dec, day 1 step 1 (environment): C: 26.1 GB free. Windows: Node 24.19, pnpm 12.5.1, git 2.55. WSL Ubuntu:
+  rustc/cargo 1.99.1, Agave CLI 3.1.10, anchor-cli 1.2.2 (avm, 1.1.2 also installed), Surfpool 1.7.0.
+  Throwaway Solana HOME via `source scripts/wsl-env.sh` → `/home/tumo/nearcast-home`, devnet,
+  dev wallet `CzQ8h5kPEg7zQAxsd4p18oFh534x5Zx4RZ2JtFzeTSZm` (funded 10 SOL by Tumo). Tumo's real `~/.config/solana` is never used.
+- 1 Dec, day 1 step 2 (pm-AMM on devnet) ✅: both IDs are deployed, but **`GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y`**
+  is the live one (SDK 0.2.0 IDL + quickstart; deployed slot 511M). `8V872c…MZNj` is an older deploy (slot 458M), ignore it.
+  Full flow ran via `spikes/pm-amm-quickstart/flow.cjs`: faucet → create+seed 50 → buy 5 → sell half → resolve YES → claim.
+  Signatures in `spikes/pm-amm-quickstart/results.json` (market `7LCevQH4xSKnLpNe6RDrawBK4d5fR4QJ5aGtZm7KEZ7n`).
+  Gotchas:
+  - `end_ts > now + 300` strictly. The SDK uses the local clock, so ask for ≥330 s.
+  - The SDK's `estimateSwapOutput` ignores the accrual that runs before each swap → error 6007 on short markets.
+    Quote by simulating the swap with `minOutput 0` (as pm-AMM's `use-swap-quote.ts` does).
+  - When the trader is also the market creator, the simulated USDC delta includes the 1% creator fee. `minOutput` must leave it out.
+  - ~0.03 SOL per market (create, seed and ATAs). The faucet is `POST https://pm-amm-devnet.vercel.app/api/faucet {wallet}`.
+  - The pm-AMM source is in `anchor/programs/pm_amm/` in the repo (MIT). `initialize_market`: the authority signs and
+    pays for the market, mints, vault and 2 Metaplex metadata accounts. `resolve_market` checks only the authority and `now >= end_ts`.
+- 1 Dec: research (3 passes) → research.md; plan updated (FX via Switchboard+Frankfurter not Pyth; no Blinks; Phantom embedded wallet; PDA authority must be SOL-funded; hash ids; fallback side). START-PROMPT.md written.
+- 1 Dec: read the hackathon page and the pm-AMM docs. Wrote plan.md, submission.md and this file.
+
+## Next up (day 1)
+1. Tumo: create the public GitHub repo `nearcast`; register on the hackathon; sign up at orbitflare.com and
+   open the Discord ticket for the free Developer plan.
+2. Scaffold: Next.js app (`app/`) + Anchor workspace (`programs/nearcast_resolver`).
+3. pm-AMM quickstart on devnet: create a market, buy, sell, resolve, claim (with the mUSDC faucet).
+4. Spike 1: CPI from our program into pm-AMM with a PDA as `authority`; create the market, then resolve it.
+5. Spike 2: a Switchboard On-Demand feed on devnet that reads Open-Meteo (rain/temperature for one city).
+6. Gate: program route or keeper route. Record the result below.
+
+## Decisions log
+| Date | Decision | Why |
+|---|---|---|
+| 1 Dec | Global, location-based markets (weather and currency first), not South Africa only | Tumo: works wherever the visitor is; more real users → traction |
+| 1 Dec | Our resolver program is the pm-AMM market authority and settles from oracles | pm-AMM's own gap: admin-only resolution, no oracle. This makes the integration deep (the bounty's criteria) |
+| 1 Dec | Devnet and mUSDC only | pm-AMM's mainnet runs on the same program ID with real USDC; there's no audit and the regulation question is unsettled |
+| 1 Dec | ElevenLabs multilingual agent explains markets and fills in trades; it never signs | Same rule as Heirloom: AI recommends, the program and the user decide |
+
+## Blockers
+- None yet. Waiting on Tumo for the repo, registration and the OrbitFlare sign-up.
