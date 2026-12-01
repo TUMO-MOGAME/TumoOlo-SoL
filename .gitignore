@@ -9,3 +9,4 @@ test-ledger
 .surfpool
 tests/fixtures/*.so
 tests/fixtures/*.json
+!.env.example
