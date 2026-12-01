@@ -64,10 +64,7 @@
     "offline": "We couldn't reach Solana devnet just now. These are examples, not live markets.",
     "exampleBadge": "Example",
     "tabsLabel": "Market filters",
-    "chance": "{percent}% chance",
-    "chanceLabel": "{percent}% chance of YES",
     "noPrice": "No price yet",
-    "closes": "Trading ends {when}",
     "movedUp": "Up {points} points since it opened",
     "movedDown": "Down {points} points since it opened",
     "movedFlat": "Unchanged since it opened",
@@ -79,7 +76,10 @@
       "weather": "Weather markets",
       "currency": "Currency markets"
     },
-    "count": "{count, plural, =0 {No markets} one {# market} other {# markets}}"
+    "count": "{count, plural, =0 {No markets} one {# market} other {# markets}}",
+    "view": "View market",
+    "chanceOfYes": "chance of YES",
+    "yesShort": "YES"
   },
   "market": {
     "metric": {

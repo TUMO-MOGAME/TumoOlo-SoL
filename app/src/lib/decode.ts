@@ -76,7 +76,7 @@ class Reader {
   u32() { this.need(4); const v = this.view.getUint32(this.o, true); this.o += 4; return v; }
   i64() { this.need(8); const v = this.view.getBigInt64(this.o, true); this.o += 8; return Number(v); }
   u64() { this.need(8); const v = this.view.getBigUint64(this.o, true); this.o += 8; return v; }
-  u128() { const lo = this.u64(); const hi = this.u64(); return (hi << 64n) | lo; }
+  u128() { const lo = this.u64(); const hi = this.u64(); return (hi << BigInt(64)) | lo; }
   bytesN(n: number) { this.need(n); const b = this.bytes.subarray(this.o, this.o + n); this.o += n; return b; }
   pubkey() { return base58Encode(this.bytesN(32)); }
   string() { const len = this.u32(); return new TextDecoder("utf-8", { fatal: true }).decode(this.bytesN(len)); }

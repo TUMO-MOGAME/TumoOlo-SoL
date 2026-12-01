@@ -2,13 +2,18 @@
 
 const ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 
+// BigInt() calls rather than 123n literals: tsconfig targets ES2017.
+const B0 = BigInt(0);
+const B58 = BigInt(58);
+const B256 = BigInt(256);
+
 export function base58Encode(bytes: Uint8Array | readonly number[]): string {
-  let n = 0n;
-  for (const b of bytes) n = n * 256n + BigInt(b);
+  let n = B0;
+  for (const b of bytes) n = n * B256 + BigInt(b);
   let out = "";
-  while (n > 0n) {
-    out = ALPHABET[Number(n % 58n)] + out;
-    n /= 58n;
+  while (n > B0) {
+    out = ALPHABET[Number(n % B58)] + out;
+    n /= B58;
   }
   for (const b of bytes) {
     if (b !== 0) break;
