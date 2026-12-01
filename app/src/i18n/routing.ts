@@ -10,4 +10,6 @@ export const rtlLocales: readonly Locale[] = ["ar"];
 export const routing = defineRouting({
   locales,
   defaultLocale: "en",
+  // Launch standard: no cookies at all. The locale lives in the URL; first visits use Accept-Language.
+  localeCookie: false,
 });

@@ -67,7 +67,7 @@
     "sections": {
       "summary": {
         "heading": "In short",
-        "body": "Nearcast has no accounts, no sign-up forms and no tracking or advertising cookies. Your location is worked out in your own browser and never sent to us. When you trade, your wallet address and trades are written to the Solana devnet, a public test blockchain that anyone can read. Devnet money is test money with no real value."
+        "body": "Nearcast has no accounts, no sign-up forms and sets no cookies. Your location is worked out in your own browser and never sent to us. When you trade, your wallet address and trades are written to the Solana devnet, a public test blockchain that anyone can read. Devnet money is test money with no real value."
       },
       "responsible": {
         "heading": "Who is responsible",
@@ -80,7 +80,7 @@
       "collect": {
         "heading": "What is collected, and why",
         "items": {
-          "accounts": "No accounts and no tracking. We do not ask for your name, email or phone number. The only cookie is NEXT_LOCALE, which remembers the language you chose; it holds nothing else and is never used to track you.",
+          "accounts": "No accounts, no tracking and no cookies. We do not ask for your name, email or phone number. The language you choose is kept in the page address, not in a cookie.",
           "location": "Your location: if you press \"Near me\", your browser asks for permission and works out the nearest city on our list. The coordinates stay in your browser. They are never sent to us or stored.",
           "wallet": "Your wallet address and trades: when you connect a wallet and trade, your public wallet address, the market, the side and the amount are sent to the Solana devnet. That is how a blockchain works: the record is public, permanent and visible to anyone. Use a wallet that is not linked to your real identity if you prefer.",
           "ip": "Your IP address: our host and the blockchain RPC providers see your IP address and browser details, because every request on the internet carries them. They use it to deliver the page, keep the service secure and block abuse.",
