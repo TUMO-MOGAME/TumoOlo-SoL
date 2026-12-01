@@ -143,7 +143,7 @@ fn args(city: &str, end_ts: i64) -> CreateMarketArgs {
         lon_e2: 3682,
         metric: Metric::RainMm,
         comparison: Comparison::AtLeast,
-        threshold_e2: 500,
+        threshold_e6: 1_000_000,
         date: 20261204,
         end_ts,
         settle_after: end_ts + 6 * 3600,
@@ -156,7 +156,7 @@ fn args(city: &str, end_ts: i64) -> CreateMarketArgs {
 }
 
 fn id_of(a: &CreateMarketArgs) -> u64 {
-    market_id(&a.city, a.metric, a.comparison, a.threshold_e2, a.date)
+    market_id(&a.city, a.metric, a.comparison, a.threshold_e6, a.date)
 }
 
 fn pm_market_for(id: u64) -> Pubkey {
@@ -280,7 +280,7 @@ fn creates_and_seeds_with_pda_authority_and_stores_the_rule() {
     assert_eq!((r.lat_e2, r.lon_e2), (-129, 3682));
     assert_eq!(r.metric, Metric::RainMm);
     assert_eq!(r.comparison, Comparison::AtLeast);
-    assert_eq!(r.threshold_e2, 500);
+    assert_eq!(r.threshold_e6, 1_000_000);
     assert_eq!(r.end_ts, END);
     assert_eq!(r.settle_after, SETTLE_AFTER);
     assert_eq!(r.feed_hash, FEED);
@@ -320,7 +320,7 @@ fn anyone_can_trigger_fallback_and_it_resolves_to_the_declared_side() {
     let mut a_no = args("Lima", END);
     a_no.fallback_yes = false;
     let mut a_yes = args("Lima", END);
-    a_yes.threshold_e2 = 600; // a different question
+    a_yes.threshold_e6 = 2_000_000; // a different question
     a_yes.fallback_yes = true;
     let (m_no, _) = try_create(&mut env, a_no).unwrap();
     let (m_yes, _) = try_create(&mut env, a_yes).unwrap();
@@ -391,7 +391,7 @@ fn nobody_can_resolve_directly_on_pm_amm() {
 fn market_account_must_match_hashed_id() {
     let mut env = setup();
     let a = args("Cairo", END);
-    let wrong = pm_market_for(market_id("Cairo", Metric::RainMm, Comparison::AtLeast, 600, 20261204));
+    let wrong = pm_market_for(market_id("Cairo", Metric::RainMm, Comparison::AtLeast, 2_000_000, 20261204));
     let ix = create_ix(&env, a, wrong, MUSDC_MINT);
     let c = env.creator.insecure_clone();
     let err = send(&mut env.svm, ix, &[&c]).unwrap_err();

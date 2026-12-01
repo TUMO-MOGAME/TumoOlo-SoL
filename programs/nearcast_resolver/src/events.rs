@@ -10,7 +10,7 @@ pub struct MarketCreated {
     pub creator: Pubkey,
     pub metric: Metric,
     pub comparison: Comparison,
-    pub threshold_e2: i64,
+    pub threshold_e6: i64,
     pub date: u32,
     pub settle_after: i64,
     pub fallback_yes: bool,
@@ -23,5 +23,5 @@ pub struct MarketResolved {
     pub market_id: u64,
     pub yes_won: bool,
     pub by_fallback: bool,
-    pub value_e2: i64,
+    pub value_e6: i64,
 }

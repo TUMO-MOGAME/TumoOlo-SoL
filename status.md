@@ -77,6 +77,28 @@ Clash: X Layer TapeOut is due Fri 4 Dec at 18:00 SAST.
   - Tests: 5 unit tests (decide boundaries, negatives, ×100 conversion, id hash) and 16 LiteSVM tests (create and rule storage,
     fallback timing, fallback sides, permissionless, once only, rule/market mismatch, no direct pm-AMM resolve, ids, squatting,
     mUSDC, seed, city, coordinates, settle window, mainnet guard). All pass.
+  - Update: thresholds and values are now **×1,000,000** (`threshold_e6`, `settled_value_e6`). With ×100, FX on strong currencies
+    (GBP 0.77, EUR 0.92, SGD 1.29) couldn't open near 50/50. Rust tests: 7 unit + 16 LiteSVM pass.
+- 1 Dec, step 5: keeper market list ✅ (`keeper/`, plain TypeScript run by Node 24, `pnpm test` = 14 node:test tests)
+  - 40 cities across Africa (14), Asia/Middle East (13), the Americas (8), Europe (4) and Oceania (1), each with coordinates (2 dp),
+    IANA timezone and currency.
+  - Feeds (`src/feeds.ts`): Open-Meteo archive `ecmwf_ifs` (rain, tmax, tmin) and Frankfurter **v2** `rates?base=USD&quotes=X&date=D`
+    (path `$[0].rate`). v1 has only ECB currencies; v2 covers all 34 of ours, including KES, GHS, NGN, UGX, TZS, ETB, CDF, RWF and ZWG.
+    A date with no publication returns the latest earlier rate, so an FX market means "the rate as published for D".
+  - Templates (`src/templates.ts`, pure):
+    - rain: ≥ 1 mm; opens at the forecast `precipitation_probability_max`, clamped to 5–95%.
+    - heat: ≥ the forecast max, rounded; opens at 50%.
+    - FX: ≥ today's rate to 4 s.f.; opens at 50%; one market per currency (EUR is labelled Paris).
+    - All markets: trading ends at local 00:00 on the day (FX at 00:00 UTC). Settle is allowed from local midnight + 8 h
+      (FX from 06:00 UTC the next day). Fallback is NO.
+  - Cross-checks:
+    - the feed id reproduces the spike's `82da2ce3…`
+    - the JS `marketId` equals the Rust `market_id` (vectors pinned in both test suites)
+    - the timezone maths is right across DST, +5:30 and +11
+  - Dry run `node src/plan.ts 2026-12-04`: 114 markets (80 weather + 34 FX), no city skipped. Opening examples: Nairobi rain 71%,
+    26 °C; Lagos rain 69%, 30 °C.
+  - Cost check for day 2: ~0.03 SOL rent + 10 mUSDC minimum seed per market, so 114 markets ≈ 3.4 SOL + 1,140 mUSDC a day.
+    Start with a subset.
 - 1 Dec: pushed to https://github.com/TUMO-MOGAME/TumoOlo-SoL (public). History was scanned first: no keys, no `.env`, no mainnet mint.
 - 1 Dec: research (3 passes) → research.md; plan updated (FX via Switchboard+Frankfurter not Pyth; no Blinks; Phantom embedded wallet; PDA authority must be SOL-funded; hash ids; fallback side). START-PROMPT.md written.
 - 1 Dec: read the hackathon page and the pm-AMM docs. Wrote plan.md, submission.md and this file.

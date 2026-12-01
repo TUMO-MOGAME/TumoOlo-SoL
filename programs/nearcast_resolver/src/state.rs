@@ -2,7 +2,7 @@ use anchor_lang::prelude::*;
 
 use crate::constants::{MARKET_ID_DOMAIN, MAX_CITY_LEN};
 
-/// What a market measures. Thresholds and values are fixed-point ×100 (5 mm → 500, 28.5 °C → 2850).
+/// What a market measures. Thresholds and values are fixed-point ×1,000,000 (5 mm → 5_000_000, 0.7712 GBP → 771_200).
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, PartialEq, Eq, Debug, InitSpace)]
 pub enum Metric {
     /// Daily precipitation sum, mm (Open-Meteo `precipitation_sum`).
@@ -48,8 +48,8 @@ pub struct MarketRule {
     pub lon_e2: i32,
     pub metric: Metric,
     pub comparison: Comparison,
-    /// Threshold ×100.
-    pub threshold_e2: i64,
+    /// Threshold ×1,000,000 (6 decimals, so FX on strong currencies still opens near 50/50).
+    pub threshold_e6: i64,
     /// Local date as yyyymmdd.
     pub date: u32,
     /// Trading ends (pm-AMM `end_ts`).
@@ -61,21 +61,21 @@ pub struct MarketRule {
     /// Side the market resolves to if no reading arrives by `settle_after + FALLBACK_DELAY`.
     pub fallback_yes: bool,
     pub status: RuleStatus,
-    /// The reading that settled the market, ×100 (0 until settled).
-    pub settled_value_e2: i64,
+    /// The reading that settled the market, ×1,000,000 (0 until settled).
+    pub settled_value_e6: i64,
     pub yes_won: bool,
     pub bump: u8,
 }
 
 /// `market_id = first 8 bytes (LE) of sha256(domain | city | 0 | metric | comparison | threshold | date)`.
 /// The id is fixed by the question, so the same question can't be created twice.
-pub fn market_id(city: &str, metric: Metric, comparison: Comparison, threshold_e2: i64, date: u32) -> u64 {
+pub fn market_id(city: &str, metric: Metric, comparison: Comparison, threshold_e6: i64, date: u32) -> u64 {
     let h = solana_sha256_hasher::hashv(&[
         MARKET_ID_DOMAIN,
         city.as_bytes(),
         &[0u8],
         &[metric as u8, comparison as u8],
-        &threshold_e2.to_le_bytes(),
+        &threshold_e6.to_le_bytes(),
         &date.to_le_bytes(),
     ]);
     let mut b = [0u8; 8];
@@ -84,53 +84,70 @@ pub fn market_id(city: &str, metric: Metric, comparison: Comparison, threshold_e
 }
 
 /// Decides the outcome from a reading. Pure integer maths; shared by every settle route.
-/// `value_e18` is the reading with 18 decimals (Switchboard's scale); `threshold_e2` has 2.
-pub fn decide(value_e18: i128, threshold_e2: i64, comparison: Comparison) -> bool {
-    let threshold_e18 = (threshold_e2 as i128) * 10_i128.pow(16);
+/// `value_e18` is the reading with 18 decimals (Switchboard's scale); `threshold_e6` has 6.
+pub fn decide(value_e18: i128, threshold_e6: i64, comparison: Comparison) -> bool {
+    let threshold_e18 = (threshold_e6 as i128) * 10_i128.pow(12);
     match comparison {
         Comparison::AtLeast => value_e18 >= threshold_e18,
         Comparison::Below => value_e18 < threshold_e18,
     }
 }
 
-/// Converts an 18-decimal reading to ×100 for storage, rounding toward zero.
-pub fn e18_to_e2(value_e18: i128) -> i64 {
-    (value_e18 / 10_i128.pow(16)).clamp(i64::MIN as i128, i64::MAX as i128) as i64
+/// Converts an 18-decimal reading to ×1,000,000 for storage, rounding toward zero.
+pub fn e18_to_e6(value_e18: i128) -> i64 {
+    (value_e18 / 10_i128.pow(12)).clamp(i64::MIN as i128, i64::MAX as i128) as i64
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    const E16: i128 = 10_i128.pow(16);
+    const E12: i128 = 10_i128.pow(12);
+    const MM5: i64 = 5_000_000; // 5.000000
 
     #[test]
     fn at_least_is_inclusive_at_the_threshold() {
-        assert!(decide(500 * E16, 500, Comparison::AtLeast)); // exactly 5.00 mm → YES
-        assert!(!decide(500 * E16 - 1, 500, Comparison::AtLeast)); // a hair under → NO
-        assert!(decide(501 * E16, 500, Comparison::AtLeast));
+        assert!(decide(MM5 as i128 * E12, MM5, Comparison::AtLeast)); // exactly 5 mm → YES
+        assert!(!decide(MM5 as i128 * E12 - 1, MM5, Comparison::AtLeast)); // a hair under → NO
+        assert!(decide((MM5 + 1) as i128 * E12, MM5, Comparison::AtLeast));
     }
 
     #[test]
     fn below_is_strict_and_the_mirror_of_at_least() {
-        for v in [0, 499 * E16, 500 * E16 - 1, 500 * E16, 501 * E16] {
-            assert_eq!(decide(v, 500, Comparison::Below), !decide(v, 500, Comparison::AtLeast));
+        let t = MM5 as i128 * E12;
+        for v in [0, t - E12, t - 1, t, t + 1, t + E12] {
+            assert_eq!(decide(v, MM5, Comparison::Below), !decide(v, MM5, Comparison::AtLeast));
         }
-        assert!(!decide(500 * E16, 500, Comparison::Below));
+        assert!(!decide(t, MM5, Comparison::Below));
     }
 
     #[test]
     fn negative_temperatures_work() {
-        // -3.50 °C max temp vs threshold -2.00 °C
-        assert!(decide(-350 * E16, -200, Comparison::Below));
-        assert!(!decide(-350 * E16, -200, Comparison::AtLeast));
+        // -3.5 °C vs threshold -2 °C
+        assert!(decide(-3_500_000 * E12, -2_000_000, Comparison::Below));
+        assert!(!decide(-3_500_000 * E12, -2_000_000, Comparison::AtLeast));
     }
 
     #[test]
-    fn e18_to_e2_truncates() {
-        assert_eq!(e18_to_e2(300 * E16), 300); // 3.00 mm
-        assert_eq!(e18_to_e2(300 * E16 + E16 - 1), 300);
-        assert_eq!(e18_to_e2(-350 * E16), -350);
+    fn fx_on_strong_currencies_has_enough_precision() {
+        // 0.7712 GBP per USD vs threshold 0.7712 / 0.7713
+        let v = 771_200 * E12;
+        assert!(decide(v, 771_200, Comparison::AtLeast));
+        assert!(!decide(v, 771_300, Comparison::AtLeast));
+    }
+
+    #[test]
+    fn e18_to_e6_truncates() {
+        assert_eq!(e18_to_e6(3 * 10_i128.pow(18)), 3_000_000); // 3 mm
+        assert_eq!(e18_to_e6(3 * 10_i128.pow(18) + E12 - 1), 3_000_000);
+        assert_eq!(e18_to_e6(-3_500_000 * E12), -3_500_000);
+    }
+
+    /// Same vectors as keeper/tests/keeper.test.ts: the keeper (JS) and the program must hash identically.
+    #[test]
+    fn market_id_cross_language_vectors() {
+        assert_eq!(market_id("Nairobi", Metric::RainMm, Comparison::AtLeast, 500, 20261204), 6129400785351298637);
+        assert_eq!(market_id("São Paulo", Metric::TempMaxC, Comparison::AtLeast, -350, 20261204), 13664933933745424114);
     }
 
     #[test]

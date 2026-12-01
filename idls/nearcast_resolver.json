@@ -450,7 +450,7 @@
             }
           },
           {
-            "name": "threshold_e2",
+            "name": "threshold_e6",
             "type": "i64"
           },
           {
@@ -530,7 +530,7 @@
             }
           },
           {
-            "name": "threshold_e2",
+            "name": "threshold_e6",
             "type": "i64"
           },
           {
@@ -573,7 +573,7 @@
             "type": "bool"
           },
           {
-            "name": "value_e2",
+            "name": "value_e6",
             "type": "i64"
           }
         ]
@@ -632,9 +632,9 @@
             }
           },
           {
-            "name": "threshold_e2",
+            "name": "threshold_e6",
             "docs": [
-              "Threshold ×100."
+              "Threshold ×1,000,000 (6 decimals, so FX on strong currencies still opens near 50/50)."
             ],
             "type": "i64"
           },
@@ -687,9 +687,9 @@
             }
           },
           {
-            "name": "settled_value_e2",
+            "name": "settled_value_e6",
             "docs": [
-              "The reading that settled the market, ×100 (0 until settled)."
+              "The reading that settled the market, ×1,000,000 (0 until settled)."
             ],
             "type": "i64"
           },
@@ -707,7 +707,7 @@
     {
       "name": "Metric",
       "docs": [
-        "What a market measures. Thresholds and values are fixed-point ×100 (5 mm → 500, 28.5 °C → 2850)."
+        "What a market measures. Thresholds and values are fixed-point ×1,000,000 (5 mm → 5_000_000, 0.7712 GBP → 771_200)."
       ],
       "type": {
         "kind": "enum",

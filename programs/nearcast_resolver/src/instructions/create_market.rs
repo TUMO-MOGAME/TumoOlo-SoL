@@ -19,7 +19,7 @@ pub struct CreateMarketArgs {
     pub lon_e2: i32,
     pub metric: Metric,
     pub comparison: Comparison,
-    pub threshold_e2: i64,
+    pub threshold_e6: i64,
     pub date: u32,
     pub end_ts: i64,
     pub settle_after: i64,
@@ -114,7 +114,7 @@ pub fn handle_create_market(ctx: Context<CreateMarket>, args: CreateMarketArgs) 
     );
 
     // The pm-AMM market PDA must be the one for the hashed question, so ids can't be picked freely.
-    let id = market_id(&args.city, args.metric, args.comparison, args.threshold_e2, args.date);
+    let id = market_id(&args.city, args.metric, args.comparison, args.threshold_e6, args.date);
     let (expected, _) =
         Pubkey::find_program_address(&[PM_MARKET_SEED, &id.to_le_bytes()], &pm_amm::ID);
     require_keys_eq!(expected, ctx.accounts.pm_market.key(), NearcastError::MarketIdMismatch);
@@ -176,14 +176,14 @@ pub fn handle_create_market(ctx: Context<CreateMarket>, args: CreateMarketArgs) 
     rule.lon_e2 = args.lon_e2;
     rule.metric = args.metric;
     rule.comparison = args.comparison;
-    rule.threshold_e2 = args.threshold_e2;
+    rule.threshold_e6 = args.threshold_e6;
     rule.date = args.date;
     rule.end_ts = args.end_ts;
     rule.settle_after = args.settle_after;
     rule.feed_hash = args.feed_hash;
     rule.fallback_yes = args.fallback_yes;
     rule.status = RuleStatus::Open;
-    rule.settled_value_e2 = 0;
+    rule.settled_value_e6 = 0;
     rule.yes_won = false;
     rule.bump = ctx.bumps.rule;
 
@@ -193,7 +193,7 @@ pub fn handle_create_market(ctx: Context<CreateMarket>, args: CreateMarketArgs) 
         creator: rule.creator,
         metric: rule.metric,
         comparison: rule.comparison,
-        threshold_e2: rule.threshold_e2,
+        threshold_e6: rule.threshold_e6,
         date: rule.date,
         settle_after: rule.settle_after,
         fallback_yes: rule.fallback_yes,

@@ -60,7 +60,7 @@ pub fn handle_resolve_fallback(ctx: Context<ResolveFallback>) -> Result<()> {
         market_id: rule.market_id,
         yes_won,
         by_fallback: true,
-        value_e2: 0,
+        value_e6: 0,
     });
     Ok(())
 }
