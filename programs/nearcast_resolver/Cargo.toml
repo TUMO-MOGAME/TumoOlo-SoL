@@ -1,0 +1,39 @@
+[package]
+name = "nearcast_resolver"
+version = "0.1.0"
+description = "Nearcast: creates PREDICT pm-AMM markets with a PDA authority and settles them"
+edition.workspace = true
+rust-version.workspace = true
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "nearcast_resolver"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
+anchor-debug = []
+custom-heap = []
+custom-panic = []
+
+[dependencies]
+anchor-lang = { version = "1.2.2", features = ["init-if-needed"] }
+anchor-spl = { version = "1.2.2", features = ["token", "associated_token"] }
+solana-sha256-hasher = "3"
+
+[dev-dependencies]
+litesvm = "0.15.0"
+solana-message = "4"
+solana-transaction = "4"
+solana-signer = "3"
+solana-keypair = "3"
+serde_json = "1"
+base64 = "0.22"
+solana-account = "4"
+solana-clock = "3"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }

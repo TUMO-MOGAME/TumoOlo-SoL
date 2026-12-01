@@ -1,0 +1,166 @@
+use anchor_lang::prelude::*;
+use anchor_spl::{
+    associated_token::AssociatedToken,
+    token::{Mint, Token, TokenAccount},
+};
+
+use crate::{
+    constants::*,
+    error::NearcastError,
+    pm_amm::{self, program::PmAmm},
+    state::{market_id, MarketRule},
+};
+
+#[derive(AnchorSerialize, AnchorDeserialize, Clone)]
+pub struct CreateMarketArgs {
+    pub city: String,
+    pub metric: u8,
+    pub threshold: i64,
+    pub date: u32,
+    pub end_ts: i64,
+    pub name: String,
+    pub initial_price_bps: u16,
+    pub seed_amount: u64,
+}
+
+#[derive(Accounts)]
+pub struct CreateMarket<'info> {
+    #[account(mut)]
+    pub creator: Signer<'info>,
+
+    /// Data-less, SOL-funded PDA: the pm-AMM market authority and rent payer.
+    #[account(mut, seeds = [AUTHORITY_SEED], bump)]
+    pub authority: SystemAccount<'info>,
+
+    #[account(
+        init,
+        payer = creator,
+        space = 8 + MarketRule::INIT_SPACE,
+        seeds = [RULE_SEED, pm_market.key().as_ref()],
+        bump,
+    )]
+    pub rule: Box<Account<'info, MarketRule>>,
+
+    /// CHECK: created by pm-AMM; its address is checked against the hashed market id.
+    #[account(mut)]
+    pub pm_market: UncheckedAccount<'info>,
+
+    #[account(address = MUSDC_MINT @ NearcastError::WrongCollateral)]
+    pub collateral_mint: Box<Account<'info, Mint>>,
+
+    /// CHECK: pm-AMM PDA, validated by pm-AMM.
+    #[account(mut)]
+    pub yes_mint: UncheckedAccount<'info>,
+    /// CHECK: pm-AMM PDA, validated by pm-AMM.
+    #[account(mut)]
+    pub no_mint: UncheckedAccount<'info>,
+    /// CHECK: pm-AMM PDA, validated by pm-AMM.
+    #[account(mut)]
+    pub vault: UncheckedAccount<'info>,
+    /// CHECK: Metaplex metadata PDA, validated by Metaplex.
+    #[account(mut)]
+    pub yes_metadata: UncheckedAccount<'info>,
+    /// CHECK: Metaplex metadata PDA, validated by Metaplex.
+    #[account(mut)]
+    pub no_metadata: UncheckedAccount<'info>,
+
+    /// The creator's mUSDC, which seeds the pool.
+    #[account(mut, token::mint = collateral_mint, token::authority = creator)]
+    pub creator_collateral: Box<Account<'info, TokenAccount>>,
+    /// CHECK: pm-AMM LP position PDA `["lp", market, creator]`, validated by pm-AMM.
+    #[account(mut)]
+    pub lp_position: UncheckedAccount<'info>,
+
+    /// The authority's mUSDC account: receives pm-AMM's creator fee share, and swaps require it to exist.
+    #[account(
+        init_if_needed,
+        payer = creator,
+        associated_token::mint = collateral_mint,
+        associated_token::authority = authority,
+    )]
+    pub authority_collateral: Box<Account<'info, TokenAccount>>,
+
+    /// CHECK: address-checked Metaplex Token Metadata program.
+    #[account(address = METAPLEX_PROGRAM_ID)]
+    pub token_metadata_program: UncheckedAccount<'info>,
+    pub pm_amm_program: Program<'info, PmAmm>,
+    pub system_program: Program<'info, System>,
+    pub token_program: Program<'info, Token>,
+    pub associated_token_program: Program<'info, AssociatedToken>,
+    pub rent: Sysvar<'info, Rent>,
+}
+
+pub fn handle_create_market(ctx: Context<CreateMarket>, args: CreateMarketArgs) -> Result<()> {
+    require!(
+        !args.city.is_empty() && args.city.len() <= MAX_CITY_LEN,
+        NearcastError::InvalidCity
+    );
+    require!(args.seed_amount >= MIN_SEED_AMOUNT, NearcastError::SeedTooSmall);
+
+    // The pm-AMM market PDA must be the one for the hashed question, so ids can't be picked freely.
+    let id = market_id(&args.city, args.metric, args.threshold, args.date);
+    let (expected, _) =
+        Pubkey::find_program_address(&[PM_MARKET_SEED, &id.to_le_bytes()], &pm_amm::ID);
+    require_keys_eq!(expected, ctx.accounts.pm_market.key(), NearcastError::MarketIdMismatch);
+
+    let a = &ctx.accounts;
+    let bump = ctx.bumps.authority;
+    let signer_seeds: &[&[&[u8]]] = &[&[AUTHORITY_SEED, &[bump]]];
+
+    // 1. Create the market, signed by our PDA (authority + payer).
+    pm_amm::cpi::initialize_market(
+        CpiContext::new_with_signer(
+            pm_amm::ID,
+            pm_amm::cpi::accounts::InitializeMarket {
+                authority: a.authority.to_account_info(),
+                market: a.pm_market.to_account_info(),
+                collateral_mint: a.collateral_mint.to_account_info(),
+                yes_mint: a.yes_mint.to_account_info(),
+                no_mint: a.no_mint.to_account_info(),
+                vault: a.vault.to_account_info(),
+                yes_metadata: a.yes_metadata.to_account_info(),
+                no_metadata: a.no_metadata.to_account_info(),
+                token_metadata_program: a.token_metadata_program.to_account_info(),
+                system_program: a.system_program.to_account_info(),
+                token_program: a.token_program.to_account_info(),
+                rent: a.rent.to_account_info(),
+            },
+            signer_seeds,
+        ),
+        id,
+        args.end_ts,
+        args.name.clone(),
+        args.initial_price_bps,
+    )?;
+
+    // 2. Seed liquidity from the creator in the same instruction, so nobody trades an empty pool.
+    pm_amm::cpi::deposit_liquidity(
+        CpiContext::new(
+            pm_amm::ID,
+            pm_amm::cpi::accounts::DepositLiquidity {
+                signer: a.creator.to_account_info(),
+                market: a.pm_market.to_account_info(),
+                collateral_mint: a.collateral_mint.to_account_info(),
+                vault: a.vault.to_account_info(),
+                user_collateral: a.creator_collateral.to_account_info(),
+                lp_position: a.lp_position.to_account_info(),
+                system_program: a.system_program.to_account_info(),
+                token_program: a.token_program.to_account_info(),
+            },
+        ),
+        args.seed_amount,
+    )?;
+
+    let rule = &mut ctx.accounts.rule;
+    rule.pm_market = ctx.accounts.pm_market.key();
+    rule.market_id = id;
+    rule.creator = ctx.accounts.creator.key();
+    rule.city = args.city;
+    rule.metric = args.metric;
+    rule.threshold = args.threshold;
+    rule.date = args.date;
+    rule.end_ts = args.end_ts;
+    rule.resolved = false;
+    rule.bump = ctx.bumps.rule;
+    Ok(())
+}

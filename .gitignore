@@ -4,3 +4,8 @@ node_modules/
 target/
 *.json.key
 devnet-wallet.json
+.anchor
+test-ledger
+.surfpool
+tests/fixtures/*.so
+tests/fixtures/*.json
