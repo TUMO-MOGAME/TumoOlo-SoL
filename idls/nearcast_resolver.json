@@ -240,6 +240,58 @@
       ]
     },
     {
+      "name": "init_config",
+      "docs": [
+        "One-time setup of the keeper-attested route. The first caller becomes admin (devnet only)."
+      ],
+      "discriminator": [
+        23,
+        235,
+        115,
+        232,
+        168,
+        96,
+        1,
+        231
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "attester",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
       "name": "resolve_fallback",
       "discriminator": [
         51,
@@ -311,9 +363,182 @@
         }
       ],
       "args": []
+    },
+    {
+      "name": "set_attester",
+      "docs": [
+        "Admin rotates the attester key."
+      ],
+      "discriminator": [
+        56,
+        199,
+        234,
+        175,
+        198,
+        241,
+        83,
+        29
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true,
+          "relations": [
+            "config"
+          ]
+        },
+        {
+          "name": "config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "attester",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "settle_attested",
+      "docs": [
+        "Settles from a keeper-signed raw reading (\"trusted fallback (admin key)\"). The program decides the side."
+      ],
+      "discriminator": [
+        36,
+        146,
+        167,
+        174,
+        227,
+        157,
+        188,
+        192
+      ],
+      "accounts": [
+        {
+          "name": "caller",
+          "docs": [
+            "Anyone may submit a signed reading (normally the keeper)."
+          ],
+          "signer": true
+        },
+        {
+          "name": "config",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  117,
+                  116,
+                  104,
+                  111,
+                  114,
+                  105,
+                  116,
+                  121
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "rule",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  117,
+                  108,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pm_market"
+              }
+            ]
+          }
+        },
+        {
+          "name": "pm_market",
+          "writable": true,
+          "relations": [
+            "rule"
+          ]
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        },
+        {
+          "name": "pm_amm_program",
+          "address": "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y"
+        }
+      ],
+      "args": [
+        {
+          "name": "value_e6",
+          "type": "i64"
+        },
+        {
+          "name": "observed_at",
+          "type": "i64"
+        }
+      ]
     }
   ],
   "accounts": [
+    {
+      "name": "Config",
+      "discriminator": [
+        155,
+        12,
+        170,
+        224,
+        30,
+        250,
+        204,
+        130
+      ]
+    },
     {
       "name": "MarketRule",
       "discriminator": [
@@ -396,6 +621,41 @@
       "code": 6007,
       "name": "AlreadyResolved",
       "msg": "The market is already resolved"
+    },
+    {
+      "code": 6008,
+      "name": "NotAdmin",
+      "msg": "Only the config admin may do this"
+    },
+    {
+      "code": 6009,
+      "name": "MissingAttestation",
+      "msg": "The instruction before settle must be an Ed25519 signature check"
+    },
+    {
+      "code": 6010,
+      "name": "BadAttestation",
+      "msg": "The Ed25519 instruction is malformed or points outside itself"
+    },
+    {
+      "code": 6011,
+      "name": "WrongAttester",
+      "msg": "The attestation is not signed by the configured attester"
+    },
+    {
+      "code": 6012,
+      "name": "AttestationMismatch",
+      "msg": "The signed message does not match this market, feed, value or time"
+    },
+    {
+      "code": 6013,
+      "name": "ReadingTooEarly",
+      "msg": "The reading was observed before settle_after"
+    },
+    {
+      "code": 6014,
+      "name": "SettleWindowClosed",
+      "msg": "The attested settle window has closed; only the fallback can resolve now"
     }
   ],
   "types": [
@@ -412,6 +672,35 @@
           },
           {
             "name": "Below"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Config",
+      "docs": [
+        "Program settings for the keeper-attested route (\"trusted fallback (admin key)\"). PDA `[\"config\"]`."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "docs": [
+              "May rotate the attester. On devnet the first caller of `init_config` becomes admin."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "attester",
+            "docs": [
+              "The ed25519 key whose signed readings `settle_attested` accepts. It signs raw readings, never a side."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
           }
         ]
       }
