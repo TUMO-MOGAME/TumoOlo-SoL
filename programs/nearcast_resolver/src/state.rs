@@ -1,6 +1,6 @@
 use anchor_lang::prelude::*;
 
-use crate::constants::{MARKET_ID_DOMAIN, MAX_CITY_LEN};
+use crate::constants::{ATTEST_DOMAIN, ATTEST_MSG_LEN, MARKET_ID_DOMAIN, MAX_CITY_LEN};
 
 /// What a market measures. Thresholds and values are fixed-point ×1,000,000 (5 mm → 5_000_000, 0.7712 GBP → 771_200).
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, PartialEq, Eq, Debug, InitSpace)]
@@ -98,9 +98,44 @@ pub fn e18_to_e6(value_e18: i128) -> i64 {
     (value_e18 / 10_i128.pow(12)).clamp(i64::MIN as i128, i64::MAX as i128) as i64
 }
 
+/// Program settings for the keeper-attested route ("trusted fallback (admin key)"). PDA `["config"]`.
+#[account]
+#[derive(InitSpace)]
+pub struct Config {
+    /// May rotate the attester. On devnet the first caller of `init_config` becomes admin.
+    pub admin: Pubkey,
+    /// The ed25519 key whose signed readings `settle_attested` accepts. It signs raw readings, never a side.
+    pub attester: Pubkey,
+    pub bump: u8,
+}
+
+/// The exact 98 bytes the attester signs:
+/// `b"nearcast:attest:v1" | pm_market (32) | feed_hash (32) | value_e6 (i64 LE) | observed_at (i64 LE)`.
+pub fn attest_message(pm_market: &Pubkey, feed_hash: &[u8; 32], value_e6: i64, observed_at: i64) -> Vec<u8> {
+    let mut m = Vec::with_capacity(ATTEST_MSG_LEN);
+    m.extend_from_slice(ATTEST_DOMAIN);
+    m.extend_from_slice(pm_market.as_ref());
+    m.extend_from_slice(feed_hash);
+    m.extend_from_slice(&value_e6.to_le_bytes());
+    m.extend_from_slice(&observed_at.to_le_bytes());
+    m
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn attest_message_layout() {
+        let pm = Pubkey::new_from_array([1u8; 32]);
+        let m = attest_message(&pm, &[2u8; 32], -3_500_000, 1_800_000_000);
+        assert_eq!(m.len(), ATTEST_MSG_LEN);
+        assert_eq!(&m[..18], b"nearcast:attest:v1");
+        assert_eq!(&m[18..50], &[1u8; 32]);
+        assert_eq!(&m[50..82], &[2u8; 32]);
+        assert_eq!(&m[82..90], &(-3_500_000i64).to_le_bytes());
+        assert_eq!(&m[90..98], &1_800_000_000i64.to_le_bytes());
+    }
 
     const E12: i128 = 10_i128.pow(12);
     const MM5: i64 = 5_000_000; // 5.000000

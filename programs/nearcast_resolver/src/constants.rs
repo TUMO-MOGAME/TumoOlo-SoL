@@ -25,3 +25,12 @@ pub const MAX_CITY_LEN: usize = 32;
 pub const FALLBACK_DELAY_SECS: i64 = 3 * 24 * 60 * 60;
 /// `settle_after` may be at most this long after trading ends (keeps rules sane).
 pub const MAX_SETTLE_GAP_SECS: i64 = 7 * 24 * 60 * 60;
+
+/// Seed of the single `Config` account: `["config"]`.
+pub const CONFIG_SEED: &[u8] = b"config";
+/// Domain separator of the keeper attestation message (see `state::attest_message`).
+pub const ATTEST_DOMAIN: &[u8] = b"nearcast:attest:v1";
+/// Length of the attestation message: domain | pm_market | feed_hash | value_e6 | observed_at.
+pub const ATTEST_MSG_LEN: usize = 18 + 32 + 32 + 8 + 8;
+/// Native Ed25519 signature-verify precompile.
+pub const ED25519_PROGRAM_ID: Pubkey = pubkey!("Ed25519SigVerify111111111111111111111111111");

@@ -1,8 +1,12 @@
+pub mod config;
 pub mod create_market;
 pub mod resolve_fallback;
+pub mod settle_attested;
 
+pub use config::*;
 pub use create_market::*;
 pub use resolve_fallback::*;
+pub use settle_attested::*;
 
 use anchor_lang::prelude::*;
 

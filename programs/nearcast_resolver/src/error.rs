@@ -18,4 +18,18 @@ pub enum NearcastError {
     TooEarly,
     #[msg("The market is already resolved")]
     AlreadyResolved,
+    #[msg("Only the config admin may do this")]
+    NotAdmin,
+    #[msg("The instruction before settle must be an Ed25519 signature check")]
+    MissingAttestation,
+    #[msg("The Ed25519 instruction is malformed or points outside itself")]
+    BadAttestation,
+    #[msg("The attestation is not signed by the configured attester")]
+    WrongAttester,
+    #[msg("The signed message does not match this market, feed, value or time")]
+    AttestationMismatch,
+    #[msg("The reading was observed before settle_after")]
+    ReadingTooEarly,
+    #[msg("The attested settle window has closed; only the fallback can resolve now")]
+    SettleWindowClosed,
 }
