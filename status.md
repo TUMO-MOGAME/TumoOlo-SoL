@@ -74,7 +74,9 @@ Clash: X Layer TapeOut is due Fri 4 Dec at 18:00 SAST.
    `feed_id == rule.feed_hash`, `max_age` and the fallback side. Add LiteSVM tests, then one devnet settle.
 3. **Gate deadline: midday Wed 2 Dec.** If Switchboard is still unreachable, take the keeper fallback (research.md §4.4), labelled "admin key".
 4. Day 2 (plan §8): resolver create/settle/refund fallback/dispute window; keeper with the city list.
-5. Tumo: hackathon registration ✅ and OrbitFlare account ✅ (1 Dec). Still to do: create the Solana devnet endpoint, open the
+5. Tumo: hackathon registration ✅ and OrbitFlare account ✅ (1 Dec). OrbitFlare Solana Free has a devnet tab in API-key mode
+   (no IPs whitelisted). Limits: 10 req/s and 1 tx/s, shared with mainnet; no gRPC; websockets on. Fine for building; ask for
+   Developer from about Thu 3 Dec for the traction push. Still to do: put the devnet URL in `app/.env.local` + WSL `.profile`, open the
    Discord ticket for the free Developer plan, and check Switchboard's Discord or status page for the outage.
 
 ## Decisions log
