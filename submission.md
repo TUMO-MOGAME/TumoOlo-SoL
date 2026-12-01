@@ -54,7 +54,7 @@ a real launch would go country by country under local licences.
 ```
 
 ## Step 2: Links
-- GitHub: TODO https://github.com/TUMO-MOGAME/nearcast
+- GitHub: https://github.com/TUMO-MOGAME/TumoOlo-SoL (public)
 - Live demo: TODO https://nearcast.vercel.app (or a tumoolo.tech subdomain)
 - Video: TODO YouTube (unlisted)
 - Extra: TODO the /stats page

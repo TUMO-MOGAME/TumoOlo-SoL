@@ -1,6 +1,6 @@
 # Nearcast — status
 
-**Phase:** planning done (Tue 1 Dec). Next: day 1, which proves the risky parts (plan §8).
+**Phase:** day 1 (Tue 1 Dec): pm-AMM ✅, spike 1 ✅, spike 2 ⏸ (Switchboard outage), app skeleton ✅.
 **Deadlines:** our submit target is **Sun 6 Dec**. The hackathon closes Tue 8 Dec at 4:00pm ET (23:00 SAST).
 Clash: X Layer TapeOut is due Fri 4 Dec at 18:00 SAST.
 
@@ -55,17 +55,26 @@ Clash: X Layer TapeOut is due Fri 4 Dec at 18:00 SAST.
     all 9 devnet oracle gateways (`*.xip.switchboard-oracles.xyz`, read on-chain from queue `EYiAmGSd…be7`) return SERVFAIL.
     So no quote can be fetched yet, and the on-chain verification and `feed_id` checks are untested.
   - Open-Meteo: Nairobi 2026-11-28 `precipitation_sum` = 3.00 mm at 16:22 UTC (`spikes/oracle/openmeteo-fetch-1.txt`); a re-fetch runs at ~19:23 UTC.
+- 1 Dec, day 1 step 6 (app skeleton) ✅
+  - `app/`: Next 16.4.6, React 19.3, Tailwind 4 (Turbopack loader in `next.config.ts`), next-intl 4.16 with `[locale]` routes for
+    8 locales. Only `en` is written; the others are `{}` and fall back to en. `src/proxy.ts` (Next 16's name for middleware) only picks the locale.
+  - Tokens from plan §6a in `src/app/globals.css`, with a dark theme. Schibsted Grotesk is self-hosted via @fontsource. All copy is in
+    `src/content/messages`. CSS-only fade-in and a rotating city word, both off under reduced motion. Arabic gets `dir="rtl"`.
+  - `pnpm test` (node:test) checks three things: a repo-wide mainnet-mint guard (the Rust guard can't see `app/`), that mUSDC is pinned,
+    and that translation keys are a subset of en. Typecheck, lint and `next build` are clean.
+    Smoke-tested: `/` → `/en`, Accept-Language fr → `/fr`, `/ar` is RTL.
+- 1 Dec: pushed to https://github.com/TUMO-MOGAME/TumoOlo-SoL (public). History was scanned first: no keys, no `.env`, no mainnet mint.
 - 1 Dec: research (3 passes) → research.md; plan updated (FX via Switchboard+Frankfurter not Pyth; no Blinks; Phantom embedded wallet; PDA authority must be SOL-funded; hash ids; fallback side). START-PROMPT.md written.
 - 1 Dec: read the hackathon page and the pm-AMM docs. Wrote plan.md, submission.md and this file.
 
-## Next up (day 1)
-1. Tumo: create the public GitHub repo `nearcast`; register on the hackathon; sign up at orbitflare.com and
-   open the Discord ticket for the free Developer plan.
-2. Scaffold: Next.js app (`app/`) + Anchor workspace (`programs/nearcast_resolver`).
-3. pm-AMM quickstart on devnet: create a market, buy, sell, resolve, claim (with the mUSDC faucet).
-4. Spike 1: CPI from our program into pm-AMM with a PDA as `authority`; create the market, then resolve it.
-5. Spike 2: a Switchboard On-Demand feed on devnet that reads Open-Meteo (rain/temperature for one city).
-6. Gate: program route or keeper route. Record the result below.
+## Next up
+1. ~19:23 UTC today: compare the Open-Meteo re-fetch (`spikes/oracle/openmeteo-fetch-2.txt`) and retry Switchboard
+   (`node spikes/oracle/quote.cjs`).
+2. If a quote comes back: write a `settle` instruction. It verifies the quote at ix 0 (QuoteVerifier, solana-v3 build) and checks
+   `feed_id == rule.feed_hash`, `max_age` and the fallback side. Add LiteSVM tests, then one devnet settle.
+3. **Gate deadline: midday Wed 2 Dec.** If Switchboard is still unreachable, take the keeper fallback (research.md §4.4), labelled "admin key".
+4. Day 2 (plan §8): resolver create/settle/refund fallback/dispute window; keeper with the city list.
+5. Tumo: register on the hackathon; OrbitFlare sign-up and Discord ticket; check Switchboard Discord/status for the outage.
 
 ## Decisions log
 | Date | Decision | Why |
@@ -74,6 +83,11 @@ Clash: X Layer TapeOut is due Fri 4 Dec at 18:00 SAST.
 | 1 Dec | Our resolver program is the pm-AMM market authority and settles from oracles | pm-AMM's own gap: admin-only resolution, no oracle. This makes the integration deep (the bounty's criteria) |
 | 1 Dec | Devnet and mUSDC only | pm-AMM's mainnet runs on the same program ID with real USDC; there's no audit and the regulation question is unsettled |
 | 1 Dec | ElevenLabs multilingual agent explains markets and fills in trades; it never signs | Same rule as Heirloom: AI recommends, the program and the user decide |
+| 1 Dec | pm-AMM program `GV1FMG…N16y`, not `8V872c…` | SDK 0.2.0's IDL and quickstart use it; it's the newest deploy |
+| 1 Dec | Stay on Anchor 1.2.2; use switchboard-on-demand without its `anchor` feature (`solana-v3` + getrandom `custom`) | The `anchor` feature doesn't compile on Anchor 1.x; the plain build does |
+| 1 Dec | Oracle gate postponed to midday Wed 2 Dec, not failed | Switchboard's Crossbar and devnet gateways are down (evidence in `spikes/oracle/quote-results.json`) |
+| 1 Dec | Repo: github.com/TUMO-MOGAME/TumoOlo-SoL (public) | Tumo created it |
+| 1 Dec | YES/NO pills use black text | White on #0E9F6E/#E5484D fails WCAG AA (~3.3:1 and 3.9:1); black passes (~6.3:1 and 5.3:1) |
 
 ## Blockers
-- None yet. Waiting on Tumo for the repo, registration and the OrbitFlare sign-up.
+- Switchboard's off-chain servers have been unreachable since 1 Dec 16:20 UTC, which blocks spike 2 end to end. Retry tonight and Wed morning.
