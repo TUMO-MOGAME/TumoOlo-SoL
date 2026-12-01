@@ -9,6 +9,7 @@ import { CITIES } from "@/content/cities";
 import { Link } from "@/i18n/navigation";
 import { isBase58Address } from "@/lib/base58";
 import { getMarkets, solscanAccountUrl } from "@/lib/chain";
+import { pageMetadata } from "@/lib/seo";
 import { EXAMPLE_PREFIX } from "@/lib/fixtures";
 import { cityForRule, describe, formatE6, formatMoment, phase, ruleTimeZone, sourceUrl, splitPercent, yesChance } from "@/lib/markets";
 
@@ -27,11 +28,15 @@ async function findMarket(id: string) {
 export async function generateMetadata({ params }: PageProps<"/[locale]/m/[pmMarket]">): Promise<Metadata> {
   const { locale, pmMarket } = await params;
   const found = await findMarket(pmMarket);
-  // TODO(merge): spread pageMetadata({ locale, path: `/m/${pmMarket}` }) from @/lib/seo (not in this worktree yet).
   if (!found) return {};
   const t = await getTranslations({ locale, namespace: "market" });
   const d = describe(found.market.rule, CITIES, locale);
-  return { title: t(d.questionKey, d.values), description: t(d.ruleKey, d.values) };
+  return pageMetadata({
+    locale,
+    path: `/m/${pmMarket}`,
+    title: t(d.questionKey, d.values),
+    description: t(d.ruleKey, d.values),
+  });
 }
 
 export default async function MarketPage({ params }: PageProps<"/[locale]/m/[pmMarket]">) {

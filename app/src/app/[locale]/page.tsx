@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { pageMetadata } from "@/lib/seo";
 import { MarketCard } from "@/components/MarketCard";
 import { MarketTabs } from "@/components/MarketTabs";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -7,7 +9,12 @@ import { CITIES } from "@/content/cities";
 import { getMarkets } from "@/lib/chain";
 import { filterTab, isTab, movingToday } from "@/lib/markets";
 
-// TODO(merge): add generateMetadata calling pageMetadata({ locale, path: "" }) from @/lib/seo (not in this worktree yet).
+export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "meta" });
+  return pageMetadata({ locale, path: "", title: t("title"), description: t("description") });
+}
+
 export default async function Home({ params, searchParams }: PageProps<"/[locale]">) {
   const { locale } = await params;
   setRequestLocale(locale);
