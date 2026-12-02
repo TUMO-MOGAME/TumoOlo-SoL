@@ -46,6 +46,8 @@ export function createStatsRpc(opts: {
   deadline?: () => number;
   /** Back-off on 429. The offline snapshot script waits longer than the API route can. */
   retry?: { tries: number; baseMs: number };
+  /** Also back off and retry on timeouts and dropped connections (the offline script; the API route has a deadline). */
+  retryNetworkErrors?: boolean;
 }): Rpc {
   const keyedThrottle = opts.keyedThrottle ?? createThrottle(6);
   const publicThrottle = opts.publicThrottle ?? createThrottle(2);
@@ -63,13 +65,19 @@ export function createStatsRpc(opts: {
       await (keyed ? keyedThrottle : publicThrottle)();
       const left = deadline() - Date.now();
       if (left <= 0) throw new DeadlineError();
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-        cache: "no-store",
-        signal: AbortSignal.timeout(Math.min(15_000, left)),
-      });
+      let res: Response;
+      try {
+        res = await fetch(url, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+          cache: "no-store",
+          signal: AbortSignal.timeout(Math.min(15_000, left)),
+        });
+      } catch (e) {
+        if (opts.retryNetworkErrors) throw new RateLimitedError(method);
+        throw e;
+      }
       // Never put the URL in an error: it may carry an API key.
       if (res.status === 429) throw new RateLimitedError(method);
       if (!res.ok) throw new Error(`RPC ${method} failed with HTTP ${res.status}`);

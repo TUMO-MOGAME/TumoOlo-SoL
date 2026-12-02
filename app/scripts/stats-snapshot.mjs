@@ -23,12 +23,14 @@ const OUT = fileURLToPath(new URL("../src/content/stats-snapshot.json", import.m
 const started = Date.now();
 const secs = () => ((Date.now() - started) / 1000).toFixed(1);
 
-// Offline, so it can afford to go slower than the API route: 1 req/s on public devnet and up to ~4 min of back-off per call.
+// Offline, so it can afford to go slower than the API route: 1 req/s on public devnet and up to ~4 min of back-off per call,
+// also on timeouts and dropped connections.
 const rpc = createStatsRpc({
   rpcUrl: process.env.SOLANA_RPC_URL,
   historyUrl: process.env.STATS_HISTORY_RPC_URL,
   publicThrottle: createThrottle(1),
   retry: { tries: 8, baseMs: 2000 },
+  retryNetworkErrors: true,
 });
 let calls = 0;
 const counted = (method, params) => {

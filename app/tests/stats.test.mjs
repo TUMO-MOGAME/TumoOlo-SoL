@@ -233,6 +233,29 @@ test("createStatsRpc honours a caller's retry budget on 429 (the offline snapsho
   }
 });
 
+test("createStatsRpc retries dropped connections only when asked (offline snapshot), never in the API route", async () => {
+  const { createStatsRpc } = await import("../src/lib/stats/compute.ts");
+  const real = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls++;
+    if (calls < 3) throw new TypeError("fetch failed");
+    return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result: 7 }), { status: 200 });
+  };
+  try {
+    const noWait = async () => {};
+    const offline = createStatsRpc({ publicThrottle: noWait, retry: { tries: 5, baseMs: 1 }, retryNetworkErrors: true });
+    assert.equal(await offline("getSlot", []), 7);
+    assert.equal(calls, 3);
+    calls = 0;
+    const route = createStatsRpc({ publicThrottle: noWait, retry: { tries: 5, baseMs: 1 } });
+    await assert.rejects(route("getSlot", []), /fetch failed/);
+    assert.equal(calls, 1);
+  } finally {
+    globalThis.fetch = real;
+  }
+});
+
 test("the throttle spaces calls to the rate limit", async () => {
   let t = 0;
   const waits = [];
