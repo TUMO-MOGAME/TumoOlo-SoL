@@ -80,7 +80,7 @@
       "collect": {
         "heading": "What is collected, and why",
         "items": {
-          "accounts": "No accounts, no tracking and no cookies. We do not ask for your name, email or phone number. The language you choose is kept in the page address, not in a cookie.",
+          "accounts": "No accounts, no tracking and no cookies. We do not ask for your name, email or phone number. The language you choose is kept in the page address, not in a cookie. If you use the test wallet, its key and a list of markets you have claimed are saved only in your own browser (local storage on this device). They are never sent to us, and you can delete the test wallet from the wallet menu.",
           "location": "Your location: if you press \"Near me\", your browser asks for permission and works out the nearest city on our list. The coordinates stay in your browser. They are never sent to us or stored.",
           "wallet": "Your wallet address and trades: when you connect a wallet and trade, your public wallet address, the market, the side and the amount are sent to the Solana devnet. That is how a blockchain works: the record is public, permanent and visible to anyone. Use a wallet that is not linked to your real identity if you prefer.",
           "ip": "Your IP address: our host and the blockchain RPC providers see your IP address and browser details, because every request on the internet carries them. They use it to deliver the page, keep the service secure and block abuse.",
