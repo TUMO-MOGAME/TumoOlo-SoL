@@ -265,5 +265,70 @@
     "tradingSoon": "Trading opens here soon.",
     "detailsHeading": "Market details",
     "addressLabel": "Market account"
+  },
+  "agent": {
+    "button": "Talk to Nearcast",
+    "buttonHint": "Starts a voice conversation. Your microphone turns on only after you press this.",
+    "note": "AI · test money · you sign every trade",
+    "panelLabel": "Nearcast voice guide",
+    "status": {
+      "connecting": "Connecting…",
+      "listening": "Listening",
+      "speaking": "Nearcast is speaking",
+      "ended": "Conversation ended.",
+      "timeUp": "Time's up: each conversation lasts up to 3 minutes."
+    },
+    "errors": {
+      "notConfigured": "The voice guide isn't set up yet. You can still browse and trade.",
+      "rateLimited": "Too many voice sessions just now. Try again in a minute.",
+      "mic": "We couldn't use your microphone. Allow it in your browser, then try again.",
+      "failed": "The voice guide couldn't connect. Try again."
+    },
+    "timeLeft": "{time} left",
+    "timeLeftLabel": "{minutes, plural, one {# minute} other {# minutes}} {seconds, plural, one {# second} other {# seconds}} left",
+    "end": "End",
+    "endLabel": "End the conversation",
+    "again": "Talk again",
+    "close": "Close",
+    "privacy": "While this is on, your voice goes to ElevenLabs. It never sees your wallet or location.",
+    "context": {
+      "city": "User is viewing markets for {city}.",
+      "market": "User is viewing market {id}: \"{question}\", YES chance {percent}%.",
+      "marketNoPrice": "User is viewing market {id}: \"{question}\", no price yet.",
+      "ticketFilled": "The trade ticket on screen is filled in. The user must check it and confirm in their own wallet."
+    },
+    "tools": {
+      "unit": "test USDC (mUSDC), test money with no real value",
+      "risk": "You can lose the whole amount you put in.",
+      "chance": "The market thinks YES is about {percent}% likely.",
+      "noPrice": "This market has no price yet.",
+      "noMeans": "NO wins if that does not happen.",
+      "fallback": "If the data never arrives, this market resolves {side}.",
+      "perStake": "Roughly: {stake} test USDC on YES pays about {yesPayout} if YES wins; {stake} on NO pays about {noPayout} if NO wins. If your side loses, you lose the whole {stake}.",
+      "noStakeExample": "There is no live price to work out a payout right now.",
+      "indicative": "Indicative only, from the current chance. It leaves out price impact and fees; the trade panel shows the exact quote before you confirm.",
+      "ticketReady": "The ticket is filled in; please check it and confirm in your wallet.",
+      "noOpenMarkets": "No markets are open for {city} right now. New markets open every day.",
+      "examples": "Devnet has no live markets yet, so these are examples. They show how markets work but can't be traded.",
+      "status": {
+        "open": "Open for trading.",
+        "closed": "Trading has closed. Waiting for the data.",
+        "settled": "Settled.",
+        "fallback": "Resolved by the fallback because the data never arrived."
+      },
+      "errors": {
+        "side": "Side must be YES or NO.",
+        "amountInvalid": "The amount must be a number above 0.",
+        "amountTooBig": "The amount can be at most {max} test USDC.",
+        "unknownMarket": "I can't find that market. Use findMarkets to get a market id.",
+        "closed": "That market is not open for trading.",
+        "example": "That is an example market. It isn't on devnet and can't be traded.",
+        "noPrice": "That market has no usable price right now.",
+        "unknownCity": "No markets for that city yet.",
+        "topic": "Topic must be rain, heat, cold, currency or any.",
+        "ticket": "The trade ticket couldn't be filled in. Ask the user to fill it in on the market page.",
+        "data": "Market data couldn't be loaded. Try again in a moment."
+      }
+    }
   }
 }
