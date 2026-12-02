@@ -270,6 +270,7 @@
     "button": "Talk to Nearcast",
     "buttonHint": "Starts a voice conversation. Your microphone turns on only after you press this.",
     "note": "AI · test money · you sign every trade",
+    "noteFooter": "Talk to Nearcast (the round microphone button): AI · test money · you sign every trade.",
     "panelLabel": "Nearcast voice guide",
     "status": {
       "connecting": "Connecting…",

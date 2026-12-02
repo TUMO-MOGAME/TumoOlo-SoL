@@ -8,6 +8,7 @@ import { Link } from "@/i18n/navigation";
  */
 export function SiteFooter() {
   const t = useTranslations("legal");
+  const tAgent = useTranslations("agent");
   const phone = t("phone");
   const email = t("email");
   const isPlaceholder = (v: string) => v.startsWith("[");
@@ -25,9 +26,11 @@ export function SiteFooter() {
   ];
 
   return (
-    <footer className="mx-auto mt-auto w-full max-w-6xl px-4 pb-8 pt-10 text-label text-muted sm:px-6">
+    <footer className="mx-auto mt-auto w-full max-w-6xl px-4 pb-(--voice-reserve) pt-10 text-label text-muted sm:px-6">
       <div className="rounded-card bg-surface p-6 backdrop-blur">
         <p className="font-semibold text-fg">{t("testMoney")}</p>
+        {/* On phones the voice button is a round icon, so its note is shown here instead. */}
+        <p className="mt-2 sm:hidden">{tAgent("noteFooter")}</p>
         <p className="mt-2">
           {t("pmAmm")} {t("openMeteoBefore")}{" "}
           <a className="underline underline-offset-2" href="https://open-meteo.com/">
