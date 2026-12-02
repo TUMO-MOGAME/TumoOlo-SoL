@@ -12,9 +12,12 @@ import {
   RESOLVER_PROGRAM_ID,
   SEED_AMOUNT,
   authorityPda,
+  classifyExistingRule,
+  configPda,
   createMarketAccounts,
   createMarketIx,
   decodeRule,
+  dryRunCreator,
   encodeCreateMarketData,
   isTooSoon,
   marketAuthority,
@@ -80,6 +83,9 @@ test("create_market accounts follow the IDL order, flags and fixed addresses", (
   assert.ok(accts.collateralMint.equals(MUSDC_MINT));
   assert.ok(accts.pmMarket.equals(pmMarketPda(p.marketId)));
   assert.ok(accts.rule.equals(rulePda(accts.pmMarket)));
+  // SR-01: the Config PDA sits right after the creator, read-only.
+  assert.ok(built.keys[1].pubkey.equals(configPda()));
+  assert.ok(configPda().equals(PublicKey.findProgramAddressSync([Buffer.from("config")], RESOLVER_PROGRAM_ID)[0]));
 });
 
 // ---------- args encoding ----------
@@ -169,6 +175,17 @@ test("decodeRule reads a MarketRule encoded by the IDL coder; mismatches are rep
   assert.deepEqual(ruleMismatches(p, r, pm), []);
   assert.deepEqual(ruleMismatches({ ...p, thresholdE6: 1n }, r, pm).length, 1);
   assert.throws(() => decodeRule(Buffer.alloc(200)), /not a MarketRule/);
+
+  // SR-01: an existing rule is ours only if the keeper created it and it matches the plan.
+  assert.deepEqual(classifyExistingRule(p, r, pm, creator), { kind: "ours" });
+  const other = Keypair.generate().publicKey;
+  const foreign = classifyExistingRule(p, r, pm, other);
+  assert.equal(foreign.kind, "foreign");
+  const hijack = classifyExistingRule({ ...p, settleAfter: p.settleAfter + 1, fallbackYes: true }, r, pm, creator);
+  assert.equal(hijack.kind, "mismatch");
+  assert.equal(hijack.kind === "mismatch" && hijack.problems.length, 2);
+  // A rule already settled is still ours (status alone is not a mismatch).
+  assert.deepEqual(classifyExistingRule(p, { ...r, status: 1 }, pm, creator), { kind: "ours" });
 });
 
 test("market authority is read from the first field of pm-AMM's Market", () => {
@@ -183,4 +200,15 @@ test("devnet guard constants", () => {
   assert.equal(MUSDC_MINT.toBase58(), "3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ");
   const src = readFileSync(new URL("../src/chain.ts", import.meta.url), "utf8") + readFileSync(new URL("../src/open.ts", import.meta.url), "utf8");
   assert.ok(!src.includes("EPjFWdd5" + "AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"), "no mainnet USDC mint");
+});
+
+test("dry run creator is on-curve, so open.ts --dry-run can derive every create_market account", () => {
+  const p = rainMarket(nairobi, "2026-12-04", { precipitationProbabilityMax: 70, temperatureMax: 26 });
+  // The old stand-in (the authority PDA) is off-curve: deriving its mUSDC ATA throws TokenOwnerOffCurveError.
+  assert.throws(() => createMarketAccounts(authorityPda(), p.marketId), /TokenOwnerOffCurve/);
+  const c = dryRunCreator();
+  assert.ok(PublicKey.isOnCurve(c.toBytes()));
+  const a = createMarketAccounts(c, p.marketId);
+  assert.ok(a.creator.equals(c));
+  assert.doesNotThrow(() => createMarketIx(c, p));
 });

@@ -9,6 +9,9 @@
   "instructions": [
     {
       "name": "create_market",
+      "docs": [
+        "Admin only (`config.admin`): creates and seeds one market and stores its rule."
+      ],
       "discriminator": [
         103,
         226,
@@ -24,6 +27,28 @@
           "name": "creator",
           "writable": true,
           "signer": true
+        },
+        {
+          "name": "config",
+          "docs": [
+            "Program settings. Only `config.admin` may create markets (SR-01: nobody else can claim a canonical question",
+            "with their own rule; SR-02: nobody else can spend the authority PDA's SOL on pm-AMM rent)."
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
         },
         {
           "name": "authority",
@@ -242,7 +267,7 @@
     {
       "name": "init_config",
       "docs": [
-        "One-time setup of the keeper-attested route. The first caller becomes admin (devnet only)."
+        "One-time setup. The first caller becomes admin (devnet only): the admin creates markets and rotates the attester."
       ],
       "discriminator": [
         23,
@@ -656,6 +681,16 @@
       "code": 6014,
       "name": "SettleWindowClosed",
       "msg": "The attested settle window has closed; only the fallback can resolve now"
+    },
+    {
+      "code": 6015,
+      "name": "InvalidDate",
+      "msg": "The date is not a valid yyyymmdd calendar date"
+    },
+    {
+      "code": 6016,
+      "name": "EndTooFar",
+      "msg": "end_ts is too far in the future"
     }
   ],
   "types": [
@@ -687,7 +722,8 @@
           {
             "name": "admin",
             "docs": [
-              "May rotate the attester. On devnet the first caller of `init_config` becomes admin."
+              "The only key that may create markets (SR-01) and rotate the attester. On devnet the first caller of `init_config`",
+              "becomes admin."
             ],
             "type": "pubkey"
           },

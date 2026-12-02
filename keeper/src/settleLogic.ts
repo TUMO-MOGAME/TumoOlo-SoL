@@ -3,8 +3,12 @@
 
 import { PublicKey, SYSVAR_INSTRUCTIONS_PUBKEY, TransactionInstruction } from "@solana/web3.js";
 import { CITIES, type City } from "./cities.ts";
-import { PM_AMM_PROGRAM_ID, RESOLVER_PROGRAM_ID, authorityPda, rulePda, type DecodedRule } from "./chain.ts";
+import { PM_AMM_PROGRAM_ID, RESOLVER_PROGRAM_ID, authorityPda, configPda, rulePda, type DecodedRule } from "./chain.ts";
 import { feedHash, fxFeed, fxUrl, weatherFeed, weatherUrl, type MetricName, type OracleFeed } from "./feeds.ts";
+import { WEATHER_SETTLE_MARGIN_S } from "./templates.ts";
+import { localDayEnd } from "./time.ts";
+
+export { configAdmin, configPda } from "./chain.ts";
 
 /** Mirrors constants.rs. */
 export const ATTEST_DOMAIN = Buffer.from("nearcast:attest:v1");
@@ -18,8 +22,6 @@ export const METRIC_NAMES: readonly MetricName[] = ["RainMm", "TempMaxC", "TempM
 
 export const SETTLE_ATTESTED_DISCRIMINATOR = Buffer.from([36, 146, 167, 174, 227, 157, 188, 192]);
 export const RESOLVE_FALLBACK_DISCRIMINATOR = Buffer.from([51, 72, 4, 153, 63, 213, 145, 215]);
-
-export const configPda = () => PublicKey.findProgramAddressSync([Buffer.from("config")], RESOLVER_PROGRAM_ID)[0];
 
 const i64le = (n: bigint) => {
   const b = Buffer.alloc(8);
@@ -152,6 +154,31 @@ export function fxDateCheck(returned: unknown, marketDate: string, now: number, 
   }
   if (weekdays === 0) return "ok";
   return now >= settleAfter + 86_400 ? "ok" : "wait";
+}
+
+// ---------- rule creator and timing (SR-01, SR-01b) ----------
+
+/**
+ * The earliest settle_after the keeper accepts for a rule. Weather: the end of the measured LOCAL day in the city's
+ * timezone plus the template margin (Open-Meteo's archive serves a partial value while the day is still running).
+ * FX: the next 00:00 UTC. The program only enforces a timezone-free lower bound (`date` 10:00 UTC, the end of the day
+ * in UTC+14); this is the precise one, checked before the keeper signs anything.
+ */
+export function minSettleAfter(rf: Pick<RuleFeed, "city" | "metric" | "date">): number {
+  if (rf.metric === "FxPerUsd") return Date.parse(rf.date + "T00:00:00Z") / 1000 + 86_400;
+  return localDayEnd(rf.date, rf.city.tz) + WEATHER_SETTLE_MARGIN_S;
+}
+
+/** Why the keeper must not sign a reading for this rule, or null if it may: wrong creator, or settles too early. */
+export function signingRefusal(
+  rf: Pick<RuleFeed, "city" | "metric" | "date">,
+  r: Pick<DecodedRule, "creator" | "settleAfter">,
+  admin: PublicKey,
+): string | null {
+  if (!r.creator.equals(admin)) return `creator ${r.creator.toBase58()} is not the Config admin`;
+  const min = minSettleAfter(rf);
+  if (r.settleAfter < min) return `settle_after ${r.settleAfter} is before the measured day is final (${min})`;
+  return null;
 }
 
 // ---------- window ----------

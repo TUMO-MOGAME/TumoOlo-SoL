@@ -1,7 +1,7 @@
 // Pure on-chain helpers for opening markets: addresses, instruction bytes and the safety filters.
 // No network I/O here, so everything is unit-tested; `open.ts` does the sending.
 
-import { PublicKey, SystemProgram, SYSVAR_RENT_PUBKEY, TransactionInstruction } from "@solana/web3.js";
+import { Keypair, PublicKey, SystemProgram, SYSVAR_RENT_PUBKEY, TransactionInstruction } from "@solana/web3.js";
 import { ASSOCIATED_TOKEN_PROGRAM_ID, TOKEN_PROGRAM_ID, getAssociatedTokenAddressSync } from "@solana/spl-token";
 import type { MarketPlan } from "./templates.ts";
 
@@ -32,6 +32,10 @@ const u64le = (n: bigint) => {
 };
 
 export const authorityPda = () => pda([Buffer.from("authority")], RESOLVER_PROGRAM_ID);
+/** The program's single `Config` account (`["config"]`): its admin is the only key that may create markets. */
+export const configPda = () => pda([Buffer.from("config")], RESOLVER_PROGRAM_ID);
+/** `Config.admin`: the first field after the 8-byte discriminator. */
+export const configAdmin = (data: Buffer) => new PublicKey(data.subarray(8, 40));
 export const rulePda = (pmMarket: PublicKey) => pda([Buffer.from("rule"), pmMarket.toBuffer()], RESOLVER_PROGRAM_ID);
 export const pmMarketPda = (marketId: bigint) => pda([Buffer.from("market"), u64le(marketId)], PM_AMM_PROGRAM_ID);
 export const yesMintPda = (m: PublicKey) => pda([Buffer.from("yes_mint"), m.toBuffer()], PM_AMM_PROGRAM_ID);
@@ -42,6 +46,12 @@ export const lpPositionPda = (m: PublicKey, owner: PublicKey) =>
 export const metadataPda = (mint: PublicKey) =>
   pda([Buffer.from("metadata"), METAPLEX_PROGRAM_ID.toBuffer(), mint.toBuffer()], METAPLEX_PROGRAM_ID);
 
+/**
+ * A stand-in creator for dry runs (no WALLET): any on-curve key works for address derivation. Not the authority PDA:
+ * it is off-curve, and deriving its token account throws TokenOwnerOffCurveError.
+ */
+export const dryRunCreator = () => Keypair.generate().publicKey;
+
 /** Every account `create_market` takes, in IDL order. */
 export function createMarketAccounts(creator: PublicKey, marketId: bigint) {
   const authority = authorityPda();
@@ -50,6 +60,7 @@ export function createMarketAccounts(creator: PublicKey, marketId: bigint) {
   const noMint = noMintPda(pmMarket);
   return {
     creator,
+    config: configPda(),
     authority,
     rule: rulePda(pmMarket),
     pmMarket,
@@ -126,6 +137,7 @@ export function encodeCreateMarketData(p: MarketPlan, seedAmount: bigint = SEED_
 /** Writable/signer flags per account, as in the IDL. */
 const META: Record<keyof CreateMarketAccounts, { w: boolean; s: boolean }> = {
   creator: { w: true, s: true },
+  config: { w: false, s: false },
   authority: { w: true, s: false },
   rule: { w: true, s: false },
   pmMarket: { w: true, s: false },
@@ -247,4 +259,17 @@ export function ruleMismatches(p: MarketPlan, r: DecodedRule, pmMarket: PublicKe
   eq("fallbackYes", p.fallbackYes, r.fallbackYes);
   eq("status", 0, r.status);
   return bad;
+}
+
+export type ExistingRule = { kind: "ours" } | { kind: "foreign"; creator: string; problems: string[] } | { kind: "mismatch"; problems: string[] };
+
+/**
+ * SR-01: a rule that already exists at a plan's address is "ours" only if `expectedCreator` (the keeper wallet, or
+ * the Config admin in a dry run) created it AND every field matches the plan. Anything else is reported loudly.
+ */
+export function classifyExistingRule(p: MarketPlan, r: DecodedRule, pmMarket: PublicKey, expectedCreator: PublicKey): ExistingRule {
+  const problems = ruleMismatches(p, r, pmMarket).filter((m) => !m.startsWith("status:")); // settled rules are still ours
+  if (!r.creator.equals(expectedCreator)) return { kind: "foreign", creator: r.creator.toBase58(), problems };
+  if (problems.length) return { kind: "mismatch", problems };
+  return { kind: "ours" };
 }

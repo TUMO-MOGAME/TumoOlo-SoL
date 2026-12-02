@@ -4,13 +4,16 @@
 //
 // Safety: devnet genesis hash checked before anything is sent; mUSDC only (pinned in chain.ts and in the program);
 // the wallet keeps a SOL floor. Idempotent: skips markets whose rule account exists, and slots already in
-// out/opened-<date>.json (thresholds move with the forecast, so a re-run must not open a twin).
+// out/opened-<date>.json (thresholds move with the forecast, so a re-run must not open a twin). WALLET must be the
+// Config admin (only it may create markets); a pre-existing rule that the keeper did not create, or that differs from
+// the plan, is reported loudly (HIJACKED? / MISMATCH) and fails the run (SR-01).
 // Never prints the RPC URL or the key.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  type AccountInfo,
   ComputeBudgetProgram,
   Connection,
   Keypair,
@@ -30,11 +33,16 @@ import {
   MUSDC_MINT,
   SEED_AMOUNT,
   authorityPda,
+  classifyExistingRule,
+  configAdmin,
+  configPda,
   createMarketAccounts,
   createMarketIx,
   decodeRule,
+  dryRunCreator,
   isTooSoon,
   marketAuthority,
+  pmMarketPda,
   ruleMismatches,
   slotKey,
   tokenAmount,
@@ -133,7 +141,7 @@ if (process.env.WALLET) {
   kp = Keypair.fromSecretKey(Uint8Array.from(JSON.parse(readFileSync(process.env.WALLET, "utf8")) as number[]));
   creator = kp.publicKey;
 } else if (dryRun) {
-  creator = authorityPda(); // any key works for address derivation in a dry run
+  creator = dryRunCreator(); // an on-curve placeholder: the authority PDA is off-curve and its ATA can't be derived
 } else {
   console.error("set WALLET to a devnet keypair file");
   process.exit(1);
@@ -141,28 +149,56 @@ if (process.env.WALLET) {
 
 // Classify every plan (one batched read for the rule accounts).
 const rules = plans.map((p) => createMarketAccounts(creator, p.marketId).rule);
-const ruleInfos: (unknown | null)[] = [];
+const ruleInfos: (AccountInfo<Buffer> | null)[] = [];
 for (let i = 0; i < rules.length; i += 100) {
   ruleInfos.push(...(await withRetry("rules", () => conn.getMultipleAccountsInfo(rules.slice(i, i + 100)))));
 }
 const todo: MarketPlan[] = [];
 const counts = { exists: 0, inFile: 0, tooSoon: 0 };
+// Only the Config admin may create markets (SR-01). An existing rule counts as ours only if the admin (the keeper
+// wallet) created it and every field matches the plan; anything else is reported loudly.
+const cfgInfo = await withRetry("config", () => conn.getAccountInfo(configPda()));
+if (!cfgInfo) {
+  console.error("REFUSING: the program's Config account does not exist.");
+  process.exit(1);
+}
+const admin = configAdmin(cfgInfo.data);
+if (kp && !kp.publicKey.equals(admin)) {
+  console.error(`REFUSING: WALLET ${kp.publicKey.toBase58()} is not the Config admin ${admin.toBase58()}; create_market would fail (NotAdmin).`);
+  process.exit(1);
+}
+let alarms = 0;
+/** Logs a pre-existing rule that isn't exactly ours. Returns true if it is ours. */
+function checkExisting(p: MarketPlan, data: Buffer): boolean {
+  const pm = pmMarketPda(p.marketId);
+  const c = classifyExistingRule(p, decodeRule(data), pm, kp?.publicKey ?? admin);
+  if (c.kind === "ours") return true;
+  alarms++;
+  if (c.kind === "foreign") {
+    console.error(`  HIJACKED? ${pm.toBase58()} ${p.name}: rule created by ${c.creator}, not the keeper. ${c.problems.join("; ")}`);
+  } else {
+    console.error(`  MISMATCH ${pm.toBase58()} ${p.name}: on-chain rule differs from the plan: ${c.problems.join("; ")}`);
+  }
+  return false;
+}
 plans.forEach((p, i) => {
-  if (ruleInfos[i]) counts.exists++;
-  else if (done.has(slotKey(p))) counts.inFile++;
+  const info = ruleInfos[i];
+  if (info) {
+    if (checkExisting(p, info.data)) counts.exists++;
+  } else if (done.has(slotKey(p))) counts.inFile++;
   else if (isTooSoon(p, chainNow)) counts.tooSoon++;
   else todo.push(p);
 });
 const batch = todo.slice(0, limit);
 console.log(
-  `${plans.length} planned for ${date}: ${counts.exists} already on-chain, ${counts.inFile} slot already opened, ` +
+  `${plans.length} planned for ${date}: ${counts.exists} already on-chain (ours, verified), ${alarms} pre-existing NOT ours, ${counts.inFile} slot already opened, ` +
     `${counts.tooSoon} too soon (ends ≤ chain now + 330 s), ${todo.length} to open${batch.length < todo.length ? `, limited to ${batch.length}` : ""}.`,
 );
 
 if (dryRun) {
   for (const p of batch) console.log(`  would open ${createMarketAccounts(creator, p.marketId).pmMarket.toBase58()}  ${p.name}`);
   console.log(`dry run: nothing sent. Cost ≈ ${(batch.length * 0.03).toFixed(2)} SOL + ${batch.length * 10} mUSDC.`);
-  process.exit(0);
+  process.exit(alarms ? 1 : 0);
 }
 const signer = kp!;
 
@@ -236,7 +272,8 @@ for (const p of batch) {
     // Last check right before sending: the market or rule may have appeared meanwhile.
     const [ruleInfo, marketInfo] = await withRetry("check", () => conn.getMultipleAccountsInfo([a.rule, a.pmMarket]));
     if (ruleInfo) {
-      console.log(`  exists  ${p.name}`);
+      if (checkExisting(p, ruleInfo.data)) console.log(`  exists  ${p.name} (ours, verified)`);
+      else failures++;
       continue;
     }
     if (marketInfo) {
@@ -298,4 +335,4 @@ console.log(
     `Wallet ${sol(startSol)} → ${sol(endSol)} SOL; authority ${sol(startAuth)} → ${sol(endAuth)} SOL; ` +
     `mUSDC ${usdc(startMusdc)} → ${usdc(endMusdc)}. Log: out/opened-${date}.json`,
 );
-process.exit(failures ? 1 : 0);
+process.exit(failures || alarms ? 1 : 0);

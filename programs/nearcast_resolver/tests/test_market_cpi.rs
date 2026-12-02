@@ -107,6 +107,19 @@ fn setup() -> Env {
     // The authority PDA holds no data and is funded with plain SOL.
     let (authority, _) = Pubkey::find_program_address(&[AUTHORITY_SEED], &nearcast_resolver::id());
     svm.airdrop(&authority, 1_000_000_000).unwrap();
+
+    // The creator is the config admin: only the admin may create markets (SR-01).
+    let ix = Instruction::new_with_bytes(
+        nearcast_resolver::id(),
+        &nearcast_resolver::instruction::InitConfig { attester: Keypair::new().pubkey() }.data(),
+        nearcast_resolver::accounts::InitConfig {
+            admin: creator.pubkey(),
+            config: config_pda(),
+            system_program: SYSTEM_PROGRAM,
+        }
+        .to_account_metas(None),
+    );
+    send(&mut svm, ix, &[&creator]).expect("init_config");
     Env { svm, creator, authority }
 }
 
@@ -171,8 +184,15 @@ fn metadata(mint: &Pubkey) -> Pubkey {
     .0
 }
 
+fn config_pda() -> Pubkey {
+    Pubkey::find_program_address(&[CONFIG_SEED], &nearcast_resolver::id()).0
+}
+
 fn create_ix(env: &Env, a: CreateMarketArgs, pm_market: Pubkey, mint: Pubkey) -> Instruction {
-    let creator = env.creator.pubkey();
+    create_ix_as(env, env.creator.pubkey(), a, pm_market, mint)
+}
+
+fn create_ix_as(env: &Env, creator: Pubkey, a: CreateMarketArgs, pm_market: Pubkey, mint: Pubkey) -> Instruction {
     let yes = Pubkey::find_program_address(&[b"yes_mint", pm_market.as_ref()], &pm_amm::ID).0;
     let no = Pubkey::find_program_address(&[b"no_mint", pm_market.as_ref()], &pm_amm::ID).0;
     Instruction::new_with_bytes(
@@ -180,6 +200,7 @@ fn create_ix(env: &Env, a: CreateMarketArgs, pm_market: Pubkey, mint: Pubkey) ->
         &nearcast_resolver::instruction::CreateMarket { args: a }.data(),
         nearcast_resolver::accounts::CreateMarket {
             creator,
+            config: config_pda(),
             authority: env.authority,
             rule: Pubkey::find_program_address(&[RULE_SEED, pm_market.as_ref()], &nearcast_resolver::id()).0,
             pm_market,
@@ -494,6 +515,117 @@ fn rejects_settle_after_before_trading_ends() {
 #[test]
 fn rejects_settle_after_too_far_out() {
     expect_create_error(|a| a.settle_after = a.end_ts + MAX_SETTLE_GAP_SECS + 1, "InvalidSettleWindow");
+}
+
+// ---------- admin-only create (SR-01, SR-02) ----------
+
+/// A wallet with SOL and 1,000 mUSDC that is not the config admin.
+fn outsider(env: &mut Env) -> Keypair {
+    let k = Keypair::new();
+    env.svm.airdrop(&k.pubkey(), 10_000_000_000).unwrap();
+    give_usdc(&mut env.svm, &MUSDC_MINT, &k.pubkey(), 1_000 * USDC);
+    k
+}
+
+#[test]
+fn non_admin_cannot_create_a_market() {
+    let mut env = setup();
+    let o = outsider(&mut env);
+    let a = args("Nairobi", END);
+    let pm_market = pm_market_for(id_of(&a));
+    let pda_before = env.svm.get_balance(&env.authority).unwrap();
+    let ix = create_ix_as(&env, o.pubkey(), a, pm_market, MUSDC_MINT);
+    let err = send(&mut env.svm, ix, &[&o]).unwrap_err();
+    assert!(err.contains("NotAdmin"), "{err}");
+    // Nothing was created and the authority PDA paid nothing.
+    assert!(env.svm.get_account(&pm_market).map_or(true, |a| a.data.is_empty()));
+    assert!(env.svm.get_account(&rule_pda(&pm_market)).map_or(true, |a| a.data.is_empty()));
+    assert_eq!(env.svm.get_balance(&env.authority).unwrap(), pda_before);
+}
+
+#[test]
+fn admin_create_works_and_records_the_admin_as_creator() {
+    let mut env = setup();
+    let pm_market = create_default(&mut env, "Nairobi");
+    assert_eq!(read_rule(&env.svm, &pm_market).creator, env.creator.pubkey());
+}
+
+#[test]
+fn create_rejects_a_spoofed_config_account() {
+    // An attacker can't pass their own "config" (wrong address / seeds) to become admin.
+    let mut env = setup();
+    let o = outsider(&mut env);
+    let a = args("Nairobi", END);
+    let pm_market = pm_market_for(id_of(&a));
+    let mut ix = create_ix_as(&env, o.pubkey(), a, pm_market, MUSDC_MINT);
+    ix.accounts[1].pubkey = Keypair::new().pubkey();
+    assert!(send(&mut env.svm, ix, &[&o]).is_err());
+}
+
+#[test]
+fn squatting_a_question_through_our_program_is_impossible() {
+    // SR-01: before the fix, anyone could create the keeper's exact question through create_market with their own
+    // feed, timing and fallback side. Now the front-run fails, and the admin's honest create still succeeds.
+    let mut env = setup();
+    let o = outsider(&mut env);
+    let mut evil = args("Manila", END);
+    evil.feed_hash = [0xEE; 32];
+    evil.fallback_yes = true;
+    let pm_market = pm_market_for(id_of(&evil));
+    let ix = create_ix_as(&env, o.pubkey(), evil, pm_market, MUSDC_MINT);
+    let err = send(&mut env.svm, ix, &[&o]).unwrap_err();
+    assert!(err.contains("NotAdmin"), "{err}");
+    let (pm, _) = try_create(&mut env, args("Manila", END)).expect("admin creates the honest question");
+    assert_eq!(pm, pm_market);
+    let r = read_rule(&env.svm, &pm);
+    assert_eq!((r.feed_hash, r.fallback_yes, r.creator), (FEED, false, env.creator.pubkey()));
+}
+
+// ---------- timing bounds (SR-01b, SR-09) ----------
+
+/// 2027-01-15: the day of the tests' clock (NOW = 1.8e9 = 08:00 UTC). Its earliest local end is 10:00 UTC (UTC+14).
+const TODAY: u32 = 20270115;
+const TODAY_START: i64 = 1_799_971_200;
+
+#[test]
+fn rejects_settle_after_before_the_measured_day_can_have_ended() {
+    let earliest = TODAY_START + EARLIEST_LOCAL_DAY_END_SECS;
+    assert_eq!(earliest, NOW + 2 * 3600, "date 10:00 UTC");
+    expect_create_error(
+        |a| {
+            a.date = TODAY;
+            a.settle_after = earliest - 1;
+        },
+        "InvalidSettleWindow",
+    );
+    // Exactly at the bound is accepted.
+    let mut env = setup();
+    let mut a = args("Jakarta", END);
+    a.date = TODAY;
+    a.settle_after = earliest;
+    try_create(&mut env, a).expect("settle_after at the earliest possible local day end");
+}
+
+#[test]
+fn rejects_invalid_dates() {
+    for bad in [20270229, 20271301, 20270100, 2027011, 19991231] {
+        expect_create_error(|a| a.date = bad, "InvalidDate");
+    }
+}
+
+#[test]
+fn rejects_end_ts_more_than_30_days_out() {
+    expect_create_error(
+        |a| {
+            a.end_ts = NOW + MAX_END_AHEAD_SECS + 1;
+            a.settle_after = a.end_ts + 3600;
+        },
+        "EndTooFar",
+    );
+    let mut env = setup();
+    let mut a = args("Jakarta", NOW + MAX_END_AHEAD_SECS);
+    a.settle_after = a.end_ts + 3600;
+    try_create(&mut env, a).expect("exactly 30 days out is allowed");
 }
 
 // ---------- repo guard ----------

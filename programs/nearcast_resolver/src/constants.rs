@@ -25,6 +25,15 @@ pub const MAX_CITY_LEN: usize = 32;
 pub const FALLBACK_DELAY_SECS: i64 = 3 * 24 * 60 * 60;
 /// `settle_after` may be at most this long after trading ends (keeps rules sane).
 pub const MAX_SETTLE_GAP_SECS: i64 = 7 * 24 * 60 * 60;
+/// `end_ts` may be at most this far ahead of the chain clock when a market is created (SR-09; pm-AMM allows ~50 years).
+pub const MAX_END_AHEAD_SECS: i64 = 30 * 24 * 60 * 60;
+/// The earliest moment ANY local calendar day `D` can end, measured from `D` 00:00 UTC: in UTC+14 (the most eastern
+/// offset) day `D` ends at `D+1` 00:00 local = `D` 10:00 UTC. So `settle_after >= D 00:00 UTC + 10 h` is the tightest
+/// bound the program can enforce without knowing the timezone (SR-01b). The keeper enforces the exact local bound.
+pub const EARLIEST_LOCAL_DAY_END_SECS: i64 = 24 * 60 * 60 - 14 * 60 * 60;
+/// Dates outside this year range are rejected (keeps the calendar maths trivially in range).
+pub const MIN_YEAR: u32 = 2000;
+pub const MAX_YEAR: u32 = 2199;
 
 /// Seed of the single `Config` account: `["config"]`.
 pub const CONFIG_SEED: &[u8] = b"config";

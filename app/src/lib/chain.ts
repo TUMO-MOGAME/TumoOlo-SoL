@@ -4,6 +4,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
+import { onlyAdminRules } from "./admin";
 import { base58Encode } from "./base58";
 import { decodePmMarket, decodeRule, RULE_ACCOUNT_SIZE, RULE_DISCRIMINATOR, type PmMarket, type Rule } from "./decode";
 import { exampleMarkets } from "./fixtures";
@@ -58,7 +59,8 @@ async function fetchRules(): Promise<Rule[]> {
       // An account from an older layout: skip it.
     }
   }
-  return rules;
+  // SR-01: only markets created by the program's Config admin (constant NEARCAST_ADMIN in lib/admin.ts).
+  return onlyAdminRules(rules);
 }
 
 async function fetchPmMarkets(addresses: string[]): Promise<Record<string, PmMarket>> {
@@ -85,7 +87,7 @@ const loadChainMarkets = unstable_cache(
     const pms = await fetchPmMarkets(rules.map((r) => r.pmMarket));
     return rules.map((rule) => ({ rule, pm: pms[rule.pmMarket] ?? null }));
   },
-  ["nearcast-markets-v1"],
+  ["nearcast-markets-v2"],
   { revalidate: CACHE_SECONDS, tags: ["markets"] },
 );
 

@@ -29,6 +29,7 @@ declare_id!("CCxdxnma6mLeYWMSDPdbqa4wnf97WgksUDfABvu9iVUX");
 pub mod nearcast_resolver {
     use super::*;
 
+    /// Admin only (`config.admin`): creates and seeds one market and stores its rule.
     pub fn create_market(ctx: Context<CreateMarket>, args: CreateMarketArgs) -> Result<()> {
         instructions::create_market::handle_create_market(ctx, args)
     }
@@ -37,7 +38,7 @@ pub mod nearcast_resolver {
         instructions::resolve_fallback::handle_resolve_fallback(ctx)
     }
 
-    /// One-time setup of the keeper-attested route. The first caller becomes admin (devnet only).
+    /// One-time setup. The first caller becomes admin (devnet only): the admin creates markets and rotates the attester.
     pub fn init_config(ctx: Context<InitConfig>, attester: Pubkey) -> Result<()> {
         instructions::config::handle_init_config(ctx, attester)
     }

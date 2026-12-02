@@ -32,4 +32,8 @@ pub enum NearcastError {
     ReadingTooEarly,
     #[msg("The attested settle window has closed; only the fallback can resolve now")]
     SettleWindowClosed,
+    #[msg("The date is not a valid yyyymmdd calendar date")]
+    InvalidDate,
+    #[msg("end_ts is too far in the future")]
+    EndTooFar,
 }

@@ -1,6 +1,6 @@
 use anchor_lang::prelude::*;
 
-use crate::constants::{ATTEST_DOMAIN, ATTEST_MSG_LEN, MARKET_ID_DOMAIN, MAX_CITY_LEN};
+use crate::constants::{ATTEST_DOMAIN, ATTEST_MSG_LEN, MARKET_ID_DOMAIN, MAX_CITY_LEN, MAX_YEAR, MIN_YEAR};
 
 /// What a market measures. Thresholds and values are fixed-point ×1,000,000 (5 mm → 5_000_000, 0.7712 GBP → 771_200).
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, PartialEq, Eq, Debug, InitSpace)]
@@ -102,7 +102,8 @@ pub fn e18_to_e6(value_e18: i128) -> i64 {
 #[account]
 #[derive(InitSpace)]
 pub struct Config {
-    /// May rotate the attester. On devnet the first caller of `init_config` becomes admin.
+    /// The only key that may create markets (SR-01) and rotate the attester. On devnet the first caller of `init_config`
+    /// becomes admin.
     pub admin: Pubkey,
     /// The ed25519 key whose signed readings `settle_attested` accepts. It signs raw readings, never a side.
     pub attester: Pubkey,
@@ -119,6 +120,44 @@ pub fn attest_message(pm_market: &Pubkey, feed_hash: &[u8; 32], value_e6: i64, o
     m.extend_from_slice(&value_e6.to_le_bytes());
     m.extend_from_slice(&observed_at.to_le_bytes());
     m
+}
+
+// ---------- calendar dates (no timezones, pure integer maths) ----------
+
+/// Gregorian leap year.
+pub fn is_leap_year(y: u32) -> bool {
+    (y % 4 == 0 && y % 100 != 0) || y % 400 == 0
+}
+
+/// Days in month `m` (1..=12) of year `y`; 0 for an invalid month.
+pub fn days_in_month(y: u32, m: u32) -> u32 {
+    match m {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 if is_leap_year(y) => 29,
+        2 => 28,
+        _ => 0,
+    }
+}
+
+/// Days since 1970-01-01 of a proleptic Gregorian date (Howard Hinnant's `days_from_civil`). Inputs must be valid.
+pub fn days_from_civil(y: u32, m: u32, d: u32) -> i64 {
+    let y = if m <= 2 { y as i64 - 1 } else { y as i64 };
+    let era = if y >= 0 { y } else { y - 399 } / 400;
+    let yoe = y - era * 400; // [0, 399]
+    let mp = (m as i64 + 9) % 12; // March = 0 … February = 11
+    let doy = (153 * mp + 2) / 5 + d as i64 - 1; // [0, 365]
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy; // [0, 146096]
+    era * 146_097 + doe - 719_468
+}
+
+/// `yyyymmdd` → unix seconds of 00:00 UTC that day. `None` unless it is a real calendar date in MIN_YEAR..=MAX_YEAR.
+pub fn date_start_utc(date: u32) -> Option<i64> {
+    let (y, m, d) = (date / 10_000, date / 100 % 100, date % 100);
+    if !(MIN_YEAR..=MAX_YEAR).contains(&y) || d == 0 || d > days_in_month(y, m) {
+        return None;
+    }
+    Some(days_from_civil(y, m, d) * 86_400)
 }
 
 #[cfg(test)]
@@ -194,5 +233,49 @@ mod tests {
         assert_ne!(a, market_id("Nairobi", Metric::RainMm, Comparison::Below, 500, 20261204));
         assert_ne!(a, market_id("Nairobi", Metric::RainMm, Comparison::AtLeast, 501, 20261204));
         assert_ne!(a, market_id("Nairobl", Metric::RainMm, Comparison::AtLeast, 500, 20261204));
+    }
+    // ---------- date_start_utc / days_from_civil (SR-01b) ----------
+
+    #[test]
+    fn date_start_matches_known_unix_days() {
+        assert_eq!(date_start_utc(20000101), Some(946_684_800));
+        assert_eq!(date_start_utc(20261204), Some(1_796_342_400));
+        assert_eq!(date_start_utc(20270115), Some(1_799_971_200)); // the LiteSVM tests' "now" (1.8e9) is 08:00 that day
+        assert_eq!(days_from_civil(1970, 1, 1), 0);
+        assert_eq!(days_from_civil(1969, 12, 31), -1);
+    }
+
+    #[test]
+    fn leap_years_and_month_ends() {
+        assert!(is_leap_year(2000) && is_leap_year(2024) && is_leap_year(2028));
+        assert!(!is_leap_year(2100) && !is_leap_year(2026) && !is_leap_year(2027));
+        // 29 Feb exists only in leap years, and the next day is 1 Mar.
+        assert_eq!(date_start_utc(20280229).unwrap() + 86_400, date_start_utc(20280301).unwrap());
+        assert_eq!(date_start_utc(20270228).unwrap() + 86_400, date_start_utc(20270301).unwrap());
+        assert_eq!(date_start_utc(20000229).unwrap() + 86_400, date_start_utc(20000301).unwrap());
+        // Every month end rolls to the 1st of the next month (and 31 Dec to 1 Jan).
+        for y in [2026u32, 2028, 2100] {
+            for m in 1..=12u32 {
+                let last = y * 10_000 + m * 100 + days_in_month(y, m);
+                let next = if m == 12 { (y + 1) * 10_000 + 101 } else { y * 10_000 + (m + 1) * 100 + 1 };
+                assert_eq!(date_start_utc(last).unwrap() + 86_400, date_start_utc(next).unwrap(), "{last}");
+            }
+        }
+        // Consecutive days across a whole leap year are exactly 86,400 s apart (366 of them).
+        assert_eq!(date_start_utc(20290101).unwrap() - date_start_utc(20280101).unwrap(), 366 * 86_400);
+        assert_eq!(date_start_utc(20270101).unwrap() - date_start_utc(20260101).unwrap(), 365 * 86_400);
+    }
+
+    #[test]
+    fn invalid_dates_are_rejected() {
+        for bad in [
+            0, 20261200, 20261232, 20261131, 20260229, 21000229, 20261304, 20260004, 19991231, 22000101,
+            2026124, 202612040, u32::MAX,
+        ] {
+            assert_eq!(date_start_utc(bad), None, "{bad}");
+        }
+        assert!(date_start_utc(20240229).is_some());
+        assert!(date_start_utc(20001231).is_some());
+        assert!(date_start_utc(21991231).is_some());
     }
 }

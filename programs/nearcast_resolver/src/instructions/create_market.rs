@@ -9,7 +9,7 @@ use crate::{
     error::NearcastError,
     events::MarketCreated,
     pm_amm::{self, program::PmAmm},
-    state::{market_id, Comparison, MarketRule, Metric, RuleStatus},
+    state::{date_start_utc, market_id, Comparison, Config, MarketRule, Metric, RuleStatus},
 };
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone)]
@@ -34,6 +34,15 @@ pub struct CreateMarketArgs {
 pub struct CreateMarket<'info> {
     #[account(mut)]
     pub creator: Signer<'info>,
+
+    /// Program settings. Only `config.admin` may create markets (SR-01: nobody else can claim a canonical question
+    /// with their own rule; SR-02: nobody else can spend the authority PDA's SOL on pm-AMM rent).
+    #[account(
+        seeds = [CONFIG_SEED],
+        bump = config.bump,
+        constraint = config.admin == creator.key() @ NearcastError::NotAdmin,
+    )]
+    pub config: Box<Account<'info, Config>>,
 
     /// Data-less, SOL-funded PDA: the pm-AMM market authority and rent payer.
     #[account(mut, seeds = [AUTHORITY_SEED], bump)]
@@ -112,6 +121,16 @@ pub fn handle_create_market(ctx: Context<CreateMarket>, args: CreateMarketArgs) 
             && args.settle_after - args.end_ts <= MAX_SETTLE_GAP_SECS,
         NearcastError::InvalidSettleWindow
     );
+    // SR-01b: a reading may not settle before the measured local day can possibly have ended. Without a timezone the
+    // tightest safe bound is the end of `date` in UTC+14 (`date` 10:00 UTC); the keeper enforces the exact local end.
+    let day_start = date_start_utc(args.date).ok_or(NearcastError::InvalidDate)?;
+    require!(
+        args.settle_after >= day_start + EARLIEST_LOCAL_DAY_END_SECS,
+        NearcastError::InvalidSettleWindow
+    );
+    // SR-09: no question can be parked for years (pm-AMM itself allows end_ts ~50 years out).
+    let now = Clock::get()?.unix_timestamp;
+    require!(args.end_ts <= now + MAX_END_AHEAD_SECS, NearcastError::EndTooFar);
 
     // The pm-AMM market PDA must be the one for the hashed question, so ids can't be picked freely.
     let id = market_id(&args.city, args.metric, args.comparison, args.threshold_e6, args.date);

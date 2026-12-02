@@ -350,11 +350,11 @@ test("token route: upstream failures are 502 without detail; cross-site is 403",
   const errSpy = console.error;
   console.error = () => {};
   try {
-    const r = await handleTokenRequest({ env: ENV, ip: "a", limiter: createRateLimiter(), fetchImpl: bad });
+    const r = await handleTokenRequest({ env: ENV, ip: "a", secFetchSite: "same-origin", limiter: createRateLimiter(), fetchImpl: bad });
     assert.deepEqual([r.status, r.body], [502, { error: "agent_unavailable" }]);
-    const noToken = await handleTokenRequest({ env: ENV, ip: "a", limiter: createRateLimiter(), fetchImpl: async () => new Response("{}") });
+    const noToken = await handleTokenRequest({ env: ENV, ip: "a", secFetchSite: "same-origin", limiter: createRateLimiter(), fetchImpl: async () => new Response("{}") });
     assert.equal(noToken.status, 502);
-    const thrown = await handleTokenRequest({ env: ENV, ip: "a", limiter: createRateLimiter(), fetchImpl: async () => { throw new Error("net"); } });
+    const thrown = await handleTokenRequest({ env: ENV, ip: "a", secFetchSite: "same-origin", limiter: createRateLimiter(), fetchImpl: async () => { throw new Error("net"); } });
     assert.equal(thrown.status, 502);
   } finally {
     console.error = errSpy;
@@ -368,7 +368,7 @@ test("token route: upstream failures are 502 without detail; cross-site is 403",
 test("token route: 5 a minute per IP, then 429 with Retry-After", async () => {
   const limiter = createRateLimiter({ capacity: 5, windowMs: 60_000 });
   const calls = [];
-  const req = (ip, nowMs) => handleTokenRequest({ env: ENV, ip, limiter, fetchImpl: okFetch(calls), nowMs });
+  const req = (ip, nowMs) => handleTokenRequest({ env: ENV, ip, secFetchSite: "same-origin", limiter, fetchImpl: okFetch(calls), nowMs });
   for (let i = 0; i < 5; i++) assert.equal((await req("9.9.9.9", 1000)).status, 200);
   const limited = await req("9.9.9.9", 1000);
   assert.equal(limited.status, 429);
