@@ -17,6 +17,12 @@ Clash: X Layer TapeOut is due Fri 4 Dec at 18:00 SAST.
     StartWhenAvailable, WakeToRun, 50-min limit, runs only while Tumo is logged on). Dry run via the wrapper: 175 admin
     rules, 174 open, all feed hashes OK, 0 refused, first settles ~Fri 4 Dec 00:00 UTC. **Not registered yet: Tumo to approve.**
   - Traction post drafts: `docs/traction-posts.md` (X, WhatsApp, Superteam; per-city links). Nothing posted.
+  - Stats snapshot refreshed (175 markets, 10 cities/countries, 4 trades and 3 wallets, all team; 17.63 mUSDC volume, 0.23 fees).
+  - Judge-style review (agent): engineering strong, loses on traction, "no admin"/"oracles" overclaims and the demo going dark after 8 Dec.
+    Fixed: meta description, settlesAuto last sentence, privacy operators (Switchboard out) and sponsor IP disclosure, in all 8 locales;
+    README settle status; security-review "deployed"; video script fee/voice wording; submission.md rewritten with honest
+    trust notes and real numbers (283 tests = 55 program + 38 keeper + 190 app; description 4,685/5,000; one-liner 196/280).
+    Not a bug: the agent's `settlesFrom` is the data-source credit by design. Tests 190/38 pass; deployed and checked live.
 - 1 Dec, day 1 step 1 (environment): C: 26.1 GB free. Windows: Node 24.19, pnpm 12.5.1, git 2.55. WSL Ubuntu:
   rustc/cargo 1.99.1, Agave CLI 3.1.10, anchor-cli 1.2.2 (avm, 1.1.2 also installed), Surfpool 1.7.0.
   Throwaway Solana HOME via `source scripts/wsl-env.sh` → `/home/tumo/nearcast-home`, devnet,
@@ -285,18 +291,17 @@ Clash: X Layer TapeOut is due Fri 4 Dec at 18:00 SAST.
 - 1 Dec: research (3 passes) → research.md; plan updated (FX via Switchboard+Frankfurter not Pyth; no Blinks; Phantom embedded wallet; PDA authority must be SOL-funded; hash ids; fallback side). START-PROMPT.md written.
 - 1 Dec: read the hackathon page and the pm-AMM docs. Wrote plan.md, submission.md and this file.
 
-## Next up (as of 2 Dec ~13:30 UTC)
-1. Redeploy to Vercel (`c89234c`, team-wallet update, is pushed but not deployed): `cd app && pnpm dlx vercel@68.2.0 deploy --prod --yes`.
-2. Dev wallet `CzQ8h5k…` topped up by Tumo (2 Dec). Finish the 23 missing 8 Dec markets: `node src/open.ts 2026-12-08 --focus`
-   in `keeper/` (WALLET path set; the keeper must be the config admin). Then refresh the stats snapshot
-   (`cd app && node scripts/stats-snapshot.mjs`), commit, push, redeploy.
-3. Automatic settling from Fri 4 Dec 00:00 UTC (`keeper/src/settle.ts`). Recommended: a Windows scheduled task on this PC
-   (WSL keys stay local); GitHub Actions would need the attester key as a secret. Tumo still to confirm.
-4. ElevenLabs: Tumo gives the key → `scripts/elevenlabs/create-agent.mjs`, set ELEVENLABS_API_KEY + ELEVENLABS_AGENT_ID locally and in
-   Vercel, add its CDN to the CSP or self-host libsamplerate; then narrate the video (`node narrate.mjs <voice_id>`, `python build.py --runs …`).
-5. Traction (0 external wallets): draft posts for X, WhatsApp, Superteam linking to each city's markets. Fill `legal.*` placeholders before any public post.
-6. Judge-style review of the whole submission, then finalise `submission.md` (aim: submission-ready Thu 3 Dec).
-7. Retry Switchboard daily (`node scripts/check-switchboard.mjs`); native-speaker review of translations (`docs/i18n-review.md`).
+## Next up (as of 2 Dec ~16:30 UTC)
+1. **Tumo: approve the settle task**, then run `powershell -NoProfile -ExecutionPolicy Bypass -File keeper\scriptsegister-settle-task.ps1`
+   before Fri 4 Dec 00:00 UTC. The PC must be on and logged in; check `%LOCALAPPDATA%
+earcast\logs` and commit `keeper/out/settled-*.json`.
+2. **Markets for the judging window** (judge review's top issue): every market closes by 8 Dec. Claim the faucet (wallet has 51.8 mUSDC),
+   then open focus markets for ~9–15 Dec (29/day ≈ 0.9 SOL + 290 mUSDC each) and extend the settle task (`-RepetitionDuration`) past the last date + 3 days.
+3. Fill the `legal.*` placeholders (they show in the live footer), then post `docs/traction-posts.md`. Check the sponsor balance (1 SOL ≈ 100 users) first.
+4. ElevenLabs: key + voice → `scripts/elevenlabs/create-agent.mjs`, Vercel env, then narrate and **rebuild the video**
+   (`video/script.md` captions changed: "network fees", "voice guide in your language") and put the YouTube link in submission.md.
+5. On submit day: refresh the stats snapshot and the Traction line in submission.md; tick Step 5.
+6. Retry Switchboard daily; native review of translations (`docs/i18n-review.md`, incl. the 4 strings changed 2 Dec).
 
 Older notes:
 - Tumo: hackathon registration ✅ and OrbitFlare account ✅ (1 Dec). OrbitFlare Solana Free has a devnet tab in API-key mode
