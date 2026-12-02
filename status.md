@@ -128,6 +128,24 @@ Clash: X Layer TapeOut is due Fri 4 Dec at 18:00 SAST.
     Wallet now ~7.38 SOL and 221.8 mUSDC: **claim the faucet before the next day's run**.
   - Gotcha: under Git Bash pass `WALLET=//wsl.localhost/Ubuntu/home/tumo/nearcast-home/.config/solana/id.json`.
   - 23 keeper tests pass. Addresses are pinned against a live devnet market; args are round-tripped through the IDL coder.
+- 2 Dec: polish merged and deployed.
+  - Voice pill: a round mic on phones, with space reserved under the page, so nothing important is covered at 360 or 1280.
+  - Redeem YES+NO pairs: builder byte-for-byte vs the SDK; a devnet simulation paid exactly 1.000000 per pair.
+  - /positions: won/lost/claimed from pm-AMM `winning_side`.
+  - Privacy policy now discloses the burner key and claim record kept in localStorage.
+  - App: 108 tests.
+  - The market page now labels settlement honestly: "keeper reports the number, signed with our trusted fallback key
+    (an admin key); the program applies the rule".
+- 2 Dec: **demo video pipeline** merged (`video/`).
+  - `script.md` has 10 scenes mapped to the judging criteria, 397 words of narration (~158 s).
+  - `record.mjs` drives headless Edge against the live site (max 2 real trades per run); `build.py` adds PIL captions and
+    uses ffmpeg; `narrate.mjs` does ElevenLabs TTS (not run).
+  - The first silent cut was 176 s. The recording trade was buy YES 5 mUSDC on Nairobi rain Fri 4 Dec,
+    sig `wQCSdZnNRabxCwEjidNGVvpoZkhS94jYi7bgkAaeedovJVuR4kR4VRDcwQHeMmfh9gB2CAxmYPa2daq2j1f5zTg`.
+  - The lead's worktree cleanup deleted the git-ignored `video/out/`. It is being re-recorded in the main checkout
+    (9 scenes done 12:21 UTC; s4 + build at 13:16 UTC). **Lesson: copy ignored outputs out before removing a worktree.**
+  - Solscan blocks headless browsers (Cloudflare), so the video uses Solana Explorer.
+  - For narration: Tumo picks a voice, then runs `node narrate.mjs <voice_id>` and `python build.py --runs …`.
 - 2 Dec: **security review** (agent; report `docs/security-review.md` on branch agent/review, reproduction tests included).
   - **2 High CONFIRMED:**
     - SR-01: anyone could call our `create_market` first and squat a predictable market id under our PDA with their own
