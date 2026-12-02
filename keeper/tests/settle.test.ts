@@ -23,6 +23,7 @@ import {
   observedAt,
   pmMarketName,
   pmMarketResolution,
+  pmResolvedTo,
   readingAt,
   resolveFallbackIx,
   ruleDate,
@@ -282,8 +283,14 @@ test("rule size, settled fields and Config/Market read-back match the IDL coders
       total_lp_shares: zero, resolved, winning_side: side, bump: 1, name,
       initial_price_bps: 5000, group: pm, unclaimed_excess_yes: zero, unclaimed_excess_no: zero,
     });
-  assert.deepEqual(pmMarketResolution(await market(true, 0)), { resolved: true, yesWon: true });
-  assert.deepEqual(pmMarketResolution(await market(true, 1)), { resolved: true, yesWon: false });
+  // pm-AMM's winning_side byte: 0 unresolved, 1 = YES (seen on devnet in the settle proof), 2 = NO.
+  assert.deepEqual(pmMarketResolution(await market(true, 1)), { resolved: true, side: 1, yesWon: true });
+  assert.deepEqual(pmMarketResolution(await market(true, 2)), { resolved: true, side: 2, yesWon: false });
   assert.equal(pmMarketResolution(await market(false, 0)).resolved, false);
+  assert.equal(pmResolvedTo(await market(true, 1), true), true);
+  assert.equal(pmResolvedTo(await market(true, 1), false), false);
+  assert.equal(pmResolvedTo(await market(true, 2), false), true);
+  assert.equal(pmResolvedTo(await market(true, 0), false), false, "0 is not NO");
+  assert.equal(pmResolvedTo(await market(false, 1), true), false, "unresolved");
   assert.equal(pmMarketName(await market(false, 0)), "Will it rain in Nairobi on Sat 28 Nov?");
 });

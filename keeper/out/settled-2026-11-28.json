@@ -1,0 +1,28 @@
+{
+  "date": "2026-11-28",
+  "program": "CCxdxnma6mLeYWMSDPdbqa4wnf97WgksUDfABvu9iVUX",
+  "authority": "DY4x2ZX26Y1BP7aZ86wVfxw3fu3cGjKVkXvJHHM3Mymj",
+  "cluster": "devnet",
+  "markets": [
+    {
+      "kind": "attested",
+      "pmMarket": "ChHh28qMEfCRczceiMe3SE6BdKEfoSXiHocq5LF131TG",
+      "rule": "GtrnQaXBRcZbwCNgRDuyrs3hXxWFmjoG2cBLuwDJycqi",
+      "name": "Will it rain in Nairobi on Sat 28 Nov? (settle proof)",
+      "city": "Nairobi",
+      "metric": "RainMm",
+      "comparison": "AtLeast",
+      "threshold_e6": "1000000",
+      "value": 3,
+      "value_e6": "3000000",
+      "yes_won": true,
+      "source": "https://archive-api.open-meteo.com/v1/archive?latitude=-1.29&longitude=36.82&start_date=2026-11-28&end_date=2026-11-28&daily=precipitation_sum&timezone=Africa%2FNairobi&models=ecmwf_ifs",
+      "path": "$.daily.precipitation_sum[0]",
+      "sourceDate": "2026-11-28",
+      "observed_at": 1796206027,
+      "signature": "5fPx53TjUYebyYWzhpTPkErzsdQ85Hkc4sMLBKsmnQhLnigZQBe3q9V2Q35BmFvpEgjR4ftBUwfWSGL8hYN1n5M7",
+      "verified": true,
+      "note": "First Nearcast market settled by rule (settle proof). Read back 2 Dec: rule Settled, settled_value_e6 3000000, yes_won true = local decide(); pm-AMM market resolved, winning_side byte 1 (YES). The keeper first flagged the pm-AMM check as failed because it assumed YES = 0; fixed (YES = 1, NO = 2) and re-verified read-only."
+    }
+  ]
+}

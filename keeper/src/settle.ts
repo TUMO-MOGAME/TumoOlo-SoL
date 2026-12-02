@@ -28,7 +28,7 @@ import {
   fxDateCheck,
   observedAt,
   pmMarketName,
-  pmMarketResolution,
+  pmResolvedTo,
   readingAt,
   resolveFallbackIx,
   settleAttestedIx,
@@ -67,6 +67,8 @@ type Settled = {
   sourceDate: string | null;
   observed_at: number | null;
   signature: string;
+  /** Read back after sending: rule status/value/side and the pm-AMM market's resolution all as expected. */
+  verified: boolean;
 };
 type OutFile = { date: string; program: string; authority: string; cluster: "devnet"; markets: Settled[] };
 
@@ -187,16 +189,16 @@ for (const { address, rule: r } of open) {
       const sig = await sendTx(conn, payer!, [resolveFallbackIx(payer!.publicKey, pm)], "resolve_fallback");
       const [ri, mi] = await withRetry("verify", () => conn.getMultipleAccountsInfo([address, pm]));
       const back = decodeRule(ri!.data);
-      const res = pmMarketResolution(mi!.data);
       const problems: string[] = [];
       if (back.status !== RULE_STATUS.FallbackResolved) problems.push(`status ${back.status}`);
       if (back.yesWon !== r.fallbackYes) problems.push("yes_won differs from the fallback side");
-      if (!res.resolved || res.yesWon !== r.fallbackYes) problems.push("pm-AMM market not resolved to the fallback side");
+      if (!pmResolvedTo(mi!.data, r.fallbackYes)) problems.push(`pm-AMM market not resolved to the fallback side (winning_side byte ${mi!.data[313]})`);
       const file = record(ruleDateStr(r), {
         kind: "fallback", pmMarket: pm.toBase58(), rule: address.toBase58(), name: pmMarketName(mi!.data), city: r.city,
         metric: ["RainMm", "TempMaxC", "TempMinC", "FxPerUsd"][r.metric], comparison: COMPARISON_NAMES[r.comparison],
         threshold_e6: r.thresholdE6.toString(), value: null, value_e6: null, yes_won: back.yesWon, source: null, path: null,
         sourceDate: null, observed_at: null, signature: sig,
+        verified: problems.length === 0,
       });
       if (problems.length) throw new Error(`VERIFY FAILED after fallback ${sig}: ${problems.join("; ")}`);
       console.log(`  fallback ${label} → ${back.yesWon ? "YES" : "NO"} (verified) ${sig} → ${file}`);
@@ -247,17 +249,17 @@ for (const { address, rule: r } of open) {
     // Read back: rule Settled with our value, yes_won equal to the local decide(), pm-AMM market resolved the same way.
     const [ri, mi] = await withRetry("verify", () => conn.getMultipleAccountsInfo([address, pm]));
     const back = decodeRule(ri!.data);
-    const res = pmMarketResolution(mi!.data);
     const problems: string[] = [];
     if (back.status !== RULE_STATUS.Settled) problems.push(`status ${back.status}`);
     if (back.settledValueE6 !== valueE6) problems.push(`settled_value_e6 ${back.settledValueE6} ≠ ${valueE6}`);
     if (back.yesWon !== expectYes) problems.push(`yes_won ${back.yesWon} ≠ local decide ${expectYes}`);
-    if (!res.resolved || res.yesWon !== expectYes) problems.push("pm-AMM market not resolved to the decided side");
+    if (!pmResolvedTo(mi!.data, expectYes)) problems.push(`pm-AMM market not resolved to the decided side (winning_side byte ${mi!.data[313]})`);
     const file = record(ruleDateStr(r), {
       kind: "attested", pmMarket: pm.toBase58(), rule: address.toBase58(), name: pmMarketName(mi!.data), city: r.city,
       metric: rf.metric, comparison: COMPARISON_NAMES[r.comparison], threshold_e6: r.thresholdE6.toString(),
       value: read.value, value_e6: valueE6.toString(), yes_won: back.yesWon, source: rf.url, path: rf.path,
       sourceDate: read.sourceDate, observed_at: obs, signature: sig,
+      verified: problems.length === 0,
     });
     if (problems.length) throw new Error(`VERIFY FAILED after settle ${sig}: ${problems.join("; ")}`);
     console.log(`  settled ${label} → ${back.yesWon ? "YES" : "NO"} (verified: rule Settled, value, side, pm-AMM resolved) ${sig} → ${file}`);

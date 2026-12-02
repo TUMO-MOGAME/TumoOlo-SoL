@@ -211,10 +211,22 @@ export function resolveFallbackIx(caller: PublicKey, pmMarket: PublicKey): Trans
 /** `Config.attester`: after the discriminator and `admin`. */
 export const configAttester = (data: Buffer) => new PublicKey(data.subarray(40, 72));
 
-/** pm-AMM `Market.resolved` (offset 312) and `winning_side` (313; Side::Yes = 0, No = 1), from the IDL layout. */
-export function pmMarketResolution(data: Buffer): { resolved: boolean; yesWon: boolean } {
-  return { resolved: data[312] === 1, yesWon: data[313] === 0 };
+/** pm-AMM stores `winning_side` as a u8: 0 until resolved, 1 = YES, 2 = NO (not the `Side` enum index). */
+export const PM_SIDE = { Yes: 1, No: 2 } as const;
+
+/**
+ * pm-AMM `Market.resolved` (offset 312) and `winning_side` (313), from the IDL layout. YES = 1 was observed on devnet
+ * (the settle proof, 2 Dec: log "winning_side=Yes", byte 1); NO = 2 follows pm-AMM's documented convention.
+ */
+export function pmMarketResolution(data: Buffer): { resolved: boolean; side: number; yesWon: boolean } {
+  return { resolved: data[312] === 1, side: data[313], yesWon: data[313] === PM_SIDE.Yes };
 }
+
+/** True if the pm-AMM market is resolved to exactly the side the rule says. */
+export const pmResolvedTo = (data: Buffer, yes: boolean) => {
+  const r = pmMarketResolution(data);
+  return r.resolved && r.side === (yes ? PM_SIDE.Yes : PM_SIDE.No);
+};
 
 /** pm-AMM `Market.name`: 64 bytes after `bump` (offset 315), zero-padded UTF-8. */
 export function pmMarketName(data: Buffer): string {
