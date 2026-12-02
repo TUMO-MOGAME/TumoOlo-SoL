@@ -9,6 +9,10 @@ export const TEAM_WALLETS: readonly TeamWallet[] = [
   { address: "CzQ8h5kPEg7zQAxsd4p18oFh534x5Zx4RZ2JtFzeTSZm", role: "dev" },
   // End-to-end test burner (keeper/out/e2e-trade-2026-12-02.json).
   { address: "4TuFTsq7Pc9TVxHZRZTdxXtGvEhrEMUEX1F7LGN4jpMv", role: "e2e" },
+  // Demo-video recorder's test wallet (video/record.mjs, 2 Dec): bought YES on Nairobi rain, sig wQCSdZnN….
+  { address: "3WeXz3rDye35pedUCTKhw4McyLodq48i1VVWVLG5nQv7", role: "e2e" },
+  // Wallet funded in the sponsor route's live test (2 Dec); never traded.
+  { address: "G2YxMCta819yhf39b96RBWkUvBcXuU9gk9Jc6yFQJ44J", role: "e2e" },
   // Fee sponsor for new test wallets (sends SOL, does not trade).
   { address: "ArZQsEiHduwgofbNrBxif1S9dhTWbsggNE8UGVikGHTS", role: "sponsor" },
   // Settlement attester (signs readings, holds no funds).
