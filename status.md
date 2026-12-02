@@ -16,6 +16,9 @@ Clash: X Layer TapeOut is due Fri 4 Dec at 18:00 SAST.
     `keeper/scripts/register-settle-task.ps1` (hourly from Fri 4 Dec 00:00 UTC = 02:00 SAST, for 10 days; IgnoreNew,
     StartWhenAvailable, WakeToRun, 50-min limit, runs only while Tumo is logged on). Dry run via the wrapper: 175 admin
     rules, 174 open, all feed hashes OK, 0 refused, first settles ~Fri 4 Dec 00:00 UTC. **Not registered yet: Tumo to approve.**
+  - **Vercel Git builds fixed.** Every push to main had failed in 2 s ("No Next.js version detected") because the project's
+    Root Directory was `.`. Tumo set it to `app` (2 Dec ~17:00 UTC); the next push built Ready in 26 s. Pushing to main now
+    deploys production; the old CLI command from `app/` may no longer match the root setting, so prefer a push.
   - Traction post drafts: `docs/traction-posts.md` (X, WhatsApp, Superteam; per-city links). Nothing posted.
   - Stats snapshot refreshed (175 markets, 10 cities/countries, 4 trades and 3 wallets, all team; 17.63 mUSDC volume, 0.23 fees).
   - Judge-style review (agent): engineering strong, loses on traction, "no admin"/"oracles" overclaims and the demo going dark after 8 Dec.
@@ -291,11 +294,11 @@ Clash: X Layer TapeOut is due Fri 4 Dec at 18:00 SAST.
 - 1 Dec: research (3 passes) → research.md; plan updated (FX via Switchboard+Frankfurter not Pyth; no Blinks; Phantom embedded wallet; PDA authority must be SOL-funded; hash ids; fallback side). START-PROMPT.md written.
 - 1 Dec: read the hackathon page and the pm-AMM docs. Wrote plan.md, submission.md and this file.
 
-## Next up (as of 2 Dec ~16:30 UTC)
-1. **Tumo: approve the settle task**, then run `powershell -NoProfile -ExecutionPolicy Bypass -File keeper\scripts\register-settle-task.ps1`
-   before Fri 4 Dec 00:00 UTC. The PC must be on and logged in; check `%LOCALAPPDATA%\nearcast\logs` and commit `keeper/out/settled-*.json`.
-2. **Markets for the judging window** (judge review's top issue): every market closes by 8 Dec. Claim the faucet (wallet has 51.8 mUSDC),
-   then open focus markets for ~9–15 Dec (29/day ≈ 0.9 SOL + 290 mUSDC each) and extend the settle task (`-RepetitionDuration`) past the last date + 3 days.
+## Next up (as of 2 Dec ~17:00 UTC)
+1. Settle task **registered** (hourly, 4 Dec 00:00 UTC → 21 Dec). The PC must be on and logged in. Its first run is the first
+   time it loads the keys: check `%LOCALAPPDATA%\nearcast\logs` on Fri 4 Dec and commit `keeper/out/settled-*.json`.
+2. Markets for the judging window: 9, 10 and 11 Dec are 29/29; 12 Dec is 18/29; 13–15 Dec are queued for ~18:15 UTC
+   (the pm-AMM faucet gives 1,000 mUSDC per wallet per hour, about 100 markets). Then refresh the stats snapshot and push.
 3. Fill the `legal.*` placeholders (they show in the live footer), then post `docs/traction-posts.md`. Check the sponsor balance (1 SOL ≈ 100 users) first.
 4. ElevenLabs: key + voice → `scripts/elevenlabs/create-agent.mjs`, Vercel env, then narrate and **rebuild the video**
    (`video/script.md` captions changed: "network fees", "voice guide in your language") and put the YouTube link in submission.md.
