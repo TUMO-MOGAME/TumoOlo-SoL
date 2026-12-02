@@ -21,6 +21,7 @@ import {
   fxDateCheck,
   jsonPath,
   observedAt,
+  pmMarketName,
   pmMarketResolution,
   readingAt,
   resolveFallbackIx,
@@ -272,15 +273,17 @@ test("rule size, settled fields and Config/Market read-back match the IDL coders
   assert.ok(configAttester(cfg).equals(attester));
 
   const zero = new BN(0);
+  const name = [...Buffer.from(p.name)].concat(new Array(64 - Buffer.byteLength(p.name)).fill(0));
   const market = (resolved: boolean, side: number) =>
     pmCoder.accounts.encode("Market", {
       authority: authorityPda(), market_id: zero, collateral_mint: pm, yes_mint: pm, no_mint: pm, vault: pm,
       start_ts: zero, end_ts: zero, l_zero: zero, reserve_yes: zero, reserve_no: zero, last_accrual_ts: zero,
       cum_yes_per_share: zero, cum_no_per_share: zero, total_yes_distributed: zero, total_no_distributed: zero,
-      total_lp_shares: zero, resolved, winning_side: side, bump: 1, name: new Array(64).fill(0),
+      total_lp_shares: zero, resolved, winning_side: side, bump: 1, name,
       initial_price_bps: 5000, group: pm, unclaimed_excess_yes: zero, unclaimed_excess_no: zero,
     });
   assert.deepEqual(pmMarketResolution(await market(true, 0)), { resolved: true, yesWon: true });
   assert.deepEqual(pmMarketResolution(await market(true, 1)), { resolved: true, yesWon: false });
   assert.equal(pmMarketResolution(await market(false, 0)).resolved, false);
+  assert.equal(pmMarketName(await market(false, 0)), "Will it rain in Nairobi on Sat 28 Nov?");
 });

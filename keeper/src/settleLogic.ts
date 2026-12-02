@@ -215,3 +215,10 @@ export const configAttester = (data: Buffer) => new PublicKey(data.subarray(40, 
 export function pmMarketResolution(data: Buffer): { resolved: boolean; yesWon: boolean } {
   return { resolved: data[312] === 1, yesWon: data[313] === 0 };
 }
+
+/** pm-AMM `Market.name`: 64 bytes after `bump` (offset 315), zero-padded UTF-8. */
+export function pmMarketName(data: Buffer): string {
+  const raw = data.subarray(315, 379);
+  const end = raw.indexOf(0);
+  return raw.subarray(0, end < 0 ? raw.length : end).toString("utf8");
+}
