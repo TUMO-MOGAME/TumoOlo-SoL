@@ -1,12 +1,14 @@
 "use client";
 
 // The market page's trade panel and "Your position". Buy or sell YES/NO with a live quote (the real swap simulated
-// on devnet every few seconds), a slippage setting and Confirm; Claim once the market has resolved.
+// on devnet every few seconds), a slippage setting and Confirm; Claim once the market has resolved; and, when the
+// wallet holds both sides, Redeem YES+NO pairs for 1 mUSDC each (simulated first, then signed by the user).
 // The voice agent can only PREFILL this form (lib/tradeTicket.ts): it never submits. The user signs in their own
 // wallet. @solana/web3.js is loaded after the page has rendered (lib/trade/client.ts).
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { winnerFromPmByte } from "@/lib/positionOutcome";
 import { classifyTradeError, type TradeErrorKind } from "@/lib/trade/errors";
 import {
   clampSlippageBps,
@@ -18,6 +20,7 @@ import {
   formatRaw,
   parseAmount,
   positionValue,
+  redeemablePairs,
   SLIPPAGE_CHOICES_BPS,
   summarizeQuote,
   yesPrice,
@@ -27,6 +30,7 @@ import {
 } from "@/lib/trade/math";
 import { MIN_SOL_LAMPORTS } from "@/lib/trade/constants";
 import { parsePrefillParams, parsePrepareTradeDetail, PREPARE_TRADE_EVENT } from "@/lib/tradeTicketParse";
+import { rememberClaim } from "@/lib/wallet/claimed";
 import { refreshBalances } from "@/lib/wallet/store";
 import { useWallet } from "@/lib/wallet/useWallet";
 import { WalletChoices } from "./WalletChoices";
@@ -43,9 +47,10 @@ type Quote =
 
 type TxState =
   | { status: "idle" }
+  | { status: "checking" }
   | { status: "signing" }
   | { status: "sending"; sig: string }
-  | { status: "done"; sig: string; what: "trade" | "claim" }
+  | { status: "done"; sig: string; what: "trade" | "claim" | "redeem" }
   | { status: "error"; kind: TradeErrorKind; sig?: string };
 
 const REFRESH_MS = 5_000;
@@ -67,6 +72,7 @@ export function TradePanel({ pmMarket, creator, initialPool }: { pmMarket: strin
   const [held, setHeld] = useState<Holdings | null>(null);
   const [quote, setQuote] = useState<Quote>({ status: "idle" });
   const [tx, setTx] = useState<TxState>({ status: "idle" });
+  const [txFrom, setTxFrom] = useState<"trade" | "position">("trade");
   const [prepared, setPrepared] = useState(false);
   const [focusNonce, setFocusNonce] = useState(0);
   const [tick, setTick] = useState(0);
@@ -81,7 +87,7 @@ export function TradePanel({ pmMarket, creator, initialPool }: { pmMarket: strin
   const amountRaw = useMemo(() => parseAmount(amount), [amount]);
   const dir = direction(mode, side);
   const closed = pool.endTs <= nowS;
-  const busy = tx.status === "signing" || tx.status === "sending";
+  const busy = tx.status === "checking" || tx.status === "signing" || tx.status === "sending";
 
   // Load the chain code once the page is up (keeps it out of the first load).
   useEffect(() => {
@@ -193,6 +199,7 @@ export function TradePanel({ pmMarket, creator, initialPool }: { pmMarket: strin
     e.preventDefault();
     if (!client || !w.address || !amountRaw || busy) return;
     setPrepared(false);
+    setTxFrom("trade");
     setTx({ status: "signing" });
     let sent: string | undefined;
     try {
@@ -221,6 +228,7 @@ export function TradePanel({ pmMarket, creator, initialPool }: { pmMarket: strin
 
   async function onClaim() {
     if (!client || !w.address || busy) return;
+    setTxFrom("trade");
     setTx({ status: "signing" });
     let sent: string | undefined;
     try {
@@ -233,6 +241,31 @@ export function TradePanel({ pmMarket, creator, initialPool }: { pmMarket: strin
         },
       });
       setTx({ status: "done", sig, what: "claim" });
+      rememberClaim(w.address, pmMarket);
+    } catch (err) {
+      setTx({ status: "error", kind: classifyTradeError(err), sig: sent });
+    }
+    void refreshBalances();
+    setTick((n) => n + 1);
+  }
+
+  async function onRedeem(amount: bigint) {
+    if (!client || !w.address || busy || amount <= B0) return;
+    setTxFrom("position");
+    setTx({ status: "checking" });
+    let sent: string | undefined;
+    try {
+      const sig = await client.redeemPairs({
+        owner: w.address,
+        pmMarket,
+        amount,
+        onChecked: () => setTx({ status: "signing" }),
+        onSent: (sg) => {
+          sent = sg;
+          setTx({ status: "sending", sig: sg });
+        },
+      });
+      setTx({ status: "done", sig, what: "redeem" });
     } catch (err) {
       setTx({ status: "error", kind: classifyTradeError(err), sig: sent });
     }
@@ -250,17 +283,22 @@ export function TradePanel({ pmMarket, creator, initialPool }: { pmMarket: strin
   const yesWord = t("sideYes");
   const noWord = t("sideNo");
   const price = yesPrice(pool, nowS);
-  const outcomeWord = pool.winningSide === 1 ? yesWord : noWord;
-  const winningShares = held ? (pool.winningSide === 1 ? held.yes : held.no) : B0;
+  const winner = winnerFromPmByte(pool.resolved, pool.winningSide);
+  const outcomeWord = winner === "yes" ? yesWord : noWord;
+  const winningShares = held && winner ? (winner === "yes" ? held.yes : held.no) : B0;
+  // After resolution Claim pays the same and burns both sides in one step, so Redeem is offered only before it.
+  const pairs = held && !pool.resolved ? redeemablePairs(held.yes, held.no) : B0;
 
   const txText = (() => {
     switch (tx.status) {
+      case "checking":
+        return t("redeemChecking");
       case "signing":
         return w.kind === "burner" ? t("signingBurner") : t("signingExtension", { name: w.walletName ?? "" });
       case "sending":
         return t("sending");
       case "done":
-        return tx.what === "claim" ? t("claimed") : t("confirmed");
+        return tx.what === "claim" ? t("claimed") : tx.what === "redeem" ? t("redeemed") : t("confirmed");
       case "error":
         return t(`error.${tx.kind}`);
       default:
@@ -268,6 +306,19 @@ export function TradePanel({ pmMarket, creator, initialPool }: { pmMarket: strin
     }
   })();
   const txSig = tx.status === "sending" || tx.status === "done" ? tx.sig : tx.status === "error" ? tx.sig : undefined;
+
+  // One live region per section, so the progress of a redeem shows next to its button and a trade's next to Confirm.
+  const txStatus = (where: "trade" | "position") => (
+    <div role="status" className="flex flex-col gap-1 text-label empty:hidden">
+      {txFrom === where && txText && <p className="font-semibold">{txText}</p>}
+      {txFrom === where && txSig && (
+        <a href={solscanTx(txSig)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline">
+          {t("viewTx")} <span className="sr-only">{t("newTab")}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      )}
+    </div>
+  );
 
   const pill = (active: boolean, tone: "plain" | "yes" | "no") =>
     `min-h-12 flex-1 rounded-pill px-4 py-3 text-label font-semibold ${
@@ -449,15 +500,7 @@ export function TradePanel({ pmMarket, creator, initialPool }: { pmMarket: strin
           </form>
         )}
 
-        <div role="status" className="flex flex-col gap-1 text-label empty:hidden">
-          {txText && <p className="font-semibold">{txText}</p>}
-          {txSig && (
-            <a href={solscanTx(txSig)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline">
-              {t("viewTx")} <span className="sr-only">{t("newTab")}</span>
-              <span aria-hidden="true">↗</span>
-            </a>
-          )}
-        </div>
+        {txStatus("trade")}
       </section>
 
       <section aria-labelledby="position-heading" className="flex flex-col gap-3 rounded-card bg-surface p-6 backdrop-blur sm:p-8">
@@ -479,8 +522,26 @@ export function TradePanel({ pmMarket, creator, initialPool }: { pmMarket: strin
               <dd className="text-end font-semibold tabular-nums">{formatRaw(held.no, locale)}</dd>
             </dl>
             {price !== null && <p>{tp("value", { value: new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(positionValue(held.yes, held.no, price)) })}</p>}
+            {pairs > B0 && (
+              <div className="flex flex-col gap-3">
+                <p id="redeem-explain" className="text-label">
+                  {t("redeemExplain")}
+                </p>
+                {noSol && <p className="text-label font-semibold">{t("needsSol")}</p>}
+                <button
+                  type="button"
+                  onClick={() => void onRedeem(pairs)}
+                  disabled={busy || !client || noSol}
+                  aria-describedby="redeem-explain"
+                  className="min-h-12 rounded-pill bg-fg px-5 py-3 font-semibold text-bg disabled:opacity-60"
+                >
+                  {t("redeem", { amount: formatRaw(pairs, locale, 6) })}
+                </button>
+              </div>
+            )}
           </>
         )}
+        {txStatus("position")}
         <p className="text-label text-muted">{t("testMoney")}</p>
       </section>
     </>

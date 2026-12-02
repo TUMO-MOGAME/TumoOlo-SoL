@@ -431,6 +431,10 @@
     "claim": "Claim {amount} mUSDC",
     "claimNothing": "You have no winning shares to claim in this market.",
     "claimed": "Claimed. The mUSDC is in your wallet.",
+    "redeem": "Redeem {amount} pairs for {amount} mUSDC",
+    "redeemExplain": "You hold both YES and NO. One YES plus one NO always pays exactly 1 mUSDC, whichever side wins, so you can swap each pair back for 1 mUSDC now, with no fee.",
+    "redeemChecking": "Checking the redeem on devnet first…",
+    "redeemed": "Redeemed. The mUSDC is in your wallet.",
     "prepared": "Your voice assistant filled this in. Check it, then confirm to sign in your own wallet.",
     "aiNote": "The voice assistant can fill in a trade, but only you can sign it.",
     "exampleNote": "This is an example market, so it can't be traded."
@@ -452,6 +456,9 @@
     "loadFailed": "Couldn't read devnet just now. Try again in a moment.",
     "openMarket": "Open market",
     "total": "Total: about {value} mUSDC at current chances (before fees).",
-    "claimable": "Resolved: claim on the market page"
+    "claimable": "Resolved: claim on the market page",
+    "won": "You won: claim {amount} mUSDC",
+    "lost": "Lost: this side didn't win",
+    "claimedStatus": "Claimed"
   }
 }

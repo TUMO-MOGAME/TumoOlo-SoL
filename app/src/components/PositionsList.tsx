@@ -1,18 +1,21 @@
 "use client";
 
 // Every market the connected wallet holds YES or NO shares in, read live from devnet in the browser
-// (one getTokenAccountsByOwner call, matched against each market's YES/NO mints).
+// (one getTokenAccountsByOwner call, matched against each market's YES/NO mints). Resolved markets say whether this
+// wallet won (and how much it can claim), lost, or already claimed (lib/positionOutcome.ts).
 
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { positionOutcome, type PositionOutcome, type Winner } from "@/lib/positionOutcome";
 import { formatRaw, positionValue } from "@/lib/trade/math";
+import { claimedFor, readClaimed } from "@/lib/wallet/claimed";
 import { fetchTokenBalances } from "@/lib/wallet/rpcLite";
 import { useWallet } from "@/lib/wallet/useWallet";
 import { WalletChoices } from "./WalletChoices";
 
-export type PositionMarket = { pmMarket: string; question: string; chance: number | null; resolved: boolean };
-type Row = PositionMarket & { yes: bigint; no: bigint };
+export type PositionMarket = { pmMarket: string; question: string; chance: number | null; resolved: boolean; winner: Winner | null };
+type Row = PositionMarket & { yes: bigint; no: bigint; outcome: PositionOutcome };
 
 export function PositionsList({ markets }: { markets: PositionMarket[] }) {
   const t = useTranslations("positions");
@@ -29,9 +32,14 @@ export function PositionsList({ markets }: { markets: PositionMarket[] }) {
         const [{ outcomeMints }, balances] = await Promise.all([import("@/lib/trade/client"), fetchTokenBalances(w.address!)]);
         const mints = outcomeMints(markets.map((m) => m.pmMarket));
         const zero = BigInt(0);
+        const claimed = claimedFor(readClaimed(), w.address!);
         const found = markets
-          .map((m) => ({ ...m, yes: balances.get(mints[m.pmMarket].yes) ?? zero, no: balances.get(mints[m.pmMarket].no) ?? zero }))
-          .filter((r) => r.yes > zero || r.no > zero);
+          .map((m) => {
+            const yes = balances.get(mints[m.pmMarket].yes) ?? zero;
+            const no = balances.get(mints[m.pmMarket].no) ?? zero;
+            return { ...m, yes, no, outcome: positionOutcome({ winner: m.winner, yes, no, claimed: claimed.has(m.pmMarket) }) };
+          })
+          .filter((r) => r.outcome.kind !== "none");
         if (live) {
           setRows(found);
           setFailed(false);
@@ -73,7 +81,9 @@ export function PositionsList({ markets }: { markets: PositionMarket[] }) {
               <dd className="text-end tabular-nums">{formatRaw(r.no, locale)}</dd>
             </dl>
             {values[i] !== null && <p className="text-label">{t("value", { value: fmt.format(values[i]!) })}</p>}
-            {r.resolved && <p className="text-label font-semibold">{t("claimable")}</p>}
+            {r.outcome.kind === "won" && <p className="text-label font-semibold">{t("won", { amount: formatRaw(r.outcome.claimRaw, locale) })}</p>}
+            {r.outcome.kind === "lost" && <p className="text-label font-semibold">{t("lost")}</p>}
+            {r.outcome.kind === "claimed" && <p className="text-label font-semibold">{t("claimedStatus")}</p>}
             <Link href={`/m/${r.pmMarket}`} className="inline-flex min-h-11 items-center underline">
               {t("openMarket")}
             </Link>
