@@ -141,8 +141,8 @@ fn setup() -> Env {
     let (authority, _) = Pubkey::find_program_address(&[AUTHORITY_SEED], &nearcast_resolver::id());
     svm.airdrop(&authority, 1_000_000_000).unwrap();
 
-    let admin = Keypair::new();
-    svm.airdrop(&admin.pubkey(), 1_000_000_000).unwrap();
+    // The market creator is the config admin: only the admin may create markets (SR-01).
+    let admin = creator.insecure_clone();
     let attester = Keypair::new(); // signs off-chain only; never needs SOL
     send_all(&mut svm, vec![init_config_ix(admin.pubkey(), attester.pubkey())], &[&admin]).expect("init_config");
     Env { svm, creator, authority, admin, attester }
@@ -192,6 +192,7 @@ fn create(env: &mut Env, city: &str, comparison: Comparison) -> Pubkey {
         &nearcast_resolver::instruction::CreateMarket { args: a }.data(),
         nearcast_resolver::accounts::CreateMarket {
             creator,
+            config: config_pda(),
             authority: env.authority,
             rule: rule_pda(&pm_market),
             pm_market,

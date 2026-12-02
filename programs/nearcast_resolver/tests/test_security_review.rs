@@ -1,6 +1,6 @@
 //! Security review (docs/security-review.md): reproduction tests. Each test is named after its finding id (SR-xx).
-//! These tests PASS when the behaviour described in the finding is present, i.e. they demonstrate the issue.
-//! When a finding is fixed, flip the corresponding assertions so the test guards the fix.
+//! They were written to PASS while each issue was present; after the fixes (see "Status after fixes" in the doc)
+//! the assertions are flipped so each test now guards its fix: the attack FAILS. SR-03 is accepted by design.
 //! Runs in LiteSVM (with precompiles) against pm-AMM and Metaplex dumped from devnet, like test_settle.rs.
 
 use {
@@ -125,8 +125,8 @@ fn setup() -> Env {
     let (authority, _) = Pubkey::find_program_address(&[AUTHORITY_SEED], &nearcast_resolver::id());
     svm.airdrop(&authority, 1_000_000_000).unwrap();
 
-    let admin = Keypair::new();
-    svm.airdrop(&admin.pubkey(), 1_000_000_000).unwrap();
+    // The keeper wallet is the config admin, as on devnet: only it may create markets (SR-01 fix).
+    let admin = keeper.insecure_clone();
     let attester = Keypair::new();
     let ix = Instruction::new_with_bytes(
         nearcast_resolver::id(),
@@ -185,6 +185,7 @@ fn create_ix(authority: Pubkey, creator: Pubkey, a: CreateMarketArgs) -> Instruc
         &nearcast_resolver::instruction::CreateMarket { args: a }.data(),
         nearcast_resolver::accounts::CreateMarket {
             creator,
+            config: config_pda(),
             authority,
             rule: rule_pda(&pm_market),
             pm_market,
@@ -254,34 +255,16 @@ fn settle_ix(env: &Env, caller: Pubkey, pm_market: Pubkey, value_e6: i64, observ
     )
 }
 
-fn fallback_ix(env: &Env, caller: Pubkey, pm_market: Pubkey) -> Instruction {
-    Instruction::new_with_bytes(
-        nearcast_resolver::id(),
-        &nearcast_resolver::instruction::ResolveFallback {}.data(),
-        nearcast_resolver::accounts::ResolveFallback {
-            caller,
-            authority: env.authority,
-            rule: rule_pda(&pm_market),
-            pm_market,
-            pm_amm_program: pm_amm::ID,
-        }
-        .to_account_metas(None),
-    )
-}
-
 fn stranger(env: &mut Env) -> Keypair {
     let k = Keypair::new();
     env.svm.airdrop(&k.pubkey(), 1_000_000_000).unwrap();
     k
 }
 
-/// pm-AMM stores winning_side as 1 = YES, 2 = NO (see keeper/src/settleLogic.ts).
-const PM_YES: u8 = 1;
-
 // ---------------------------------------------------------------------------------------------------------------
-// SR-01 (HIGH): create_market is permissionless and the market id hashes only (city, metric, comparison,
-// threshold, date). Anyone who front-runs the keeper owns the canonical question with THEIR end_ts,
-// settle_after, feed_hash and fallback side, and the keeper's own create then fails.
+// SR-01 (HIGH) — FIXED: create_market is admin-only (`creator == config.admin`). Before the fix anyone who
+// front-ran the keeper owned the canonical question with THEIR end_ts, settle_after, feed_hash and fallback side.
+// Now the front-run fails with NotAdmin and the keeper's honest create goes through.
 // ---------------------------------------------------------------------------------------------------------------
 
 #[test]
@@ -289,100 +272,88 @@ fn sr01_front_run_create_hijacks_the_canonical_question() {
     let mut env = setup();
     let attacker = funded_wallet(&mut env.svm);
 
-    // The attacker submits the keeper's question first, changing only fields that are NOT in the id hash.
+    // The attacker tries to submit the keeper's question first, changing only fields that are NOT in the id hash.
     let mut evil = honest_args();
-    evil.feed_hash = [0xEE; 32]; // a feed nobody can ever attest for (the keeper refuses: hash mismatch)
-    evil.fallback_yes = true; // ... so the market must end on the fallback side, which the attacker picks
-    evil.end_ts = END + 2 * 24 * 3600; // trading stays open 2 days after the honest close
-    evil.settle_after = evil.end_ts + MAX_SETTLE_GAP_SECS; // and the fallback is as late as allowed
-    let pm = create(&mut env, &attacker.insecure_clone(), evil.clone()).expect("attacker create succeeds");
-    assert_eq!(pm, pm_market_of(&honest_args()), "same canonical pm-AMM address as the keeper's question");
+    evil.feed_hash = [0xEE; 32];
+    evil.fallback_yes = true;
+    evil.end_ts = END + 2 * 24 * 3600;
+    evil.settle_after = evil.end_ts + MAX_SETTLE_GAP_SECS;
+    let err = create(&mut env, &attacker.insecure_clone(), evil).expect_err("attacker create must fail");
+    assert!(err.contains("NotAdmin"), "{err}");
+    assert!(env.svm.get_account(&rule_pda(&pm_market_of(&honest_args()))).map_or(true, |a| a.data.is_empty()));
 
-    // The keeper's honest create for the same question now fails (rule PDA already in use)...
+    // The keeper (config admin) still creates the honest question, and the rule is entirely the keeper's.
     let keeper = env.keeper.insecure_clone();
-    let err = create(&mut env, &keeper, honest_args()).expect_err("keeper create must fail");
-    assert!(err.contains("already in use") || err.contains("Custom"), "{err}");
-
-    // ...and the live rule is entirely the attacker's, under OUR authority PDA (so the app/keeper treat it as real).
+    let pm = create(&mut env, &keeper, honest_args()).expect("keeper create succeeds");
     let r = read_rule(&env.svm, &pm);
-    assert_eq!(r.creator, attacker.pubkey());
-    assert_eq!(r.feed_hash, [0xEE; 32]);
-    assert!(r.fallback_yes);
-    assert_eq!(r.end_ts, evil.end_ts);
-    let m = read_market(&env.svm, &pm);
-    assert_eq!(m.authority, env.authority);
-    assert_eq!(m.end_ts, evil.end_ts);
+    assert_eq!(r.creator, keeper.pubkey());
+    assert_eq!((r.feed_hash, r.fallback_yes, r.end_ts, r.settle_after), (FEED, false, END, SETTLE_AFTER));
+    assert_eq!(read_market(&env.svm, &pm).authority, env.authority);
 
-    // The real attester cannot settle it with the real feed: the message binds rule.feed_hash.
-    set_time(&mut env.svm, evil.settle_after + 60);
+    // And the real attester settles it from the real feed.
+    set_time(&mut env.svm, SETTLE_AFTER + 60);
     let s = stranger(&mut env);
-    let msg = attest_message(&pm, &FEED, 0, evil.settle_after + 10);
-    let ixs = vec![ed25519_ix(&env.attester, &msg), settle_ix(&env, s.pubkey(), pm, 0, evil.settle_after + 10)];
-    assert!(send_all(&mut env.svm, ixs, &[&s]).unwrap_err().contains("AttestationMismatch"));
-
-    // So after the window it resolves to the attacker's pre-chosen side, whatever the weather did.
-    set_time(&mut env.svm, evil.settle_after + FALLBACK_DELAY_SECS);
-    let s = stranger(&mut env);
-    let fb = fallback_ix(&env, s.pubkey(), pm);
-    send_all(&mut env.svm, vec![fb], &[&s]).expect("fallback");
-    let r = read_rule(&env.svm, &pm);
-    assert_eq!(r.status, RuleStatus::FallbackResolved);
-    assert!(r.yes_won);
-    assert_eq!(read_market(&env.svm, &pm).winning_side as u8, PM_YES);
+    let msg = attest_message(&pm, &FEED, 0, SETTLE_AFTER + 10);
+    let ixs = vec![ed25519_ix(&env.attester, &msg), settle_ix(&env, s.pubkey(), pm, 0, SETTLE_AFTER + 10)];
+    send_all(&mut env.svm, ixs, &[&s]).expect("honest settle");
+    assert_eq!(read_rule(&env.svm, &pm).status, RuleStatus::Settled);
 }
 
-/// SR-01b: the attester signs whatever (pm_market, feed_hash) a rule carries. A squatter who copies the HONEST
-/// feed hash but sets settle_after = end_ts = a moment during the measured day gets a market the keeper will
-/// settle mid-day (the keeper does not check settle_after against the date), and that the program accepts.
+/// SR-01b — FIXED (two layers). 1) A squatter can no longer create any rule (admin only). 2) Even the admin can't
+/// set settle_after before the measured day can possibly have ended: the program requires
+/// `settle_after >= date 00:00 UTC + 10 h` (the end of `date` in UTC+14, the earliest any local day ends). The
+/// exact per-city bound (local midnight + margin) is enforced by the keeper before it signs (keeper tests).
 #[test]
 fn sr01b_squatted_market_with_honest_feed_but_mid_day_settle_after_is_settleable() {
     let mut env = setup();
     let attacker = funded_wallet(&mut env.svm);
     let mut evil = honest_args();
-    // "end of trading" and "settle from" both in the middle of the measured day (honest: settle_after = day end + 8 h).
     evil.end_ts = END + 12 * 3600;
     evil.settle_after = evil.end_ts;
-    let pm = create(&mut env, &attacker.insecure_clone(), evil.clone()).expect("attacker create");
+    let err = create(&mut env, &attacker.insecure_clone(), evil).expect_err("attacker create must fail");
+    assert!(err.contains("NotAdmin"), "{err}");
 
-    set_time(&mut env.svm, evil.settle_after);
-    let s = stranger(&mut env);
-    let msg = attest_message(&pm, &FEED, 3_700_000, evil.settle_after);
-    let ixs = vec![ed25519_ix(&env.attester, &msg), settle_ix(&env, s.pubkey(), pm, 3_700_000, evil.settle_after)];
-    send_all(&mut env.svm, ixs, &[&s]).expect("program accepts a reading at settle_after == end_ts");
-    assert_eq!(read_rule(&env.svm, &pm).status, RuleStatus::Settled);
+    // The admin can't make the same mistake either: date = today (2027-01-15, the clock is 08:00 UTC),
+    // settle_after = end_ts = 09:00 UTC, while the day is still running everywhere on Earth.
+    let day_start = 1_799_971_200; // 2027-01-15 00:00 UTC
+    let mut early = honest_args();
+    early.date = 20270115;
+    early.end_ts = day_start + 9 * 3600;
+    early.settle_after = early.end_ts;
+    let keeper = env.keeper.insecure_clone();
+    let err = create(&mut env, &keeper, early.clone()).expect_err("mid-day settle_after must fail");
+    assert!(err.contains("InvalidSettleWindow"), "{err}");
+    // At the earliest possible local day end (10:00 UTC) it is accepted.
+    early.settle_after = day_start + EARLIEST_LOCAL_DAY_END_SECS;
+    create(&mut env, &keeper, early).expect("settle_after at the earliest local day end");
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// SR-02 (MEDIUM): anyone can make the authority PDA pay pm-AMM's rent (market, 2 mints, vault, 2 metadata) by
-// calling create_market with any question. The attacker pays only the rule rent + LP position + fees.
+// SR-02 (MEDIUM) — FIXED by SR-01: only the admin can create markets, so nobody else can make the authority PDA
+// pay pm-AMM's rent (market, 2 mints, vault, 2 metadata).
 // ---------------------------------------------------------------------------------------------------------------
 
 #[test]
 fn sr02_anyone_can_spend_the_authority_pda_sol() {
     let mut env = setup();
-    // The keeper's first market creates the authority's mUSDC ATA, as on devnet today.
     let keeper = env.keeper.insecure_clone();
     create(&mut env, &keeper, honest_args()).expect("keeper create");
 
     let attacker = funded_wallet(&mut env.svm);
-    let (mut pda_spent, mut attacker_spent) = (0u64, 0u64);
+    let pda0 = env.svm.get_balance(&env.authority).unwrap();
     for i in 0..5 {
         let mut junk = honest_args();
-        junk.city = format!("x{i}"); // any label works; the program does not restrict questions or creators
-        let pda0 = env.svm.get_balance(&env.authority).unwrap();
-        let att0 = env.svm.get_balance(&attacker.pubkey()).unwrap();
-        create(&mut env, &attacker.insecure_clone(), junk).expect("junk create");
-        pda_spent += pda0 - env.svm.get_balance(&env.authority).unwrap();
-        attacker_spent += att0 - env.svm.get_balance(&attacker.pubkey()).unwrap();
+        junk.city = format!("x{i}");
+        let err = create(&mut env, &attacker.insecure_clone(), junk).expect_err("junk create must fail");
+        assert!(err.contains("NotAdmin"), "{err}");
     }
-    println!("SR-02: 5 junk markets: authority PDA paid {pda_spent} lamports, attacker paid {attacker_spent} lamports");
-    assert!(pda_spent > 0, "the PDA pays for every market");
-    assert!(pda_spent > attacker_spent, "the attacker spends less SOL than it burns from the PDA");
+    assert_eq!(env.svm.get_balance(&env.authority).unwrap(), pda0, "the PDA paid nothing for the attacker");
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// SR-03 (LOW): an attestation has no expiry/nonce/"latest" ordering. If the attester ever signs two readings for
-// one market (source revision, retry after a dropped tx), whoever submits first picks which one counts.
+// SR-03 (LOW) — ACCEPTED by design: an attestation has no expiry/nonce/"latest" ordering; settle is
+// first-valid-reading-wins. The keeper signs one reading per market per run and re-checks status first. This test
+// documents the behaviour so a change to it is deliberate.
 // ---------------------------------------------------------------------------------------------------------------
 
 #[test]
