@@ -31,6 +31,7 @@ test("discriminators and the SwapDirection order match the shipped IDL", () => {
   const byName = (n) => idl.instructions.find((i) => i.name === n);
   assert.deepEqual([...ix.SWAP_DISCRIMINATOR], byName("swap").discriminator);
   assert.deepEqual([...ix.CLAIM_WINNINGS_DISCRIMINATOR], byName("claim_winnings").discriminator);
+  assert.deepEqual([...ix.REDEEM_PAIR_DISCRIMINATOR], byName("redeem_pair").discriminator);
   const variants = idl.types.find((t) => t.name === "SwapDirection").type.variants.map((v) => v.name);
   for (const [dir, i] of Object.entries(ix.DIRECTION_INDEX)) assert.equal(variants[i].toLowerCase(), dir.toLowerCase());
 });
@@ -53,6 +54,31 @@ test("claim_winnings matches the SDK builder", async () => {
   const ours = ix.claimWinningsIx({ signer: trader, market });
   const theirs = await sdk.ix.claimWinnings({ signer: trader, market, collateralMint: new PublicKey(C.MUSDC_MINT) });
   assert.deepEqual(flat(ours), flat(theirs));
+});
+
+for (const amount of [1n, 3_930_000n, 2n ** 64n - 1n]) {
+  test(`redeem_pair(${amount}) matches the SDK builder`, async () => {
+    const ours = ix.redeemPairIx({ signer: trader, market, amount });
+    const { BN } = require("@anchor-lang/core");
+    const theirs = await sdk.ix.redeemPair({ signer: trader, market, amount: new BN(amount.toString()), collateralMint: new PublicKey(C.MUSDC_MINT) });
+    assert.deepEqual(flat(ours), flat(theirs));
+  });
+}
+
+test("redeem_pair accounts follow the IDL order and flags", () => {
+  const spec = idl.instructions.find((i) => i.name === "redeem_pair").accounts;
+  const keys = ix.redeemPairIx({ signer: trader, market, amount: 1n }).keys;
+  assert.equal(keys.length, spec.length);
+  spec.forEach((a, i) => {
+    assert.equal(keys[i].isSigner, Boolean(a.signer), a.name);
+    assert.equal(keys[i].isWritable, Boolean(a.writable), a.name);
+  });
+});
+
+test("redeem_pair refuses zero, negative and over-u64 amounts", () => {
+  assert.throws(() => ix.redeemPairIx({ signer: trader, market, amount: 0n }));
+  assert.throws(() => ix.redeemPairIx({ signer: trader, market, amount: -1n }));
+  assert.throws(() => ix.redeemPairIx({ signer: trader, market, amount: 2n ** 64n }));
 });
 
 test("YES/NO mint and vault PDAs match the SDK", () => {
