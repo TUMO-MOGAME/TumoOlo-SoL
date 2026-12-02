@@ -128,6 +128,26 @@ Clash: X Layer TapeOut is due Fri 4 Dec at 18:00 SAST.
     Wallet now ~7.38 SOL and 221.8 mUSDC: **claim the faucet before the next day's run**.
   - Gotcha: under Git Bash pass `WALLET=//wsl.localhost/Ubuntu/home/tumo/nearcast-home/.config/solana/id.json`.
   - 23 keeper tests pass. Addresses are pinned against a live devnet market; args are round-tripped through the IDL coder.
+- 2 Dec, keeper settle: **first market settled by rule on devnet** ✅ (re-verified by the lead on-chain).
+  - Proof market "Will it rain in Nairobi on Sat 28 Nov? (settle proof)": pm-AMM `ChHh28qMEfCRczceiMe3SE6BdKEfoSXiHocq5LF131TG`,
+    rule `GtrnQaXB…Jycqi`. The Open-Meteo archive said 3.00 mm; the attester signed value_e6 = 3000000.
+    Settle sig `5fPx53Tj…n5M7`: rule Settled, 3.000000, YES won, pm-AMM "resolved: winning_side=Yes".
+  - `keeper/src/settle.ts [--dry-run] [--market <pm>]` checks, for every market, that:
+    - the rebuilt feed hash equals `rule.feed_hash`
+    - the attester equals `Config.attester`
+    - FX has the right base/quote/date
+  - It sends `[CU, Ed25519, settle_attested]`, or `resolve_fallback` after 3 days, reads each result back, and records it in
+    `out/settled-<date>.json`.
+  - Dry run: all 58 live markets have a valid feed hash; the first ones become settleable around **Fri 4 Dec 00:00 UTC**.
+  - Gotcha: the pm-AMM `winning_side` byte is 1 = YES, 2 = NO, 0 = unresolved (not the Side enum index).
+    NO = 2 is not yet proven on-chain.
+  - Draft scheduler `keeper/.github-workflow-example.yml` is not enabled. **Tumo decides**: it would put the attester key in GitHub secrets.
+  - 33 keeper tests pass.
+- 2 Dec, voice agent merged: `/api/agent/token` (503 until configured, same-site only, 5/min/IP), `/api/agent/markets`,
+  the "Talk to Nearcast" widget (3-min cap twice, mic only on press, contextual updates), 4 validated client tools
+  (prepareTrade only dispatches `nearcast:prepare-trade`; it never signs), self-hosted libsamplerate (no CSP change), and
+  `scripts/elevenlabs/{agent.json,create-agent.mjs}`. **Not yet run against the live ElevenLabs API**: Tumo needs to create
+  the key, run the script and add `ELEVENLABS_API_KEY` + `ELEVENLABS_AGENT_ID`. App: 59 tests, build clean.
 - 1 Dec, Agent C: **live market browsing** merged ✅
   - Home `/[locale]?city=…&tab=…`: city search (accessible combobox), "Near me" (haversine in the browser; coordinates
     never sent), featured market, all of the city's markets incl. its currency, "Moving today", working tabs.
