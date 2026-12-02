@@ -1,11 +1,11 @@
 {
   "source": "snapshot",
-  "computedAt": "2026-12-02T12:51:25.360Z",
+  "computedAt": "2026-12-02T15:19:20.512Z",
   "stats": {
-    "computedAt": 1796215885360,
+    "computedAt": 1796224760512,
     "markets": {
-      "created": 152,
-      "open": 151,
+      "created": 175,
+      "open": 174,
       "awaiting": 0,
       "settled": 1,
       "fallback": 0,
@@ -13,29 +13,39 @@
       "countries": 10
     },
     "trades": {
+      "total": 4,
+      "external": 0,
+      "team": 4
+    },
+    "wallets": {
       "total": 3,
       "external": 0,
       "team": 3
     },
-    "wallets": {
-      "total": 2,
-      "external": 0,
-      "team": 2
-    },
     "volume": {
-      "totalMicro": 12633354,
+      "totalMicro": 17633354,
       "externalMicro": 0
     },
     "fees": {
-      "authorityMicro": 176871,
-      "fromCountedTradesMicro": 126871
+      "authorityMicro": 226871,
+      "fromCountedTradesMicro": 176871
     },
     "seeding": {
-      "deposits": 152,
-      "usdcMicro": 1520000000,
-      "teamDeposits": 152
+      "deposits": 175,
+      "usdcMicro": 1750000000,
+      "teamDeposits": 175
     },
     "recent": [
+      {
+        "sig": "4HjmWkww5GsZKovr5FuamUuZSQ9fZvRsjDpsbS7GsJcSfSt1UyCXvUotFBh9gKhaLhLMoAd4duC5rybLBjyx2oZt",
+        "market": "3rjtpCopcCpm5dGTEzPa2xSSrxemE5t5tCMosgXBZFgy",
+        "title": "Will it rain in Nairobi on Sat 5 Dec?",
+        "direction": "usdcToYes",
+        "usdcMicro": 5000000,
+        "trader": "FxED…4iwL",
+        "team": true,
+        "blockTime": 1796217405
+      },
       {
         "sig": "wQCSdZnNRabxCwEjidNGVvpoZkhS94jYi7bgkAaeedovJVuR4kR4VRDcwQHeMmfh9gB2CAxmYPa2daq2j1f5zTg",
         "market": "GDFirsVKe9mGwhRM3h63bLFPivBVfPnm3ESLEGbWJw1J",
@@ -68,8 +78,8 @@
       }
     ],
     "scan": {
-      "marketsScanned": 152,
-      "signatures": 156,
+      "marketsScanned": 175,
+      "signatures": 180,
       "cappedMarkets": 0,
       "cap": 300
     }
