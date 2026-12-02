@@ -1,15 +1,17 @@
 import type { ReactNode } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 
 /**
  * Site-wide footer: the ECTA s43 details (name, legal status, registration, address, phone, email),
- * the test-money notice, data attribution and the privacy link. All copy comes from `legal` in the content files.
+ * the test-money notice, data attribution, the privacy link and, outside English, the machine-translation notice. All copy comes from `legal` in the content files.
  */
 export function SiteFooter() {
   const t = useTranslations("legal");
   const ts = useTranslations("stats");
   const tAgent = useTranslations("agent");
+  const tMeta = useTranslations("meta");
+  const locale = useLocale();
   const phone = t("phone");
   const email = t("email");
   const isPlaceholder = (v: string) => v.startsWith("[");
@@ -62,6 +64,7 @@ export function SiteFooter() {
             {t("privacy")}
           </Link>
         </p>
+        {locale !== "en" && <p className="mt-2">{tMeta("machineTranslated")}</p>}
       </div>
     </footer>
   );
