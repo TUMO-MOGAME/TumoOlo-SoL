@@ -128,6 +128,17 @@ Clash: X Layer TapeOut is due Fri 4 Dec at 18:00 SAST.
     Wallet now ~7.38 SOL and 221.8 mUSDC: **claim the faucet before the next day's run**.
   - Gotcha: under Git Bash pass `WALLET=//wsl.localhost/Ubuntu/home/tumo/nearcast-home/.config/solana/id.json`.
   - 23 keeper tests pass. Addresses are pinned against a live devnet market; args are round-tripped through the IDL coder.
+- 2 Dec, trading merged ✅ (app 87 tests, lint, typecheck, build clean; headless 360px check by the agent)
+  - Wallets: wallet-standard (Phantom/Solflare/Backpack) and a burner test wallet (localStorage `nearcast:burner:v1`, faucet-funded mUSDC).
+    The Phantom embedded wallet has a reserved slot (needs an appId).
+  - Trade panel: buy/sell YES/NO with a quote from simulating the real swap (refreshed every 5 s), 2% fee shown, slippage 0.5–5%.
+    Confirm re-simulates, then the user signs. Panel closes after end_ts; Claim appears after resolve. Plus a positions section
+    and a `/positions` page.
+  - Voice hand-off works: the `nearcast:prepare-trade` event prefills (also across pages via query), is capped at 100, never submits.
+  - pm-AMM swap/claim instructions are hand-built and tested byte-for-byte against the SDK builders.
+  - **No real devnet trade yet.** New burners can't get SOL: the pm-AMM faucet SOL reserve is empty, and public `requestAirdrop`
+    returns 410. The UI tells the user to use faucet.solana.com or a real wallet. Decision needed: a sponsor route, see Next up.
+  - Small follow-ups: no redeemPair button; /positions doesn't distinguish losing sides; the voice pill overlaps the Status block at 360px.
 - 2 Dec, keeper settle: **first market settled by rule on devnet** ✅ (re-verified by the lead on-chain).
   - Proof market "Will it rain in Nairobi on Sat 28 Nov? (settle proof)": pm-AMM `ChHh28qMEfCRczceiMe3SE6BdKEfoSXiHocq5LF131TG`,
     rule `GtrnQaXB…Jycqi`. The Open-Meteo archive said 3.00 mm; the attester signed value_e6 = 3000000.
