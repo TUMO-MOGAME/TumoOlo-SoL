@@ -6,9 +6,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { Stats } from "@/lib/stats/aggregate";
-import type { Served } from "@/lib/stats/fallback";
+import { statusLine, type ServedStats } from "@/lib/stats/snapshot";
 
-type State = { status: "loading" } | { status: "error" } | { status: "ok"; served: Served<Stats> & { value: Stats } };
+type State = { status: "loading" } | { status: "error" } | { status: "ok"; served: ServedStats & { value: Stats } };
 
 const tx = (sig: string) => `https://solscan.io/tx/${sig}?cluster=devnet`;
 
@@ -21,7 +21,7 @@ export function StatsLive({ cap }: { cap: number }) {
   const load = useCallback(async () => {
     try {
       const res = await fetch("/api/stats");
-      const served = (await res.json()) as Served<Stats>;
+      const served = (await res.json()) as ServedStats;
       setState(served.value ? { status: "ok", served: { ...served, value: served.value } } : { status: "error" });
     } catch {
       setState({ status: "error" });
@@ -76,8 +76,16 @@ export function StatsLive({ cap }: { cap: number }) {
       ]
     : [t("externalWallets"), t("trades"), t("volume"), t("fees"), t("markets"), t("settled"), t("fallback")].map((label) => ({ label }));
 
-  const minutes = s ? Math.max(0, Math.floor((now - s.computedAt) / 60_000)) : 0;
   const time = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const line = statusLine(state.status === "ok" ? state.served : null, now);
+  const status =
+    line.key === "loading"
+      ? t("loading")
+      : line.key === "snapshot"
+        ? t("snapshot", { time: time.format(new Date(line.computedAt)) })
+        : line.key === "stale"
+          ? `${t("stale")} ${t("updated", { minutes: line.minutes })}`
+          : t("updated", { minutes: line.minutes });
 
   return (
     <>
@@ -86,7 +94,7 @@ export function StatsLive({ cap }: { cap: number }) {
           {t("title")}
         </h2>
         <p role="status" className="text-label text-muted">
-          {!s ? t("loading") : state.status === "ok" && state.served.stale ? `${t("stale")} ${t("updated", { minutes })}` : t("updated", { minutes })}
+          {status}
         </p>
         <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {tiles.map((x, i) => (
