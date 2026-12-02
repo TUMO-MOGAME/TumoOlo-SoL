@@ -8,6 +8,7 @@ import { Link } from "@/i18n/navigation";
  */
 export function SiteFooter() {
   const t = useTranslations("legal");
+  const ts = useTranslations("stats");
   const phone = t("phone");
   const email = t("email");
   const isPlaceholder = (v: string) => v.startsWith("[");
@@ -50,7 +51,10 @@ export function SiteFooter() {
           ))}
         </dl>
 
-        <p className="mt-6">
+        <p className="mt-6 flex flex-wrap gap-x-6">
+          <Link className="inline-block py-2 underline underline-offset-2" href="/stats">
+            {ts("footerLink")}
+          </Link>
           <Link className="inline-block py-2 underline underline-offset-2" href="/privacy">
             {t("privacy")}
           </Link>

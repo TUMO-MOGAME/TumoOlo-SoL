@@ -5,7 +5,7 @@ import { routing, type Locale } from "@/i18n/routing";
 export const DEFAULT_SITE_URL = "https://nearcast.vercel.app";
 
 /** Paths (without locale) that are public and indexable. Add new top-level pages here. */
-export const PUBLIC_PATHS = ["", "/privacy"] as const;
+export const PUBLIC_PATHS = ["", "/privacy", "/stats"] as const;
 
 /** Open Graph wants language_TERRITORY. */
 const OG_LOCALE: Record<Locale, string> = {
