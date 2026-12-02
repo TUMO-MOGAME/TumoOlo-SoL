@@ -1,0 +1,119 @@
+# DRAFT ONLY — not enabled. To enable, Tumo would copy this to .github/workflows/keeper.yml.
+#
+# Runs the Nearcast keeper on a schedule against Solana DEVNET:
+#   - open:   once a day, opens the focus markets for the day after tomorrow (open.ts is idempotent)
+#   - settle: every hour, settles markets whose window is open and resolves expired ones to their fallback side
+#
+# Repository secrets it needs (Settings → Secrets and variables → Actions):
+#   DEVNET_WALLET_JSON    the devnet fee-payer keypair (JSON array). Pays fees, seeds markets with mUSDC.
+#   ATTESTER_KEY_JSON     the attester keypair (JSON array) whose key is Config.attester on-chain.
+#   DEVNET_RPC_URL        optional devnet RPC URL (e.g. OrbitFlare devnet). Defaults to public devnet.
+#
+# TRUST IMPLICATION — read before enabling:
+#   The attester key is what the program trusts on the keeper-attested route ("trusted fallback (admin key)").
+#   Whoever holds it can settle any open market in its window with any reading they choose to sign. Putting it in
+#   GitHub secrets means anyone with admin/write access to this repo's Actions (or a compromised workflow or
+#   dependency running in this job) could misuse it. The program still limits the damage: it only accepts a
+#   reading for the pinned feed hash, inside settle_after ≤ now < settle_after + 3 days, and it decides YES/NO
+#   itself, but it cannot tell a true reading from a false one. Mitigations: keep this devnet-only, restrict who
+#   can edit workflows, pin action versions by SHA, and rotate the attester with `set_attester` (admin only) if
+#   in doubt. The real fix is the oracle route (Switchboard), where no single key is trusted.
+#
+# Key material is written to the runner's temp dir with mode 600 and never echoed. Scripts never print the RPC URL.
+
+name: keeper (devnet)
+
+on:
+  schedule:
+    - cron: "15 6 * * *"   # open: 06:15 UTC daily
+    - cron: "40 * * * *"   # settle: hourly at :40
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "open or settle"
+        required: true
+        default: settle
+
+permissions:
+  contents: write   # to commit out/*.json evidence; drop to read if you don't want that
+
+concurrency:
+  group: nearcast-keeper   # never two keeper runs at once (shared wallet)
+  cancel-in-progress: false
+
+jobs:
+  open:
+    if: github.event.schedule == '15 6 * * *' || (github.event_name == 'workflow_dispatch' && inputs.job == 'open')
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: keeper
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12   # matches the local pnpm (12.5.1)
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - name: Write the wallet key (never echoed)
+        run: |
+          umask 077
+          printf '%s' "$DEVNET_WALLET_JSON" > "$RUNNER_TEMP/wallet.json"
+        env:
+          DEVNET_WALLET_JSON: ${{ secrets.DEVNET_WALLET_JSON }}
+      - name: Open the focus markets for the day after tomorrow
+        run: node src/open.ts "$(date -u -d '+2 days' +%F)" --focus
+        env:
+          WALLET: ${{ runner.temp }}/wallet.json
+          RPC_URL: ${{ secrets.DEVNET_RPC_URL }}
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/wallet.json"
+      - name: Commit evidence
+        run: |
+          git config user.name "nearcast-keeper"
+          git config user.email "nearcast-keeper@users.noreply.github.com"
+          git add out/ && git commit -m "keeper: opened markets" && git push || echo "nothing to commit"
+
+  settle:
+    if: github.event.schedule == '40 * * * *' || (github.event_name == 'workflow_dispatch' && inputs.job == 'settle')
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: keeper
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12   # matches the local pnpm (12.5.1)
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - name: Write the keys (never echoed)
+        run: |
+          umask 077
+          printf '%s' "$DEVNET_WALLET_JSON" > "$RUNNER_TEMP/wallet.json"
+          printf '%s' "$ATTESTER_KEY_JSON" > "$RUNNER_TEMP/attester.json"
+        env:
+          DEVNET_WALLET_JSON: ${{ secrets.DEVNET_WALLET_JSON }}
+          ATTESTER_KEY_JSON: ${{ secrets.ATTESTER_KEY_JSON }}
+      - name: Settle due markets, resolve expired ones to their fallback side
+        run: node src/settle.ts
+        env:
+          WALLET: ${{ runner.temp }}/wallet.json
+          ATTESTER: ${{ runner.temp }}/attester.json
+          RPC_URL: ${{ secrets.DEVNET_RPC_URL }}
+      - name: Remove the keys
+        if: always()
+        run: rm -f "$RUNNER_TEMP/wallet.json" "$RUNNER_TEMP/attester.json"
+      - name: Commit evidence
+        if: always()
+        run: |
+          git config user.name "nearcast-keeper"
+          git config user.email "nearcast-keeper@users.noreply.github.com"
+          git add out/ && git commit -m "keeper: settled markets" && git push || echo "nothing to commit"
