@@ -42,7 +42,7 @@ flowchart LR
 
 | Part | Where | What |
 |---|---|---|
-| Program | `programs/nearcast_resolver` | Anchor 1.2.2. `create_market`, `resolve_fallback`, `settle` (in progress); rule storage; events for /stats |
+| Program | `programs/nearcast_resolver` | Anchor 1.2.2. `create_market` (admin only), `settle_attested` (live), `resolve_fallback`; rule storage; events for /stats |
 | Keeper | `keeper/` | 40 cities, pinned data feeds, market templates, a day planner (`pnpm plan <date>`) |
 | App | `app/` | Next 16, React 19, Tailwind 4, next-intl (8 locales). All copy in `app/src/content` |
 | Voice agent | `docs/voice-agent.md` | Explains markets and fills the trade ticket. Never signs |

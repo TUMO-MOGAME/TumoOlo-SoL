@@ -2,7 +2,7 @@
 
 Scope: `programs/nearcast_resolver/**` (devnet `CCxdxnma…iVUX`, CPI into pm-AMM `GV1FMG…N16y`), `keeper/src/**`,
 `app/src/app/api/**` and `app/src/lib/sponsor/**`. Adversarial review. **Fixes applied on branch `agent/sec-fix`
-(2 Dec 2026), not yet deployed**: see "Status after fixes" below and the deploy notes at the end.
+(2 Dec 2026), merged and deployed to devnet and Vercel on 2 Dec ~13:00 UTC** (program upgrade `2b4CRTgq…Zfvo`, slot 528664805): see "Status after fixes" below and the deploy notes at the end.
 
 Reproductions (test names carry the finding id). They were written to pass while each issue was present; after the
 fixes they are flipped and now **assert that the attack fails** (SR-03 and SR-07 stay as documentation):

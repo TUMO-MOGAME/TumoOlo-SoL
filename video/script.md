@@ -57,8 +57,8 @@ site. `/stats` does not exist yet, so there is no stats scene; add one here when
 
 ### s5 · Why Solana (14 s)
 - **Action:** Phone cut at 390×844: the home page, Nairobi picked, a market opened, scrolled to the trade panel.
-- **Caption:** A few dollars. Fees under a cent. Settled in seconds. On a phone.
-- **Narration:** This is why it belongs on Solana. Positions worth a few dollars, fees under a cent, settled in
+- **Caption:** A few dollars. Network fees under a cent. Settled in seconds. On a phone.
+- **Narration:** This is why it belongs on Solana. Positions worth a few dollars, network fees under a cent, settled in
   seconds, in USDC, from a phone. A bank or a card network can't do that.
 
 ### s6 · Settled by rule, not by a person (22 s)
@@ -89,7 +89,7 @@ site. `/stats` does not exist yet, so there is no stats scene; add one here when
 ### s9 · Voice guide (12 s)
 - **Action:** The "Talk to Nearcast" button. If the agent is configured, press it and show the panel;
   otherwise just show the button (the caption marks it as coming).
-- **Caption:** Voice guide in 30+ languages: coming in this build.
+- **Caption:** Voice guide in your language: coming in this build.
 - **Narration:** Coming in this build: a voice guide that explains any market in your own language and fills in
   the trade. It never signs. Only your wallet does.
 
