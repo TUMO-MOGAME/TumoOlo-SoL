@@ -1,0 +1,55 @@
+{
+  "rpc": "public devnet",
+  "mint": "3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ",
+  "steps": {
+    "faucet": {
+      "ok": true,
+      "signature": "4iYiH6Ec6kQ3847z9W5G2uMTdEDkbs3Wxn5Ae8eMmkybajJcZrbXJBDcRcGMSw73xqUAcj9SV68DgdYQYN5d6VSX",
+      "usdc": 1000,
+      "sol": 0,
+      "solSkipped": "reserve"
+    },
+    "airdrop": {
+      "error": "410 Gone:  {\"jsonrpc\":\"2.0\",\"error\":{\"code\": 410, \"message\":\"The RPC faucet is closed on this cluster. Request test SOL at https://faucet.solana.com\"}, \"id\": \"7"
+    },
+    "sponsorSol": "36Dys7tKrMFRXAHb7imKbLbJ8msHUW99BFnYDadJQvADp6k9xWr5kwDPxwt3MTMD9K1EEMXX2kbeYH592d9kgzjv",
+    "buy": "4GGZKNs4cB3vcdchnoVU1SFXsejJyGVGEd58DyhmqoYVrq4KY8bG8EE8D6zHLrWLpCgMzR6LW3UDNnoc67nczTrN",
+    "sell": "3Mr6UHQu2paLoFU3eZ9he6rUMPWh9C4u5Cgcjzc3x5uaMcxoobV7EVPyzoSoszLeTWgXSDRdPeibfZVsVqrPbEJ8"
+  },
+  "notes": [
+    "burner SOL came from a sponsor transfer (faucet SOL reserve empty, public airdrop closed)"
+  ],
+  "burner": "4TuFTsq7Pc9TVxHZRZTdxXtGvEhrEMUEX1F7LGN4jpMv",
+  "market": {
+    "pmMarket": "8aXAR7Vm6sqmeuEj7F41gnoRR5hM66oNcD5wVBtz8Qf3",
+    "name": "Will Manila reach 31 °C on Thu 3 Dec?",
+    "endTs": 1796227200,
+    "authority": "DY4x2ZX26Y1BP7aZ86wVfxw3fu3cGjKVkXvJHHM3Mymj"
+  },
+  "buyQuote": {
+    "sharesOut": "7853690",
+    "minOut": "7775153",
+    "fee": "100000",
+    "avgPrice": 0.6366434122049636,
+    "sdkEstimate": "14152254",
+    "priceAfterEstimate": 0.8764818520050363,
+    "priceAfterSimulated": 0.7396899361844045
+  },
+  "afterBuy": {
+    "sol": "18486050",
+    "usdc": "995000000",
+    "yes": "7853616",
+    "no": "0"
+  },
+  "sellQuote": {
+    "usdcOut": "2633367",
+    "minOut": "2607033",
+    "fee": "53743"
+  },
+  "afterSell": {
+    "sol": "18481050",
+    "usdc": "997633354",
+    "yes": "3926808",
+    "no": "0"
+  }
+}

@@ -128,6 +128,19 @@ Clash: X Layer TapeOut is due Fri 4 Dec at 18:00 SAST.
     Wallet now ~7.38 SOL and 221.8 mUSDC: **claim the faucet before the next day's run**.
   - Gotcha: under Git Bash pass `WALLET=//wsl.localhost/Ubuntu/home/tumo/nearcast-home/.config/solana/id.json`.
   - 23 keeper tests pass. Addresses are pinned against a live devnet market; args are round-tripped through the IDL coder.
+- 2 Dec: **real devnet trade proven** ✅ with a fresh burner sponsored by the dev wallet (Tumo approved) on "Will Manila reach
+  31 °C on Thu 3 Dec?" (`8aXAR7Vm…Qf3`).
+  - Buy 5 mUSDC: quoted 7.85369 YES, got 7.853616 YES (sig `4GGZKNs4…nczTrN`). The simulated quote was accurate to 0.001%.
+  - Sell 3.93 YES → ~2.63 mUSDC (sig `3Mr6UHQu…qPbEJ8`). Evidence: `keeper/out/e2e-trade-2026-12-02.json`.
+- 2 Dec: **fee sponsor for test wallets** ✅ (Tumo chose this over manual faucet).
+  - `POST /api/burner/fund {wallet}` sends 0.01 devnet SOL from a dedicated sponsor
+    `ArZQsEiHduwgofbNrBxif1S9dhTWbsggNE8UGVikGHTS` (funded 1 SOL ≈ 100 users; key at `~/nearcast-home/keys/sponsor.json`,
+    mode 600; env `SPONSOR_SECRET_KEY`, server-only).
+  - Rules: once per wallet, 3 per IP per hour, same-origin only, devnet genesis guard, skips wallets with ≥0.003 SOL, and the
+    sponsor keeps a 0.05 SOL floor.
+  - The burner flow calls it automatically after the faucet when SOL is short. 8 tests (app now 95).
+  - Live test: fresh wallet funded (sig `3HnnaYSg…Jnjri`); repeat 409, cross-site 403, bad address 400.
+  - Top up the sponsor at faucet.solana.com when it runs low.
 - 2 Dec, trading merged ✅ (app 87 tests, lint, typecheck, build clean; headless 360px check by the agent)
   - Wallets: wallet-standard (Phantom/Solflare/Backpack) and a burner test wallet (localStorage `nearcast:burner:v1`, faucet-funded mUSDC).
     The Phantom embedded wallet has a reserved slot (needs an appId).

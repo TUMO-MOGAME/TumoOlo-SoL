@@ -266,6 +266,22 @@ export async function getTestMoney(): Promise<void> {
   // The faucet confirms before answering; give the RPC a moment to catch up.
   await new Promise((res) => setTimeout(res, 1_500));
   await refreshBalances();
+  // Test wallets with no SOL for fees: ask Nearcast's sponsor (0.01 devnet SOL, once per wallet).
+  if (state.address === address && state.needsSol && state.kind === "burner") {
+    try {
+      const res = await fetch("/api/burner/fund", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ wallet: address }),
+      });
+      if (res.ok) {
+        await new Promise((r) => setTimeout(r, 1_500));
+        await refreshBalances();
+      }
+    } catch {
+      // Fall through to the airdrop attempt and the "get SOL" help text.
+    }
+  }
   if (state.address === address && state.needsSol) {
     if (await tryAirdrop(address, 20_000_000)) {
       await new Promise((res) => setTimeout(res, 3_000));
