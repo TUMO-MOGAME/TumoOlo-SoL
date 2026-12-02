@@ -24,3 +24,23 @@ export function base58Encode(bytes: Uint8Array | readonly number[]): string {
 
 /** True for a string that looks like a Solana address (32–44 base58 characters). */
 export const isBase58Address = (s: string): boolean => /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(s);
+
+/** Base58 → bytes. Throws on a character outside the alphabet. */
+export function base58Decode(s: string): Uint8Array {
+  let n = B0;
+  for (const ch of s) {
+    const v = ALPHABET.indexOf(ch);
+    if (v < 0) throw new Error("bad base58");
+    n = n * B58 + BigInt(v);
+  }
+  const out: number[] = [];
+  while (n > B0) {
+    out.unshift(Number(n % B256));
+    n /= B256;
+  }
+  for (const ch of s) {
+    if (ch !== "1") break;
+    out.unshift(0);
+  }
+  return Uint8Array.from(out);
+}
