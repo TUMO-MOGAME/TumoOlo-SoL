@@ -240,7 +240,7 @@
     "sourceHeading": "Where the answer comes from",
     "sourceLink": "Open the pinned data source",
     "sourceNewTab": "(opens in a new tab)",
-    "settlesAuto": "This market settles automatically from that source, from {when}. No person picks the winner.",
+    "settlesAuto": "This market settles from that source, from {when}: Nearcast’s keeper reports the number, signed with our trusted fallback key (an admin key), and the program applies the rule to decide YES or NO. Nobody picks the winner.",
     "fallback": "If the data never arrives, this market resolves {side}.",
     "feedId": "Pinned data job: {id}",
     "weatherCredit": "Weather data by Open-Meteo (CC BY 4.0).",
