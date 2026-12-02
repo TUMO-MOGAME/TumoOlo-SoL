@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Nearcast：关于你所在地方的预测市场",
-    "description": "下雨、高温和你的货币，就在你自己的城市。基于 pm-AMM 构建，由预言机结算，而不是由管理员结算。仅使用 devnet 测试币。",
+    "description": "你所在城市的降雨、气温和汇率。基于 pm-AMM 构建；每个市场都按链上存储的规则、依据公开数据结算。仅限 devnet 测试资金。",
     "machineTranslated": "本页面由机器翻译，尚未经过人工审核。"
   },
   "nav": {
@@ -87,7 +87,7 @@
           "ip": "你的 IP 地址：我们的托管服务商和区块链 RPC 提供商会看到你的 IP 地址和浏览器信息，因为互联网上的每个请求都会带有这些信息。他们用这些信息来提供网页、保障服务安全并阻止滥用。",
           "analytics": "访问统计：我们使用 Vercel Web Analytics 统计页面浏览量，它不使用 cookie，也不会识别你的身份。它只用于了解哪些页面有用。",
           "voice": "语音助手（仅当你使用时）：如果你按下麦克风按钮，你的声音和对话会被发送到 ElevenLabs，以便助手理解并回答你。没有你的按键，麦克风绝不会开启。",
-          "faucet": "测试币：如果你申请 devnet 测试币，你的钱包地址（以及用于限制滥用的 IP 地址）会被发送到 pm-AMM 水龙头。"
+          "faucet": "测试币：如果你申请 devnet 测试币，你的钱包地址（以及用于限制滥用的 IP 地址）会被发送到 pm-AMM 水龙头。如果你的测试钱包需要 SOL 支付网络费用，我们自己的服务器也会使用你的 IP 地址来限制请求次数；它最多在内存中保留一小时，从不存储。"
         }
       },
       "operators": {
@@ -97,7 +97,7 @@
           "rpc": "OrbitFlare [verify country] 和 Solana Foundation 的公共 devnet RPC（api.devnet.solana.com）：把你的交易转发到 Solana devnet。能看到 IP 地址和钱包地址。",
           "faucet": "PREDICT pm-AMM devnet 水龙头（pm-amm-devnet.vercel.app，由 Vercel 托管）：发送测试币。能看到你的钱包地址和 IP 地址。",
           "elevenlabs": "ElevenLabs（美国），仅当你使用语音助手时：处理你的声音和对话。",
-          "data": "Open-Meteo（天气，瑞士）、Frankfurter（汇率）和 Switchboard（预言机）：提供用于结算市场的公开数据。调用它们的是我们自己的服务器和预言机，而不是你的浏览器，它们不会收到任何关于你的信息。"
+          "data": "Open-Meteo（天气，瑞士）和 Frankfurter（汇率）：提供用于结算市场的公开数据。只有我们的 keeper 调用它们；你的浏览器不会，它们也不会收到任何关于你的信息。"
         },
         "wallets": "你的钱包应用（例如 Phantom 或 Solflare）由你自己选择，并适用其自身的隐私政策。"
       },
@@ -241,7 +241,7 @@
     "sourceHeading": "答案从哪里来",
     "sourceLink": "打开指定的数据来源",
     "sourceNewTab": "（在新标签页中打开）",
-    "settlesAuto": "从 {when} 起，本市场根据该来源结算：Nearcast 的守护程序上报数值，并用我们受信任的备用密钥（一个管理员密钥）签名，然后由程序按规则判定“是”或“否”。没有人挑选赢家。",
+    "settlesAuto": "从 {when} 起，本市场根据该来源结算：Nearcast 的守护程序上报数值，并用我们受信任的备用密钥（一个管理员密钥）签名，然后由程序按规则判定“是”或“否”。没有人选择哪一方获胜，但目前你需要信任这把密钥会报告真实数字。",
     "fallback": "如果数据始终没有到达，本市场将以“{side}”结算。",
     "feedId": "指定的数据任务：{id}",
     "weatherCredit": "天气数据来自 Open-Meteo（CC BY 4.0）。",

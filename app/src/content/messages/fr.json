@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Nearcast : des marchés de prédiction sur l’endroit où vous vivez",
-    "description": "La pluie, la chaleur et votre monnaie, dans votre propre ville. Construit sur pm-AMM, réglé par des oracles, pas par un administrateur. Uniquement de l’argent de test sur devnet.",
+    "description": "La pluie, la chaleur et votre monnaie, dans votre propre ville. Construit sur pm-AMM ; chaque marché se règle selon une règle inscrite on-chain, à partir de données publiques. Uniquement de l’argent de test sur devnet.",
     "machineTranslated": "Cette page a été traduite automatiquement et n’a pas encore été relue."
   },
   "nav": {
@@ -87,7 +87,7 @@
           "ip": "Votre adresse IP : notre hébergeur et les fournisseurs RPC de la blockchain voient votre adresse IP et les informations de votre navigateur, car chaque requête sur Internet les transporte. Ils s’en servent pour livrer la page, protéger le service et bloquer les abus.",
           "analytics": "Statistiques de visite : nous comptons les pages vues avec Vercel Web Analytics, qui n’utilise aucun cookie et ne vous identifie pas. Cela sert uniquement à savoir quelles pages sont utiles.",
           "voice": "Agent vocal (seulement si vous l’utilisez) : si vous appuyez sur le bouton du micro, votre voix et la conversation sont envoyées à ElevenLabs pour que l’agent puisse vous comprendre et vous répondre. Le micro ne s’allume jamais sans que vous appuyiez dessus.",
-          "faucet": "Argent de test : si vous demandez de l’argent de test sur devnet, l’adresse de votre portefeuille (et votre adresse IP, pour limiter les abus) est envoyée au distributeur (faucet) de pm-AMM."
+          "faucet": "Argent de test : si vous demandez de l’argent de test sur devnet, l’adresse de votre portefeuille (et votre adresse IP, pour limiter les abus) est envoyée au distributeur (faucet) de pm-AMM. Si votre portefeuille de test a besoin de SOL pour les frais de réseau, notre propre serveur utilise aussi votre adresse IP pour limiter les demandes ; elle est gardée en mémoire une heure au plus et jamais enregistrée."
         }
       },
       "operators": {
@@ -97,7 +97,7 @@
           "rpc": "OrbitFlare [verify country] et le RPC public du devnet de la Fondation Solana (api.devnet.solana.com) : transmettent vos transactions au devnet de Solana. Voient les adresses IP et les adresses de portefeuille.",
           "faucet": "Le distributeur (faucet) devnet de PREDICT pm-AMM (pm-amm-devnet.vercel.app, hébergé par Vercel) : envoie l’argent de test. Voit l’adresse de votre portefeuille et votre adresse IP.",
           "elevenlabs": "ElevenLabs (États-Unis), uniquement quand vous utilisez l’agent vocal : traite votre voix et la conversation.",
-          "data": "Open-Meteo (météo, Suisse), Frankfurter (taux de change) et Switchboard (oracles) : fournissent les données publiques qui règlent les marchés. Ce sont nos serveurs et les oracles qui les interrogent ; votre navigateur ne le fait pas, et ils ne reçoivent aucune information sur vous."
+          "data": "Open-Meteo (météo, Suisse) et Frankfurter (taux de change) : fournissent les données publiques qui règlent les marchés. Seul notre keeper les interroge ; votre navigateur non, et ils ne reçoivent aucune information sur vous."
         },
         "wallets": "Votre application de portefeuille (par exemple Phantom ou Solflare) est choisie par vous et fonctionne selon sa propre politique de confidentialité."
       },
@@ -241,7 +241,7 @@
     "sourceHeading": "D’où vient la réponse",
     "sourceLink": "Ouvrir la source de données fixée",
     "sourceNewTab": "(s’ouvre dans un nouvel onglet)",
-    "settlesAuto": "Ce marché se règle à partir de cette source, à compter du {when} : le keeper de Nearcast transmet le chiffre, signé avec notre clé de secours de confiance (une clé d’administration), et le programme applique la règle pour décider OUI ou NON. Personne ne choisit le gagnant.",
+    "settlesAuto": "Ce marché se règle à partir de cette source, à compter du {when} : le keeper de Nearcast transmet le chiffre, signé avec notre clé de secours de confiance (une clé d’administration), et le programme applique la règle pour décider OUI ou NON. Personne ne choisit le camp, mais aujourd’hui vous faites confiance à cette clé pour transmettre le vrai chiffre.",
     "fallback": "Si les données n’arrivent jamais, ce marché se résout en {side}.",
     "feedId": "Tâche de données fixée : {id}",
     "weatherCredit": "Données météo par Open-Meteo (CC BY 4.0).",

@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Nearcast: mercados de predicción sobre el lugar donde vives",
-    "description": "La lluvia, el calor y tu moneda, en tu propia ciudad. Construido sobre pm-AMM, liquidado por oráculos, no por un administrador. Solo dinero de prueba de devnet.",
+    "description": "La lluvia, el calor y tu moneda, en tu propia ciudad. Construido sobre pm-AMM; cada mercado se liquida según una regla guardada on-chain, con datos públicos. Solo dinero de prueba de devnet.",
     "machineTranslated": "Esta página fue traducida automáticamente y todavía no ha sido revisada."
   },
   "nav": {
@@ -87,7 +87,7 @@
           "ip": "Tu dirección IP: nuestro proveedor de hosting y los proveedores de RPC de la blockchain ven tu dirección IP y los datos de tu navegador, porque toda solicitud en internet los incluye. Los usan para entregar la página, mantener el servicio seguro y bloquear abusos.",
           "analytics": "Estadísticas de visitas: contamos las páginas vistas con Vercel Web Analytics, que no usa cookies y no te identifica. Solo sirve para ver qué páginas son útiles.",
           "voice": "Agente de voz (solo si lo usas): si tocas el botón del micrófono, tu voz y la conversación se envían a ElevenLabs para que el agente pueda entenderte y responderte. El micrófono nunca se enciende sin que tú lo toques.",
-          "faucet": "Dinero de prueba: si pides dinero de prueba de devnet, tu dirección de billetera (y tu dirección IP, para limitar abusos) se envía al faucet de pm-AMM."
+          "faucet": "Dinero de prueba: si pides dinero de prueba de devnet, tu dirección de billetera (y tu dirección IP, para limitar abusos) se envía al faucet de pm-AMM. Si tu billetera de prueba necesita SOL para las comisiones de red, nuestro propio servidor también usa tu dirección IP para limitar las solicitudes; se guarda en memoria como máximo una hora y nunca se almacena."
         }
       },
       "operators": {
@@ -97,7 +97,7 @@
           "rpc": "OrbitFlare [verify country] y el RPC público de devnet de la Solana Foundation (api.devnet.solana.com): envían tus transacciones a Solana devnet. Ven direcciones IP y direcciones de billetera.",
           "faucet": "El faucet de devnet de PREDICT pm-AMM (pm-amm-devnet.vercel.app, alojado en Vercel): envía dinero de prueba. Ve tu dirección de billetera y tu dirección IP.",
           "elevenlabs": "ElevenLabs (Estados Unidos), solo cuando usas el agente de voz: procesa tu voz y la conversación.",
-          "data": "Open-Meteo (clima, Suiza), Frankfurter (tipos de cambio) y Switchboard (oráculos): proporcionan los datos públicos con los que se liquidan los mercados. Los consultan nuestros servidores y los oráculos; tu navegador no, y no reciben ninguna información sobre ti."
+          "data": "Open-Meteo (clima, Suiza) y Frankfurter (tipos de cambio): aportan los datos públicos que liquidan los mercados. Solo nuestro keeper los consulta; tu navegador no, y no reciben ninguna información sobre ti."
         },
         "wallets": "Tu aplicación de billetera (por ejemplo Phantom o Solflare) la eliges tú y funciona según su propia política de privacidad."
       },
@@ -241,7 +241,7 @@
     "sourceHeading": "De dónde sale la respuesta",
     "sourceLink": "Abrir la fuente de datos fijada",
     "sourceNewTab": "(se abre en una pestaña nueva)",
-    "settlesAuto": "Este mercado se liquida con esa fuente, a partir del {when}: el keeper de Nearcast reporta el número, firmado con nuestra clave de respaldo de confianza (una clave de administrador), y el programa aplica la regla para decidir SÍ o NO. Nadie elige al ganador.",
+    "settlesAuto": "Este mercado se liquida con esa fuente, a partir del {when}: el keeper de Nearcast reporta el número, firmado con nuestra clave de respaldo de confianza (una clave de administrador), y el programa aplica la regla para decidir SÍ o NO. Nadie elige el lado, pero hoy confías en que esa clave reporte el número real.",
     "fallback": "Si los datos nunca llegan, este mercado se resuelve como {side}.",
     "feedId": "Tarea de datos fijada: {id}",
     "weatherCredit": "Datos del clima de Open-Meteo (CC BY 4.0).",

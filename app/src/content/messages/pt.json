@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Nearcast: mercados de previsão sobre o lugar onde você mora",
-    "description": "Chuva, calor e a sua moeda, na sua própria cidade. Construído sobre o pm-AMM, liquidado por oráculos, não por um administrador. Apenas dinheiro de teste da devnet.",
+    "description": "Chuva, calor e a sua moeda, na sua própria cidade. Construído sobre o pm-AMM; cada mercado é liquidado por uma regra guardada on-chain, com dados públicos. Apenas dinheiro de teste da devnet.",
     "machineTranslated": "Esta página foi traduzida automaticamente e ainda não foi revisada."
   },
   "nav": {
@@ -87,7 +87,7 @@
           "ip": "O seu endereço IP: a nossa hospedagem e os provedores de RPC da blockchain veem o seu endereço IP e os dados do seu navegador, porque toda requisição na internet os carrega. Eles usam isso para entregar a página, manter o serviço seguro e bloquear abusos.",
           "analytics": "Estatísticas de visitas: contamos as visualizações de página com o Vercel Web Analytics, que não usa cookies e não identifica você. Isso serve apenas para ver quais páginas são úteis.",
           "voice": "Agente de voz (só se você usar): se você tocar no botão do microfone, a sua voz e a conversa são enviadas para a ElevenLabs para que o agente possa entender e responder você. O microfone nunca é ligado sem que você toque no botão.",
-          "faucet": "Dinheiro de teste: se você pedir dinheiro de teste da devnet, o endereço da sua carteira (e o seu endereço IP, para limitar abusos) é enviado para o faucet do pm-AMM."
+          "faucet": "Dinheiro de teste: se você pedir dinheiro de teste da devnet, o endereço da sua carteira (e o seu endereço IP, para limitar abusos) é enviado para o faucet do pm-AMM. Se a sua carteira de teste precisar de SOL para as taxas de rede, o nosso próprio servidor também usa o seu endereço IP para limitar pedidos; ele fica na memória no máximo uma hora e nunca é guardado."
         }
       },
       "operators": {
@@ -97,7 +97,7 @@
           "rpc": "OrbitFlare [verify country] e o RPC público da devnet da Solana Foundation (api.devnet.solana.com): repassam as suas transações para a Solana devnet. Veem endereços IP e endereços de carteira.",
           "faucet": "O faucet da devnet do PREDICT pm-AMM (pm-amm-devnet.vercel.app, hospedado pela Vercel): envia dinheiro de teste. Vê o endereço da sua carteira e o seu endereço IP.",
           "elevenlabs": "ElevenLabs (Estados Unidos), apenas quando você usa o agente de voz: processa a sua voz e a conversa.",
-          "data": "Open-Meteo (clima, Suíça), Frankfurter (taxas de câmbio) e Switchboard (oráculos): fornecem os dados públicos que liquidam os mercados. Quem os consulta são os nossos servidores e os oráculos; o seu navegador não, e eles não recebem nenhuma informação sobre você."
+          "data": "Open-Meteo (clima, Suíça) e Frankfurter (taxas de câmbio): fornecem os dados públicos que liquidam os mercados. Só o nosso keeper os consulta; o seu navegador não, e eles não recebem nenhuma informação sobre você."
         },
         "wallets": "O seu aplicativo de carteira (por exemplo Phantom ou Solflare) é escolhido por você e funciona segundo a sua própria política de privacidade."
       },
@@ -241,7 +241,7 @@
     "sourceHeading": "De onde vem a resposta",
     "sourceLink": "Abrir a fonte de dados fixada",
     "sourceNewTab": "(abre em uma nova aba)",
-    "settlesAuto": "Este mercado é liquidado com base nessa fonte, a partir de {when}: o keeper do Nearcast informa o número, assinado com a nossa chave reserva de confiança (uma chave de administrador), e o programa aplica a regra para decidir SIM ou NÃO. Ninguém escolhe o vencedor.",
+    "settlesAuto": "Este mercado é liquidado com base nessa fonte, a partir de {when}: o keeper do Nearcast informa o número, assinado com a nossa chave reserva de confiança (uma chave de administrador), e o programa aplica a regra para decidir SIM ou NÃO. Ninguém escolhe o lado, mas hoje você confia que essa chave informe o número verdadeiro.",
     "fallback": "Se os dados nunca chegarem, este mercado é resolvido como {side}.",
     "feedId": "Tarefa de dados fixada: {id}",
     "weatherCredit": "Dados do clima por Open-Meteo (CC BY 4.0).",

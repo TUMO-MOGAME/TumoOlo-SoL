@@ -47,3 +47,10 @@ the translating agent.
 - NDIYO/HAPANA for YES/NO. Settle and resolve are both "kuamuliwa".
 - Coined terms: "utelezi wa bei" (slippage), "bomba" (faucet), "mlinzi" (keeper), "Mtaji wa kuanzisha" (seeding).
 - Word order in `market.countdownDays/Hours`; "tarehe {day}" reads "tarehe Alhamisi 3 Des".
+
+## Changed 2 Dec ~16:00 UTC (machine-drafted again; please review)
+After the judge review, three strings were reworded in all 8 locales so they no longer overclaim:
+`meta.description` (no "settled by oracles, not by an admin"), the last sentence of `market.settlesAuto`
+("nobody chooses the side, but today you trust that key…"), `privacy.sections.operators.items.data` (Switchboard
+removed; only the keeper calls the data sources) and `privacy.sections.collect.items.faucet` (adds our own sponsor's
+in-memory per-IP limit).

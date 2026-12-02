@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Nearcast: masoko ya utabiri kuhusu mahali unapoishi",
-    "description": "Mvua, joto na sarafu yako, katika mji wako mwenyewe. Imejengwa juu ya pm-AMM, na matokeo huamuliwa na oracles, si na msimamizi. Pesa za majaribio za devnet pekee.",
+    "description": "Mvua, joto na sarafu yako, katika jiji lako. Imejengwa juu ya pm-AMM; kila soko hulipwa kwa kanuni iliyohifadhiwa on-chain, kutoka data ya umma. Pesa za majaribio za devnet pekee.",
     "machineTranslated": "Ukurasa huu umetafsiriwa kwa mashine na bado haujakaguliwa."
   },
   "nav": {
@@ -87,7 +87,7 @@
           "ip": "Anwani yako ya IP: mwenyeji wetu wa tovuti na watoa huduma wa RPC wa blockchain wanaona anwani yako ya IP na taarifa za kivinjari chako, kwa sababu kila ombi kwenye mtandao hubeba taarifa hizo. Wanazitumia kukuletea ukurasa, kulinda usalama wa huduma na kuzuia matumizi mabaya.",
           "analytics": "Takwimu za wageni: tunahesabu mara kurasa zinavyotazamwa kwa Vercel Web Analytics, ambayo haitumii cookies na haikutambui. Inatumika tu kuona ni kurasa zipi zina manufaa.",
           "voice": "Msaidizi wa sauti (ukiutumia tu): ukibonyeza kitufe cha maikrofoni, sauti yako na mazungumzo hutumwa kwa ElevenLabs ili msaidizi akuelewe na akujibu. Maikrofoni haiwashwi kamwe bila wewe kubonyeza.",
-          "faucet": "Pesa za majaribio: ukiomba pesa za majaribio za devnet, anwani ya pochi yako (na anwani yako ya IP, ili kuzuia matumizi mabaya) hutumwa kwenye bomba la pm-AMM."
+          "faucet": "Pesa za majaribio: ukiomba pesa za majaribio za devnet, anwani ya pochi yako (na anwani yako ya IP, ili kuzuia matumizi mabaya) hutumwa kwenye bomba la pm-AMM. Ikiwa pochi yako ya majaribio inahitaji SOL kwa ada za mtandao, seva yetu pia hutumia anwani yako ya IP kudhibiti maombi; huhifadhiwa kwenye kumbukumbu kwa saa moja zaidi na haihifadhiwi kamwe."
         }
       },
       "operators": {
@@ -97,7 +97,7 @@
           "rpc": "OrbitFlare [verify country] na RPC ya umma ya devnet ya Solana Foundation (api.devnet.solana.com): hupeleka miamala yako kwenye Solana devnet. Zinaona anwani za IP na anwani za pochi.",
           "faucet": "Bomba la devnet la PREDICT pm-AMM (pm-amm-devnet.vercel.app, linalohifadhiwa na Vercel): hutuma pesa za majaribio. Linaona anwani ya pochi yako na anwani yako ya IP.",
           "elevenlabs": "ElevenLabs (Marekani), unapotumia msaidizi wa sauti tu: huchakata sauti yako na mazungumzo.",
-          "data": "Open-Meteo (hali ya hewa, Uswisi), Frankfurter (viwango vya kubadilisha fedha) na Switchboard (oracles): hutoa data ya umma inayoamua matokeo ya masoko. Seva zetu wenyewe na oracles ndizo zinazoziita; kivinjari chako hakiziiti, na hazipokei taarifa yoyote kukuhusu."
+          "data": "Open-Meteo (hali ya hewa, Uswisi) na Frankfurter (viwango vya ubadilishaji): hutoa data ya umma inayolipa masoko. Ni keeper wetu tu anayewaita; kivinjari chako hakiwaiti, na hawapokei taarifa yoyote kukuhusu."
         },
         "wallets": "Programu ya pochi yako (kwa mfano Phantom au Solflare) unaichagua wewe mwenyewe na inafanya kazi chini ya sera yake ya faragha."
       },
@@ -241,7 +241,7 @@
     "sourceHeading": "Jibu linatoka wapi",
     "sourceLink": "Fungua chanzo cha data kilichowekwa",
     "sourceNewTab": "(inafunguka kwenye kichupo kipya)",
-    "settlesAuto": "Soko hili huamuliwa kutokana na chanzo hicho, kuanzia {when}: mlinzi (keeper) wa Nearcast huripoti namba, ikiwa imesainiwa kwa ufunguo wetu wa akiba tunaouamini (ufunguo wa msimamizi), na programu hutumia kanuni kuamua NDIYO au HAPANA. Hakuna mtu anayechagua mshindi.",
+    "settlesAuto": "Soko hili huamuliwa kutokana na chanzo hicho, kuanzia {when}: mlinzi (keeper) wa Nearcast huripoti namba, ikiwa imesainiwa kwa ufunguo wetu wa akiba tunaouamini (ufunguo wa msimamizi), na programu hutumia kanuni kuamua NDIYO au HAPANA. Hakuna anayechagua upande, lakini leo unaamini kwamba ufunguo huo utaripoti namba halisi.",
     "fallback": "Data isipofika kamwe, soko hili litaamuliwa kuwa {side}.",
     "feedId": "Kazi ya data iliyowekwa: {id}",
     "weatherCredit": "Data ya hali ya hewa kutoka Open-Meteo (CC BY 4.0).",

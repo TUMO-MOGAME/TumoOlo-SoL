@@ -107,8 +107,11 @@ test("legal and privacy copy has every ECTA / POPIA field (placeholders until Tu
   assert.ok(en.legal.testMoney && en.legal.privacy && en.legal.openMeteoLicence === "CC BY 4.0");
   assert.match(en.privacy.template, /legal adviser/i);
   const text = JSON.stringify(en.privacy);
-  for (const needle of ["{legalName}", "{infoOfficerName}", "Information Regulator", "Vercel", "OrbitFlare", "ElevenLabs", "Open-Meteo", "Frankfurter", "Switchboard"]) {
+  for (const needle of ["{legalName}", "{infoOfficerName}", "Information Regulator", "Vercel", "OrbitFlare", "ElevenLabs", "Open-Meteo", "Frankfurter"]) {
     assert.ok(text.includes(needle), `privacy policy should mention ${needle}`);
   }
+  // Switchboard isn't called (keeper route), so it isn't an operator; our own fee sponsor's per-IP limit is disclosed.
+  assert.ok(!text.includes("Switchboard"), "privacy policy should not list Switchboard as an operator");
+  assert.match(en.privacy.sections.collect.items.faucet, /our own server also uses your IP address/);
   assert.ok(en.notFound?.title && en.notFound?.home);
 });
