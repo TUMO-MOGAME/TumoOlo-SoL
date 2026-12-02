@@ -1,1 +1,522 @@
-{}
+{
+  "meta": {
+    "title": "Nearcast：关于你所在地方的预测市场",
+    "description": "下雨、高温和你的货币，就在你自己的城市。基于 pm-AMM 构建，由预言机结算，而不是由管理员结算。仅使用 devnet 测试币。",
+    "machineTranslated": "本页面由机器翻译，尚未经过人工审核。"
+  },
+  "nav": {
+    "brand": "Nearcast",
+    "search": "搜索你的城市",
+    "nearMe": "我附近",
+    "wallet": "连接钱包",
+    "skip": "跳到正文"
+  },
+  "tabs": {
+    "nearMe": "我附近",
+    "live": "进行中",
+    "closingSoon": "即将截止",
+    "new": "最新",
+    "weather": "天气",
+    "currency": "货币"
+  },
+  "home": {
+    "discover": "发现",
+    "cities": "拉各斯,利马,首尔,内罗毕,马尼拉,伦敦",
+    "lede": "这个周末你的农田会下雨吗？你的货币到周五会贬值吗？轻点几下就能参与预测。每个市场都根据公开数据自动结算，而不是由某个人说了算。",
+    "comingSoon": "你所在城市的市场即将上线。"
+  },
+  "outcome": {
+    "yes": "是",
+    "no": "否"
+  },
+  "notice": {
+    "testMoney": "仅限 devnet 测试币，没有任何实际价值。"
+  },
+  "footer": {
+    "privacy": "隐私",
+    "builtOn": "基于 PREDICT pm-AMM 构建 · 天气数据来自 Open-Meteo（CC BY 4.0）"
+  },
+  "legal": {
+    "legalName": "[LEGAL NAME]",
+    "legalStatus": "[LEGAL STATUS, e.g. sole proprietor]",
+    "registration": "[REGISTRATION NUMBER, or Not registered]",
+    "address": "[PHYSICAL ADDRESS]",
+    "phone": "[PHONE]",
+    "email": "[EMAIL]",
+    "infoOfficerName": "[INFORMATION OFFICER NAME]",
+    "infoOfficerEmail": "[INFORMATION OFFICER EMAIL]",
+    "footerHeading": "法律信息",
+    "nameLabel": "名称",
+    "statusLabel": "法律身份",
+    "registrationLabel": "注册信息",
+    "addressLabel": "地址",
+    "phoneLabel": "电话",
+    "emailLabel": "电子邮件",
+    "testMoney": "测试币，没有实际价值。Nearcast 仅在 Solana devnet 上运行。",
+    "pmAmm": "市场运行在 PREDICT pm-AMM 上。",
+    "openMeteoBefore": "天气数据来自",
+    "openMeteo": "Open-Meteo",
+    "openMeteoLicence": "CC BY 4.0",
+    "privacy": "隐私政策"
+  },
+  "privacy": {
+    "metaTitle": "隐私政策 · Nearcast",
+    "metaDescription": "Nearcast 收集什么（几乎什么都不收集）、为什么收集、还有谁能看到，以及你在 POPIA 下的权利。",
+    "title": "隐私政策",
+    "template": "模板：本政策尚未经过法律顾问审核，并且是机器翻译的，以英文版本为准。方括号 [ ] 中的文字必须在上线前填写或核实。",
+    "lastUpdated": "最后更新：2026 年 12 月 1 日",
+    "sections": {
+      "summary": {
+        "heading": "简而言之",
+        "body": "Nearcast 没有账户，没有注册表单，也不设置任何 cookie。你的位置在你自己的浏览器中计算，从不发送给我们。当你交易时，你的钱包地址和交易会被写入 Solana devnet，这是一条任何人都可以读取的公开测试区块链。devnet 上的钱是测试币，没有实际价值。"
+      },
+      "responsible": {
+        "heading": "谁是负责方",
+        "body": "根据《个人信息保护法》（POPIA），负责方是 {legalName}（{legalStatus}，注册信息：{registration}），地址：{address}。电话 {phone}，电子邮件 {email}。"
+      },
+      "officer": {
+        "heading": "信息官",
+        "body": "我们的信息官是 {infoOfficerName}。如对本政策有任何问题，请通过 {infoOfficerEmail} 联系。"
+      },
+      "collect": {
+        "heading": "收集哪些信息，以及原因",
+        "items": {
+          "accounts": "没有账户、没有跟踪，也没有 cookie。我们不会询问你的姓名、电子邮件或电话号码。你选择的语言保存在网页地址中，而不是 cookie 中。如果你使用测试钱包，它的密钥和你已领取的市场列表只保存在你自己的浏览器中（本设备的本地存储）。它们从不发送给我们，你可以在钱包菜单中删除测试钱包。",
+          "location": "你的位置：如果你点击“我附近”，浏览器会请求你的许可，并算出我们列表中离你最近的城市。坐标留在你的浏览器中，从不发送给我们，也不会被保存。",
+          "wallet": "你的钱包地址和交易：当你连接钱包并交易时，你的公开钱包地址、市场、所选的一方和金额会被发送到 Solana devnet。这就是区块链的工作方式：记录是公开的、永久的，任何人都能看到。如果你愿意，可以使用一个与你真实身份无关的钱包。",
+          "ip": "你的 IP 地址：我们的托管服务商和区块链 RPC 提供商会看到你的 IP 地址和浏览器信息，因为互联网上的每个请求都会带有这些信息。他们用这些信息来提供网页、保障服务安全并阻止滥用。",
+          "analytics": "访问统计：我们使用 Vercel Web Analytics 统计页面浏览量，它不使用 cookie，也不会识别你的身份。它只用于了解哪些页面有用。",
+          "voice": "语音助手（仅当你使用时）：如果你按下麦克风按钮，你的声音和对话会被发送到 ElevenLabs，以便助手理解并回答你。没有你的按键，麦克风绝不会开启。",
+          "faucet": "测试币：如果你申请 devnet 测试币，你的钱包地址（以及用于限制滥用的 IP 地址）会被发送到 pm-AMM 水龙头。"
+        }
+      },
+      "operators": {
+        "heading": "还有谁处理信息（运营方）",
+        "items": {
+          "vercel": "Vercel Inc.（美国）：托管网站，并运行不使用 cookie 的 Web Analytics。能看到 IP 地址和请求信息。",
+          "rpc": "OrbitFlare [verify country] 和 Solana Foundation 的公共 devnet RPC（api.devnet.solana.com）：把你的交易转发到 Solana devnet。能看到 IP 地址和钱包地址。",
+          "faucet": "PREDICT pm-AMM devnet 水龙头（pm-amm-devnet.vercel.app，由 Vercel 托管）：发送测试币。能看到你的钱包地址和 IP 地址。",
+          "elevenlabs": "ElevenLabs（美国），仅当你使用语音助手时：处理你的声音和对话。",
+          "data": "Open-Meteo（天气，瑞士）、Frankfurter（汇率）和 Switchboard（预言机）：提供用于结算市场的公开数据。调用它们的是我们自己的服务器和预言机，而不是你的浏览器，它们不会收到任何关于你的信息。"
+        },
+        "wallets": "你的钱包应用（例如 Phantom 或 Solflare）由你自己选择，并适用其自身的隐私政策。"
+      },
+      "crossBorder": {
+        "heading": "跨境传输",
+        "body": "我们的托管服务商、RPC 提供商和语音助手位于南非境外，主要在美国。我们使用它们是因为运行服务需要它们，并且它们受其自身数据保护条款的约束。POPIA 第 72 条允许在接收方受到同等保护，或为提供你所要求的服务而必需时进行此类传输。[Legal adviser: confirm the basis for each operator.]"
+      },
+      "retention": {
+        "heading": "保存多长时间",
+        "items": {
+          "location": "位置：从不保存。",
+          "logs": "托管和 RPC 请求日志（IP 地址）：由 Vercel 和 RPC 提供商根据其自身政策短期保存 [verify periods]。",
+          "analytics": "访问统计：只以匿名总数的形式保存。",
+          "voice": "语音对话：[CONFIGURE in the ElevenLabs agent settings, e.g. deleted after 30 days]。",
+          "chain": "Solana devnet 上的钱包地址和交易：永久且公开。任何人，包括我们，都无法删除。Solana 可能会不时重置 devnet。"
+        }
+      },
+      "rights": {
+        "heading": "你的权利",
+        "body": "根据 POPIA，你可以询问我们是否持有关于你的信息并索取副本，要求我们更正或删除，反对对其进行处理，并向信息监管机构投诉。由于我们几乎不持有任何能识别你身份的信息，大多数请求的答复将是“我们没有任何信息”。我们无法更改或删除公开区块链上的记录。请通过 {infoOfficerEmail} 联系我们的信息官。"
+      },
+      "regulator": {
+        "heading": "信息监管机构（Information Regulator，南非）",
+        "body": "Woodmead North Office Park, 54 Maxwell Drive, Woodmead, Johannesburg, 2191。电话 010 023 5200，免费电话 0800 017 160。一般咨询：enquiries@inforegulator.org.za。POPIA 投诉：POPIAComplaints@inforegulator.org.za。网站：inforegulator.org.za。"
+      },
+      "security": {
+        "heading": "安全",
+        "body": "本网站只通过 HTTPS 提供，并使用严格的安全标头。我们不保存访客数据库。只有你的钱包能签署交易；AI 助手可以解释和准备交易，但绝不能签署。"
+      },
+      "changes": {
+        "heading": "变更",
+        "body": "如果本政策发生变更，新版本将发布在本页面上，并注明新的日期。"
+      }
+    }
+  },
+  "notFound": {
+    "title": "找不到页面",
+    "body": "该页面不存在，或者该市场已经关闭。",
+    "home": "返回市场"
+  },
+  "city": {
+    "searchLabel": "搜索你的城市",
+    "placeholder": "搜索你的城市",
+    "listLabel": "城市",
+    "noMatch": "我们的列表中没有与“{query}”匹配的城市。",
+    "results": "{count, plural, =0 {没有匹配的城市。} other {有 # 个城市匹配。用上下方向键选择。}}",
+    "nearMe": "我附近",
+    "nearMeLabel": "使用我的位置选择最近的城市",
+    "locating": "正在查找最近的城市…",
+    "denied": "位置权限被拒绝。请改为搜索你的城市。",
+    "unavailable": "无法获取你的位置。请改为搜索你的城市。",
+    "found": "正在显示 {city}，这是我们列表中离你最近的城市。",
+    "privacy": "“我附近”只在本浏览器中读取你的位置，用来选择最近的城市。它从不发送给我们，也不会被保存。",
+    "current": "正在显示 {city} 的市场",
+    "change": "更换城市"
+  },
+  "markets": {
+    "heading": "{city} 的市场",
+    "pickCity": "选择你的城市，或点击“我附近”，查看关于你所在地方的市场。",
+    "featured": "{city} 精选",
+    "cityList": "{city} 的全部市场",
+    "movingToday": "今日变动",
+    "movingHint": "其他地方，自各市场开盘以来变动最大的。",
+    "empty": "{city} 还没有市场。每天都有新市场开放。",
+    "emptyTab": "目前没有符合此筛选条件的市场。",
+    "examples": "devnet 上还没有进行中的市场，所以这些示例展示了市场将来的样子。",
+    "offline": "我们刚才无法连接 Solana devnet。这些是示例，不是进行中的市场。",
+    "exampleBadge": "示例",
+    "tabsLabel": "市场筛选",
+    "noPrice": "暂无价格",
+    "movedUp": "开盘以来上涨 {points} 个百分点",
+    "movedDown": "开盘以来下跌 {points} 个百分点",
+    "movedFlat": "开盘以来没有变化",
+    "tabHeading": {
+      "nearMe": "我附近",
+      "live": "进行中的市场",
+      "closingSoon": "即将截止",
+      "new": "最新市场",
+      "weather": "天气市场",
+      "currency": "货币市场"
+    },
+    "count": "{count, plural, =0 {没有市场} other {# 个市场}}",
+    "view": "查看市场",
+    "chanceOfYes": "“是”的概率",
+    "yesShort": "是"
+  },
+  "market": {
+    "metric": {
+      "RainMm": "降雨",
+      "TempMaxC": "高温",
+      "TempMinC": "低温",
+      "FxPerUsd": "货币"
+    },
+    "question": {
+      "RainMm": {
+        "AtLeast": "{day}，{city} 的降雨量会达到至少 {threshold} mm 吗？",
+        "Below": "{day}，{city} 的降雨量会少于 {threshold} mm 吗？"
+      },
+      "TempMaxC": {
+        "AtLeast": "{day}，{city} 的气温会达到 {threshold} °C 吗？",
+        "Below": "{day}，{city} 的气温会保持在 {threshold} °C 以下吗？"
+      },
+      "TempMinC": {
+        "AtLeast": "{day} 夜间，{city} 的气温会保持在 {threshold} °C 或以上吗？",
+        "Below": "{day}，{city} 的气温会降到 {threshold} °C 以下吗？"
+      },
+      "FxPerUsd": {
+        "AtLeast": "{day}，1 美元能换到至少 {threshold} {currency} 吗？",
+        "Below": "{day}，1 美元能换到的会少于 {threshold} {currency} 吗？"
+      }
+    },
+    "rule": {
+      "RainMm": {
+        "AtLeast": "如果 {city} 在当地时间 {day} 的降雨量至少为 {threshold} mm，则结果为“是”。",
+        "Below": "如果 {city} 在当地时间 {day} 的降雨量少于 {threshold} mm，则结果为“是”。"
+      },
+      "TempMaxC": {
+        "AtLeast": "如果 {city} 在当地时间 {day} 的最高气温至少为 {threshold} °C，则结果为“是”。",
+        "Below": "如果 {city} 在当地时间 {day} 的最高气温低于 {threshold} °C，则结果为“是”。"
+      },
+      "TempMinC": {
+        "AtLeast": "如果 {city} 在当地时间 {day} 的最低气温至少为 {threshold} °C，则结果为“是”。",
+        "Below": "如果 {city} 在当地时间 {day} 的最低气温低于 {threshold} °C，则结果为“是”。"
+      },
+      "FxPerUsd": {
+        "AtLeast": "如果在 {day}（UTC）公布的汇率中，1 美元至少能换 {threshold} {currency}，则结果为“是”。",
+        "Below": "如果在 {day}（UTC）公布的汇率中，1 美元能换的少于 {threshold} {currency}，则结果为“是”。"
+      }
+    },
+    "units": {
+      "RainMm": "{value} mm",
+      "TempMaxC": "{value} °C",
+      "TempMinC": "{value} °C",
+      "FxPerUsd": "{value} {currency}"
+    },
+    "chanceHeading": "“是”的概率",
+    "yes": "是 {percent}%",
+    "no": "否 {percent}%",
+    "barLabel": "是 {yes}%，否 {no}%",
+    "ruleHeading": "规则",
+    "sourceHeading": "答案从哪里来",
+    "sourceLink": "打开指定的数据来源",
+    "sourceNewTab": "（在新标签页中打开）",
+    "settlesAuto": "从 {when} 起，本市场根据该来源结算：Nearcast 的守护程序上报数值，并用我们受信任的备用密钥（一个管理员密钥）签名，然后由程序按规则判定“是”或“否”。没有人挑选赢家。",
+    "fallback": "如果数据始终没有到达，本市场将以“{side}”结算。",
+    "feedId": "指定的数据任务：{id}",
+    "weatherCredit": "天气数据来自 Open-Meteo（CC BY 4.0）。",
+    "fxCredit": "汇率来自 Frankfurter。",
+    "statusHeading": "状态",
+    "status": {
+      "open": "可以交易",
+      "closed": "交易已截止，正在等待数据。",
+      "settled": "已结算：读数为 {value}，所以“{outcome}”获胜。",
+      "fallback": "数据始终没有到达，所以本市场以“{outcome}”结算。"
+    },
+    "endsIn": "交易将在 {time} 后截止",
+    "ended": "交易已截止",
+    "endsAt": "交易截止时间：{when}（{zone}）",
+    "countdownDays": "{d} 天 {h} 小时 {m} 分钟",
+    "countdownHours": "{h} 小时 {m} 分钟 {s} 秒",
+    "localTime": "{city} 时间",
+    "utc": "UTC",
+    "solscan": "在 Solscan 上查看（devnet）",
+    "back": "全部市场",
+    "example": "这是一个示例市场。它不在 devnet 上，无法交易。",
+    "tradingSoon": "这里即将开放交易。",
+    "detailsHeading": "市场详情",
+    "addressLabel": "市场账户"
+  },
+  "agent": {
+    "button": "和 Nearcast 对话",
+    "buttonHint": "开始语音对话。只有在你按下此按钮后，麦克风才会开启。",
+    "note": "AI · 测试币 · 每笔交易都由你签署",
+    "noteFooter": "和 Nearcast 对话（圆形麦克风按钮）：AI · 测试币 · 每笔交易都由你签署。",
+    "panelLabel": "Nearcast 语音向导",
+    "status": {
+      "connecting": "正在连接…",
+      "listening": "正在聆听",
+      "speaking": "Nearcast 正在说话",
+      "ended": "对话已结束。",
+      "timeUp": "时间到了：每次对话最长 3 分钟。"
+    },
+    "errors": {
+      "notConfigured": "语音向导还没有设置好。你仍然可以浏览和交易。",
+      "rateLimited": "当前语音会话太多。请一分钟后再试。",
+      "mic": "我们无法使用你的麦克风。请在浏览器中允许使用，然后再试一次。",
+      "failed": "语音向导无法连接。请再试一次。"
+    },
+    "timeLeft": "剩余 {time}",
+    "timeLeftLabel": "剩余 {minutes, plural, other {# 分钟}} {seconds, plural, other {# 秒}}",
+    "end": "结束",
+    "endLabel": "结束对话",
+    "again": "再次对话",
+    "close": "关闭",
+    "privacy": "开启期间，你的声音会发送到 ElevenLabs。它永远看不到你的钱包或位置。",
+    "context": {
+      "city": "用户正在查看 {city} 的市场。",
+      "market": "用户正在查看市场 {id}：“{question}”，“是”的概率为 {percent}%。",
+      "marketNoPrice": "用户正在查看市场 {id}：“{question}”，暂无价格。",
+      "ticketFilled": "屏幕上的交易单已经填好。用户必须检查并在自己的钱包中确认。"
+    },
+    "tools": {
+      "unit": "测试 USDC（mUSDC），没有实际价值的测试币",
+      "risk": "你可能会损失投入的全部金额。",
+      "chance": "市场认为“是”的可能性约为 {percent}%。",
+      "noPrice": "这个市场暂无价格。",
+      "noMeans": "如果这件事没有发生，“否”获胜。",
+      "fallback": "如果数据始终没有到达，本市场将以“{side}”结算。",
+      "perStake": "大致来说：在“是”上投入 {stake} 测试 USDC，如果“是”获胜约可得 {yesPayout}；在“否”上投入 {stake}，如果“否”获胜约可得 {noPayout}。如果你选的一方输了，你会损失全部 {stake}。",
+      "noStakeExample": "目前没有实时价格，无法计算赔付。",
+      "indicative": "仅供参考，按当前概率计算。未包含价格影响和手续费；在你确认之前，交易面板会显示准确报价。",
+      "ticketReady": "交易单已经填好；请检查并在你的钱包中确认。",
+      "noOpenMarkets": "{city} 目前没有开放的市场。每天都有新市场开放。",
+      "examples": "devnet 上还没有进行中的市场，所以这些是示例。它们展示市场如何运作，但无法交易。",
+      "status": {
+        "open": "可以交易。",
+        "closed": "交易已截止，正在等待数据。",
+        "settled": "已结算。",
+        "fallback": "因为数据始终没有到达，已按备用结果结算。"
+      },
+      "errors": {
+        "side": "方向必须是“是”（YES）或“否”（NO）。",
+        "amountInvalid": "金额必须是大于 0 的数字。",
+        "amountTooBig": "金额最多为 {max} 测试 USDC。",
+        "unknownMarket": "我找不到那个市场。请使用 findMarkets 获取市场 id。",
+        "closed": "那个市场目前不开放交易。",
+        "example": "那是一个示例市场。它不在 devnet 上，无法交易。",
+        "noPrice": "那个市场目前没有可用的价格。",
+        "unknownCity": "那个城市还没有市场。",
+        "topic": "主题必须是降雨、高温、低温、货币或任意（rain、heat、cold、currency 或 any）。",
+        "ticket": "无法填写交易单。请让用户在市场页面上自己填写。",
+        "data": "无法加载市场数据。请稍后再试。"
+      }
+    }
+  },
+  "wallet": {
+    "connect": "连接钱包",
+    "connectShort": "钱包",
+    "pillLabel": "钱包 {address}，{balance} 测试 mUSDC。打开钱包菜单。",
+    "menuHeading": "你的钱包",
+    "connectHeading": "连接钱包",
+    "detectedHeading": "此浏览器中的钱包",
+    "noneDetected": "未找到钱包扩展。请安装 Phantom、Solflare 或 Backpack 并切换到 devnet，或者使用测试钱包。",
+    "connectNamed": "连接 {name}",
+    "burnerButton": "使用测试钱包",
+    "burnerNote": "本设备上的测试钱包，仅限测试币。无需安装，无需注册。它保存在此浏览器中，所以清除网站数据会删除它。",
+    "burnerLabel": "本设备上的测试钱包，仅限测试币",
+    "extensionLabel": "已通过 {name} 连接",
+    "devnetNote": "Nearcast 运行在 Solana devnet 上。如果钱包提示，请将它切换到 devnet。",
+    "connecting": "正在连接…",
+    "rejected": "钱包没有连接。请再试一次。",
+    "addressLabel": "地址",
+    "copy": "复制地址",
+    "copied": "地址已复制",
+    "balanceLabel": "测试币",
+    "balance": "{amount} mUSDC",
+    "solLabel": "用于支付网络费用的 devnet SOL",
+    "sol": "{amount} SOL",
+    "loadingBalance": "正在读取余额…",
+    "getTestMoney": "领取测试币",
+    "funding": "正在向水龙头申请 1,000 测试 mUSDC…",
+    "funded": "已添加 {usdc} 测试 mUSDC。",
+    "fundedSol": "已添加 {usdc} 测试 mUSDC 和 {sol} devnet SOL。",
+    "rateLimited": "这个钱包在过去一小时内已经领取过测试币。请稍后再试。",
+    "fundFailed": "测试币水龙头没有响应。请一分钟后再试。",
+    "needsSol": "这个钱包还没有用于支付网络费用的 devnet SOL（第一笔交易约需 0.003 SOL）。测试币水龙头目前没有 SOL，Solana 的公共空投也已关闭。",
+    "needsSolHow": "在 faucet.solana.com 粘贴这个钱包的地址即可免费领取 devnet SOL，或者连接已设置为 devnet 的 Phantom 或 Solflare。",
+    "solFaucet": "打开 faucet.solana.com",
+    "newTab": "（在新标签页中打开）",
+    "positions": "你的持仓",
+    "disconnect": "断开连接",
+    "forget": "删除这个测试钱包",
+    "forgetConfirm": "要删除这个测试钱包吗？其中的测试币和持仓将无法恢复。",
+    "close": "关闭",
+    "testMoney": "测试币，没有实际价值。"
+  },
+  "trade": {
+    "heading": "交易",
+    "testMoney": "测试币，没有实际价值。",
+    "modeLabel": "买入或卖出",
+    "buy": "买入",
+    "sell": "卖出",
+    "sideLabel": "结果",
+    "sideYes": "是",
+    "sideNo": "否",
+    "action": {
+      "buyyes": "买入“是”",
+      "buyno": "买入“否”",
+      "sellyes": "卖出“是”",
+      "sellno": "卖出“否”"
+    },
+    "amountBuy": "金额（mUSDC）",
+    "amountSell": "要卖出的份额",
+    "holding": "你持有 {amount} 份“{side}”。",
+    "max": "最大",
+    "invalidAmount": "请输入金额，例如 5 或 12.5。",
+    "quoteHeading": "你的报价",
+    "quoteLoading": "正在获取实时报价…",
+    "quoteLive": "实时报价，在 devnet 上模拟。每隔几秒刷新一次。",
+    "estimateNote": "仅为估算。连接钱包可获得准确报价。",
+    "estimateNoFunds": "仅为估算：这个钱包的余额不足以完成这笔交易。",
+    "sharesOut": "你将得到的份额",
+    "usdcOut": "你将得到的 mUSDC",
+    "avgPrice": "每份平均价格",
+    "avgPriceValue": "{price} mUSDC",
+    "priceAfter": "交易后“是”的概率",
+    "fee": "手续费（mUSDC 一侧的 {percent}）",
+    "payout": "如果“{side}”获胜将支付",
+    "minOut": "你至少会得到（{slippage} 滑点）",
+    "slippage": "滑点",
+    "slippageHint": "如果在你的交易完成前价格变动超过这个幅度，交易会取消，不会花掉任何钱。",
+    "confirm": "确认：{action}",
+    "connectFirst": "连接钱包即可交易。",
+    "notEnoughUsdc": "测试 mUSDC 不足。请在钱包菜单中使用“领取测试币”。",
+    "notEnoughShares": "你没有持有那么多份额。",
+    "needsSol": "你的钱包需要先有少量 devnet SOL 来支付网络费用。请查看钱包菜单。",
+    "signingExtension": "请在 {name} 中批准交易…",
+    "signingBurner": "正在用你的测试钱包签名…",
+    "sending": "正在发送到 Solana devnet…",
+    "confirmed": "完成。你的交易已上链到 devnet。",
+    "viewTx": "在 Solscan 上查看交易（devnet）",
+    "newTab": "（在新标签页中打开）",
+    "error": {
+      "slippage": "价格变动超过了你允许的滑点，所以交易没有执行。请查看新报价后再试。",
+      "expired": "这个市场的交易已截止。",
+      "rejected": "你在钱包中取消了。没有发送任何内容。",
+      "noSol": "你的钱包没有用于支付网络费用的 devnet SOL。",
+      "failed": "交易没有成功。除了可能产生的网络费用外，没有花费任何钱。"
+    },
+    "closed": "交易已截止。市场会根据其数据来源自动结算；如果你赢了，请回到这里领取。",
+    "resolved": "本市场的结果为“{outcome}”。",
+    "claim": "领取 {amount} mUSDC",
+    "claimNothing": "你在这个市场没有可领取的获胜份额。",
+    "claimed": "已领取。mUSDC 已到你的钱包。",
+    "redeem": "把 {amount} 对兑换为 {amount} mUSDC",
+    "redeemExplain": "你同时持有“是”和“否”。无论哪一方获胜，一份“是”加一份“否”总是正好支付 1 mUSDC，所以你现在就可以把每一对兑换回 1 mUSDC，不收手续费。",
+    "redeemChecking": "正在先在 devnet 上检查兑换…",
+    "redeemed": "已兑换。mUSDC 已到你的钱包。",
+    "prepared": "你的语音助手填写了这些内容。请检查，然后确认并在你自己的钱包中签名。",
+    "aiNote": "语音助手可以帮你填写交易，但只有你能签署。",
+    "exampleNote": "这是一个示例市场，无法交易。"
+  },
+  "positions": {
+    "heading": "你的持仓",
+    "yesShares": "“是”份额",
+    "noShares": "“否”份额",
+    "value": "按当前概率约值 {value} mUSDC（未扣手续费）。",
+    "none": "你在这个市场还没有持有任何份额。",
+    "connect": "连接钱包即可查看你的持仓。",
+    "metaTitle": "你的持仓",
+    "metaDescription": "你持有份额的每个 Nearcast 市场，以及按当前概率计算的价值。仅限 devnet 测试币。",
+    "pageTitle": "你的持仓",
+    "pageIntro": "你持有份额的每个市场，实时读取自 Solana devnet。",
+    "pageEmpty": "还没有持仓。选一个市场，完成你的第一笔交易吧。",
+    "pageConnect": "连接钱包即可查看你的持仓。",
+    "loading": "正在从 devnet 读取你的持仓…",
+    "loadFailed": "刚才无法读取 devnet。请稍后再试。",
+    "openMarket": "打开市场",
+    "total": "合计：按当前概率约值 {value} mUSDC（未扣手续费）。",
+    "claimable": "已结算：请在市场页面领取",
+    "won": "你赢了：领取 {amount} mUSDC",
+    "lost": "输了：这一方没有获胜",
+    "claimedStatus": "已领取"
+  },
+  "stats": {
+    "metaTitle": "Nearcast 数据一览",
+    "metaDescription": "市场、交易、钱包、交易量和手续费，直接根据 Solana devnet 交易统计。测试币，没有实际价值。",
+    "title": "Nearcast 数据一览",
+    "intro": "这里的每个数字都根据 Solana devnet 交易统计，而不是来自我们自己的数据库。大约每 5 分钟刷新一次。",
+    "testMoney": "测试币，没有实际价值：所有金额都是 devnet mUSDC。",
+    "loading": "正在从 devnet 统计…",
+    "updated": "{minutes, plural, =0 {刚刚更新。} other {# 分钟前更新。}}",
+    "stale": "devnet 目前很忙，所以这些是最近一次成功获取的数字。",
+    "unavailable": "刚才无法读取 devnet，也还没有保存的数字。请几分钟后再试。",
+    "retry": "再试一次",
+    "externalWallets": "外部钱包",
+    "externalWalletsNote": "共有 {total} 个钱包交易过；其中 {team} 个是我们的",
+    "trades": "交易",
+    "tradesNote": "其中 {external} 笔来自外部钱包",
+    "volume": "交易量（mUSDC）",
+    "volumeNote": "其中 {external} 来自外部钱包",
+    "fees": "已赚取的创建者手续费（mUSDC）",
+    "feesNote": "每笔交易的 1%，由我们的权限 PDA 持有",
+    "markets": "已创建的市场",
+    "marketsNote": "{open} 个开放，{awaiting} 个等待结算；覆盖 {countries} 个国家的 {cities} 个城市",
+    "settled": "按规则结算",
+    "settledNote": "由程序根据经过证明的读数结算；没有人挑选赢家",
+    "fallback": "按备用结果结算",
+    "fallbackNote": "3 天内没有读数后，按事先声明的一方结算",
+    "seeding": "初始注资单独统计：{deposits} 笔流动性存入，共 {amount} mUSDC，用于开启市场（其中 {team} 来自我们的守护程序钱包）。初始注资不算交易，也不计入交易量。",
+    "howTitle": "我们如何统计",
+    "howTrades": "一笔交易是指在我们的某个市场上调用 pm-AMM swap 指令的成功交易。对于每个市场，我们读取它最新的 {cap} 个签名，然后逐一读取每笔交易。",
+    "howVolume": "交易量是每次兑换中 mUSDC 一侧的金额：买入时从交易者钱包付出的金额（含手续费），或卖出时到达其钱包的金额。",
+    "howWallets": "钱包是指这些兑换的不同签名者。外部钱包不包括我们自己的钱包：守护程序的开发钱包和我们的端到端测试钱包。",
+    "howFees": "手续费是我们权限 PDA 的代币账户中的 mUSDC 余额。pm-AMM 会把其 2% 手续费的一半支付给市场创建者。",
+    "howCapped": "{count, plural, =0 {没有市场的签名超过 {cap} 个，所以没有遗漏任何交易。} other {有 # 个市场的签名超过 {cap} 个，所以它们最早的交易没有计入。}}",
+    "linksIntro": "在 Solscan 上自己核实（devnet）：",
+    "linkProgram": "我们的结算程序",
+    "linkAuthority": "权限 PDA（市场创建者；赚取手续费）",
+    "linkSample": "一笔示例交易（我们的第一笔测试买入）",
+    "linkApi": "以 JSON 格式查看这些数字",
+    "tradesTitle": "最新交易",
+    "tradesCaption": "Nearcast 市场上最近的交易，最新的在前。团队钱包已标注。",
+    "tradesEmpty": "还没有交易。选一个市场，成为第一个吧。",
+    "colMarket": "市场",
+    "colSide": "方向",
+    "colAmount": "mUSDC",
+    "colWallet": "钱包",
+    "colTime": "时间",
+    "side": {
+      "usdcToYes": "买入“是”",
+      "usdcToNo": "买入“否”",
+      "yesToUsdc": "卖出“是”",
+      "noToUsdc": "卖出“否”",
+      "yesToNo": "“是”换“否”",
+      "noToYes": "“否”换“是”"
+    },
+    "teamBadge": "团队",
+    "viewTx": "在 Solscan 上查看这笔交易",
+    "footerLink": "数据"
+  }
+}

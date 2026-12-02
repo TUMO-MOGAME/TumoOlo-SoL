@@ -1,1 +1,522 @@
-{}
+{
+  "meta": {
+    "title": "Nearcast: masoko ya utabiri kuhusu mahali unapoishi",
+    "description": "Mvua, joto na sarafu yako, katika mji wako mwenyewe. Imejengwa juu ya pm-AMM, na matokeo huamuliwa na oracles, si na msimamizi. Pesa za majaribio za devnet pekee.",
+    "machineTranslated": "Ukurasa huu umetafsiriwa kwa mashine na bado haujakaguliwa."
+  },
+  "nav": {
+    "brand": "Nearcast",
+    "search": "Tafuta mji wako",
+    "nearMe": "Karibu nami",
+    "wallet": "Unganisha pochi",
+    "skip": "Ruka hadi maudhui"
+  },
+  "tabs": {
+    "nearMe": "Karibu nami",
+    "live": "Hai sasa",
+    "closingSoon": "Yanafungwa hivi karibuni",
+    "new": "Mapya",
+    "weather": "Hali ya hewa",
+    "currency": "Sarafu"
+  },
+  "home": {
+    "discover": "Gundua",
+    "cities": "Lagos,Lima,Seoul,Nairobi,Manila,London",
+    "lede": "Je, mvua itanyesha shambani kwako wikendi hii? Je, sarafu yako itashuka kufikia Ijumaa? Chukua nafasi kwa kubofya mara chache tu. Kila soko hujiamua lenyewe kutokana na data ya umma, si kwa maneno ya mtu.",
+    "comingSoon": "Masoko ya mji wako yanakuja hivi karibuni."
+  },
+  "outcome": {
+    "yes": "Ndiyo",
+    "no": "Hapana"
+  },
+  "notice": {
+    "testMoney": "Pesa za majaribio za devnet pekee. Hazina thamani halisi."
+  },
+  "footer": {
+    "privacy": "Faragha",
+    "builtOn": "Imejengwa juu ya PREDICT pm-AMM · Data ya hali ya hewa kutoka Open-Meteo (CC BY 4.0)"
+  },
+  "legal": {
+    "legalName": "[LEGAL NAME]",
+    "legalStatus": "[LEGAL STATUS, e.g. sole proprietor]",
+    "registration": "[REGISTRATION NUMBER, or Not registered]",
+    "address": "[PHYSICAL ADDRESS]",
+    "phone": "[PHONE]",
+    "email": "[EMAIL]",
+    "infoOfficerName": "[INFORMATION OFFICER NAME]",
+    "infoOfficerEmail": "[INFORMATION OFFICER EMAIL]",
+    "footerHeading": "Taarifa za kisheria",
+    "nameLabel": "Jina",
+    "statusLabel": "Hali ya kisheria",
+    "registrationLabel": "Usajili",
+    "addressLabel": "Anwani",
+    "phoneLabel": "Simu",
+    "emailLabel": "Barua pepe",
+    "testMoney": "Pesa za majaribio, hazina thamani halisi. Nearcast inafanya kazi kwenye Solana devnet pekee.",
+    "pmAmm": "Masoko yanaendeshwa kwenye PREDICT pm-AMM.",
+    "openMeteoBefore": "Data ya hali ya hewa kutoka",
+    "openMeteo": "Open-Meteo",
+    "openMeteoLicence": "CC BY 4.0",
+    "privacy": "Sera ya faragha"
+  },
+  "privacy": {
+    "metaTitle": "Sera ya faragha · Nearcast",
+    "metaDescription": "Nearcast inakusanya nini (karibu hakuna kitu), kwa nini, nani mwingine anakiona, na haki zako chini ya POPIA.",
+    "title": "Sera ya faragha",
+    "template": "Kiolezo: sera hii bado haijakaguliwa na mshauri wa kisheria, na imetafsiriwa kwa mashine; toleo la Kiingereza ndilo rasmi. Maandishi yaliyo ndani ya [mabano mraba] lazima yajazwe au yakaguliwe kabla ya kuzinduliwa.",
+    "lastUpdated": "Ilisasishwa mwisho: 1 Desemba 2026",
+    "sections": {
+      "summary": {
+        "heading": "Kwa ufupi",
+        "body": "Nearcast haina akaunti, haina fomu za kujisajili na haiweki cookies zozote. Mahali ulipo hukokotolewa ndani ya kivinjari chako mwenyewe na hakutumwi kwetu kamwe. Unapofanya biashara, anwani ya pochi yako na biashara zako huandikwa kwenye Solana devnet, blockchain ya majaribio ya umma ambayo mtu yeyote anaweza kuisoma. Pesa za devnet ni pesa za majaribio zisizo na thamani halisi."
+      },
+      "responsible": {
+        "heading": "Nani anawajibika",
+        "body": "Mhusika anayewajibika chini ya Sheria ya Ulinzi wa Taarifa Binafsi (POPIA) ni {legalName} ({legalStatus}, usajili: {registration}), {address}. Simu {phone}, barua pepe {email}."
+      },
+      "officer": {
+        "heading": "Afisa wa taarifa",
+        "body": "Afisa wetu wa taarifa ni {infoOfficerName}. Wasiliana naye kupitia {infoOfficerEmail} kuhusu jambo lolote katika sera hii."
+      },
+      "collect": {
+        "heading": "Kinachokusanywa, na kwa nini",
+        "items": {
+          "accounts": "Hakuna akaunti, hakuna ufuatiliaji na hakuna cookies. Hatukuombi jina lako, barua pepe wala namba ya simu. Lugha unayochagua huhifadhiwa kwenye anwani ya ukurasa, si kwenye cookie. Ukitumia pochi ya majaribio, ufunguo wake na orodha ya masoko uliyodai huhifadhiwa kwenye kivinjari chako tu (hifadhi ya ndani ya kifaa hiki). Havitumwi kwetu kamwe, na unaweza kufuta pochi ya majaribio kwenye menyu ya pochi.",
+          "location": "Mahali ulipo: ukibonyeza \"Karibu nami\", kivinjari chako kinakuomba ruhusa na kutafuta mji ulio karibu zaidi kwenye orodha yetu. Viwianishi hubaki kwenye kivinjari chako. Havitumwi kwetu wala kuhifadhiwa kamwe.",
+          "wallet": "Anwani ya pochi yako na biashara zako: unapounganisha pochi na kufanya biashara, anwani ya umma ya pochi yako, soko, upande uliochagua na kiasi hutumwa kwenye Solana devnet. Hivyo ndivyo blockchain inavyofanya kazi: rekodi ni ya umma, ya kudumu na inaonekana kwa mtu yeyote. Ukipenda, tumia pochi isiyohusishwa na utambulisho wako halisi.",
+          "ip": "Anwani yako ya IP: mwenyeji wetu wa tovuti na watoa huduma wa RPC wa blockchain wanaona anwani yako ya IP na taarifa za kivinjari chako, kwa sababu kila ombi kwenye mtandao hubeba taarifa hizo. Wanazitumia kukuletea ukurasa, kulinda usalama wa huduma na kuzuia matumizi mabaya.",
+          "analytics": "Takwimu za wageni: tunahesabu mara kurasa zinavyotazamwa kwa Vercel Web Analytics, ambayo haitumii cookies na haikutambui. Inatumika tu kuona ni kurasa zipi zina manufaa.",
+          "voice": "Msaidizi wa sauti (ukiutumia tu): ukibonyeza kitufe cha maikrofoni, sauti yako na mazungumzo hutumwa kwa ElevenLabs ili msaidizi akuelewe na akujibu. Maikrofoni haiwashwi kamwe bila wewe kubonyeza.",
+          "faucet": "Pesa za majaribio: ukiomba pesa za majaribio za devnet, anwani ya pochi yako (na anwani yako ya IP, ili kuzuia matumizi mabaya) hutumwa kwenye bomba la pm-AMM."
+        }
+      },
+      "operators": {
+        "heading": "Nani mwingine anachakata taarifa (waendeshaji)",
+        "items": {
+          "vercel": "Vercel Inc. (Marekani): inahifadhi tovuti na kuendesha Web Analytics isiyotumia cookies. Inaona anwani za IP na taarifa za maombi.",
+          "rpc": "OrbitFlare [verify country] na RPC ya umma ya devnet ya Solana Foundation (api.devnet.solana.com): hupeleka miamala yako kwenye Solana devnet. Zinaona anwani za IP na anwani za pochi.",
+          "faucet": "Bomba la devnet la PREDICT pm-AMM (pm-amm-devnet.vercel.app, linalohifadhiwa na Vercel): hutuma pesa za majaribio. Linaona anwani ya pochi yako na anwani yako ya IP.",
+          "elevenlabs": "ElevenLabs (Marekani), unapotumia msaidizi wa sauti tu: huchakata sauti yako na mazungumzo.",
+          "data": "Open-Meteo (hali ya hewa, Uswisi), Frankfurter (viwango vya kubadilisha fedha) na Switchboard (oracles): hutoa data ya umma inayoamua matokeo ya masoko. Seva zetu wenyewe na oracles ndizo zinazoziita; kivinjari chako hakiziiti, na hazipokei taarifa yoyote kukuhusu."
+        },
+        "wallets": "Programu ya pochi yako (kwa mfano Phantom au Solflare) unaichagua wewe mwenyewe na inafanya kazi chini ya sera yake ya faragha."
+      },
+      "crossBorder": {
+        "heading": "Uhamishaji wa taarifa nje ya nchi",
+        "body": "Mwenyeji wetu wa tovuti, watoa huduma wa RPC na msaidizi wa sauti wako nje ya Afrika Kusini, hasa Marekani. Tunawatumia kwa sababu wanahitajika kuendesha huduma, na wanafungwa na masharti yao wenyewe ya ulinzi wa data. Kifungu cha 72 cha POPIA kinaruhusu uhamishaji kama huo pale mpokeaji anapokuwa chini ya ulinzi unaolingana, au uhamishaji unahitajika ili kutoa huduma unayoiomba. [Legal adviser: confirm the basis for each operator.]"
+      },
+      "retention": {
+        "heading": "Huhifadhiwa kwa muda gani",
+        "items": {
+          "location": "Mahali ulipo: hapahifadhiwi kamwe.",
+          "logs": "Kumbukumbu za maombi ya mwenyeji na RPC (anwani za IP): huhifadhiwa na Vercel na watoa huduma wa RPC kwa muda mfupi chini ya sera zao wenyewe [verify periods].",
+          "analytics": "Takwimu za wageni: huhifadhiwa kama jumla zisizo na majina tu.",
+          "voice": "Mazungumzo ya sauti: [CONFIGURE in the ElevenLabs agent settings, e.g. deleted after 30 days].",
+          "chain": "Anwani za pochi na biashara kwenye Solana devnet: ni za kudumu na za umma. Hakuna mtu, hata sisi, anayeweza kuzifuta. Solana inaweza kuweka upya devnet mara kwa mara."
+        }
+      },
+      "rights": {
+        "heading": "Haki zako",
+        "body": "Chini ya POPIA unaweza kuuliza kama tuna taarifa zako na kuomba nakala yake, kutuomba tuzisahihishe au tuzifute, kupinga uchakataji wake, na kuwasilisha malalamiko kwa Mdhibiti wa Taarifa (Information Regulator). Kwa sababu hatuna karibu chochote kinachokutambulisha, maombi mengi yatajibiwa kwa \"hatuna chochote\". Hatuwezi kubadilisha wala kufuta rekodi kwenye blockchain ya umma. Wasiliana na afisa wetu wa taarifa kupitia {infoOfficerEmail}."
+      },
+      "regulator": {
+        "heading": "Mdhibiti wa Taarifa (Information Regulator, Afrika Kusini)",
+        "body": "Woodmead North Office Park, 54 Maxwell Drive, Woodmead, Johannesburg, 2191. Simu 010 023 5200, bila malipo 0800 017 160. Maswali ya jumla: enquiries@inforegulator.org.za. Malalamiko ya POPIA: POPIAComplaints@inforegulator.org.za. Tovuti: inforegulator.org.za."
+      },
+      "security": {
+        "heading": "Usalama",
+        "body": "Tovuti hii inatolewa kupitia HTTPS pekee pamoja na vichwa vikali vya usalama. Hatuhifadhi hifadhidata ya wageni. Pochi yako pekee ndiyo inaweza kusaini biashara; msaidizi wa AI anaweza kueleza na kuandaa biashara lakini hawezi kamwe kuisaini."
+      },
+      "changes": {
+        "heading": "Mabadiliko",
+        "body": "Sera hii ikibadilika, toleo jipya litawekwa kwenye ukurasa huu pamoja na tarehe mpya."
+      }
+    }
+  },
+  "notFound": {
+    "title": "Ukurasa haukupatikana",
+    "body": "Ukurasa huo haupo, au soko limefungwa na kupita.",
+    "home": "Rudi kwenye masoko"
+  },
+  "city": {
+    "searchLabel": "Tafuta mji wako",
+    "placeholder": "Tafuta mji wako",
+    "listLabel": "Miji",
+    "noMatch": "Hakuna mji kwenye orodha yetu unaolingana na “{query}”.",
+    "results": "{count, plural, =0 {Hakuna miji inayolingana.} one {Mji # unalingana. Tumia vishale vya juu na chini kuchagua.} other {Miji # inalingana. Tumia vishale vya juu na chini kuchagua.}}",
+    "nearMe": "Karibu nami",
+    "nearMeLabel": "Tumia mahali nilipo kuchagua mji ulio karibu zaidi",
+    "locating": "Tunatafuta mji ulio karibu zaidi…",
+    "denied": "Ruhusa ya mahali ilikataliwa. Badala yake, tafuta mji wako.",
+    "unavailable": "Mahali ulipo hapapatikani. Badala yake, tafuta mji wako.",
+    "found": "Tunaonyesha {city}, mji ulio karibu zaidi kwenye orodha yetu.",
+    "privacy": "Karibu nami husoma mahali ulipo ndani ya kivinjari hiki tu ili kuchagua mji ulio karibu zaidi. Hapatumwi kwetu kamwe wala kuhifadhiwa.",
+    "current": "Tunaonyesha masoko ya {city}",
+    "change": "Badilisha mji"
+  },
+  "markets": {
+    "heading": "Masoko ya {city}",
+    "pickCity": "Chagua mji wako, au bonyeza Karibu nami, uone masoko kuhusu mahali unapoishi.",
+    "featured": "Yaliyoangaziwa {city}",
+    "cityList": "Masoko yote ya {city}",
+    "movingToday": "Yanayobadilika leo",
+    "movingHint": "Maeneo mengine, mabadiliko makubwa zaidi tangu kila soko lilipofunguliwa.",
+    "empty": "Bado hakuna masoko ya {city}. Masoko mapya hufunguliwa kila siku.",
+    "emptyTab": "Kwa sasa hakuna masoko yanayolingana na kichujio hiki.",
+    "examples": "Bado hakuna masoko hai kwenye devnet, kwa hivyo mifano hii inaonyesha jinsi yatakavyoonekana.",
+    "offline": "Hatukuweza kufikia Solana devnet sasa hivi. Hii ni mifano, si masoko hai.",
+    "exampleBadge": "Mfano",
+    "tabsLabel": "Vichujio vya masoko",
+    "noPrice": "Bado hakuna bei",
+    "movedUp": "Imepanda pointi {points} tangu lilipofunguliwa",
+    "movedDown": "Imeshuka pointi {points} tangu lilipofunguliwa",
+    "movedFlat": "Halijabadilika tangu lilipofunguliwa",
+    "tabHeading": {
+      "nearMe": "Karibu nami",
+      "live": "Masoko hai",
+      "closingSoon": "Yanafungwa hivi karibuni",
+      "new": "Masoko mapya",
+      "weather": "Masoko ya hali ya hewa",
+      "currency": "Masoko ya sarafu"
+    },
+    "count": "{count, plural, =0 {Hakuna masoko} one {Soko #} other {Masoko #}}",
+    "view": "Tazama soko",
+    "chanceOfYes": "uwezekano wa NDIYO",
+    "yesShort": "NDIYO"
+  },
+  "market": {
+    "metric": {
+      "RainMm": "Mvua",
+      "TempMaxC": "Joto",
+      "TempMinC": "Baridi",
+      "FxPerUsd": "Sarafu"
+    },
+    "question": {
+      "RainMm": {
+        "AtLeast": "Je, angalau {threshold} mm za mvua zitanyesha {city} tarehe {day}?",
+        "Below": "Je, chini ya {threshold} mm za mvua zitanyesha {city} tarehe {day}?"
+      },
+      "TempMaxC": {
+        "AtLeast": "Je, {city} itafikia {threshold} °C tarehe {day}?",
+        "Below": "Je, {city} itabaki chini ya {threshold} °C tarehe {day}?"
+      },
+      "TempMinC": {
+        "AtLeast": "Je, {city} itabaki kwenye {threshold} °C au zaidi usiku wa {day}?",
+        "Below": "Je, {city} itashuka chini ya {threshold} °C tarehe {day}?"
+      },
+      "FxPerUsd": {
+        "AtLeast": "Je, dola 1 ya Marekani itanunua angalau {threshold} {currency} tarehe {day}?",
+        "Below": "Je, dola 1 ya Marekani itanunua chini ya {threshold} {currency} tarehe {day}?"
+      }
+    },
+    "rule": {
+      "RainMm": {
+        "AtLeast": "NDIYO ikiwa angalau {threshold} mm za mvua zitanyesha {city} tarehe {day}, saa za huko.",
+        "Below": "NDIYO ikiwa chini ya {threshold} mm za mvua zitanyesha {city} tarehe {day}, saa za huko."
+      },
+      "TempMaxC": {
+        "AtLeast": "NDIYO ikiwa joto la juu kabisa {city} tarehe {day}, saa za huko, ni angalau {threshold} °C.",
+        "Below": "NDIYO ikiwa joto la juu kabisa {city} tarehe {day}, saa za huko, ni chini ya {threshold} °C."
+      },
+      "TempMinC": {
+        "AtLeast": "NDIYO ikiwa joto la chini kabisa {city} tarehe {day}, saa za huko, ni angalau {threshold} °C.",
+        "Below": "NDIYO ikiwa joto la chini kabisa {city} tarehe {day}, saa za huko, ni chini ya {threshold} °C."
+      },
+      "FxPerUsd": {
+        "AtLeast": "NDIYO ikiwa dola 1 ya Marekani itanunua angalau {threshold} {currency} kwa kiwango kilichochapishwa cha {day} (UTC).",
+        "Below": "NDIYO ikiwa dola 1 ya Marekani itanunua chini ya {threshold} {currency} kwa kiwango kilichochapishwa cha {day} (UTC)."
+      }
+    },
+    "units": {
+      "RainMm": "{value} mm",
+      "TempMaxC": "{value} °C",
+      "TempMinC": "{value} °C",
+      "FxPerUsd": "{value} {currency}"
+    },
+    "chanceHeading": "Uwezekano wa NDIYO",
+    "yes": "NDIYO {percent}%",
+    "no": "HAPANA {percent}%",
+    "barLabel": "NDIYO {yes}%, HAPANA {no}%",
+    "ruleHeading": "Kanuni",
+    "sourceHeading": "Jibu linatoka wapi",
+    "sourceLink": "Fungua chanzo cha data kilichowekwa",
+    "sourceNewTab": "(inafunguka kwenye kichupo kipya)",
+    "settlesAuto": "Soko hili huamuliwa kutokana na chanzo hicho, kuanzia {when}: mlinzi (keeper) wa Nearcast huripoti namba, ikiwa imesainiwa kwa ufunguo wetu wa akiba tunaouamini (ufunguo wa msimamizi), na programu hutumia kanuni kuamua NDIYO au HAPANA. Hakuna mtu anayechagua mshindi.",
+    "fallback": "Data isipofika kamwe, soko hili litaamuliwa kuwa {side}.",
+    "feedId": "Kazi ya data iliyowekwa: {id}",
+    "weatherCredit": "Data ya hali ya hewa kutoka Open-Meteo (CC BY 4.0).",
+    "fxCredit": "Viwango vya kubadilisha fedha kutoka Frankfurter.",
+    "statusHeading": "Hali",
+    "status": {
+      "open": "Liko wazi kwa biashara",
+      "closed": "Biashara imefungwa. Tunasubiri data.",
+      "settled": "Limeamuliwa: kipimo kilikuwa {value}, kwa hivyo {outcome} imeshinda.",
+      "fallback": "Data haikufika kamwe, kwa hivyo soko hili limeamuliwa kuwa {outcome}."
+    },
+    "endsIn": "Biashara inaisha baada ya {time}",
+    "ended": "Biashara imeisha",
+    "endsAt": "Biashara inaisha {when} ({zone})",
+    "countdownDays": "siku {d} saa {h} dakika {m}",
+    "countdownHours": "saa {h} dakika {m} sekunde {s}",
+    "localTime": "Saa za {city}",
+    "utc": "UTC",
+    "solscan": "Tazama kwenye Solscan (devnet)",
+    "back": "Masoko yote",
+    "example": "Hili ni soko la mfano. Haliko kwenye devnet na haliwezi kufanyiwa biashara.",
+    "tradingSoon": "Biashara itafunguliwa hapa hivi karibuni.",
+    "detailsHeading": "Maelezo ya soko",
+    "addressLabel": "Akaunti ya soko"
+  },
+  "agent": {
+    "button": "Ongea na Nearcast",
+    "buttonHint": "Huanzisha mazungumzo ya sauti. Maikrofoni yako huwaka tu baada ya kubonyeza hapa.",
+    "note": "AI · pesa za majaribio · unasaini kila biashara",
+    "noteFooter": "Ongea na Nearcast (kitufe cha duara cha maikrofoni): AI · pesa za majaribio · unasaini kila biashara.",
+    "panelLabel": "Mwongozo wa sauti wa Nearcast",
+    "status": {
+      "connecting": "Inaunganisha…",
+      "listening": "Inasikiliza",
+      "speaking": "Nearcast inazungumza",
+      "ended": "Mazungumzo yameisha.",
+      "timeUp": "Muda umekwisha: kila mazungumzo huchukua hadi dakika 3."
+    },
+    "errors": {
+      "notConfigured": "Mwongozo wa sauti bado haujawekwa. Bado unaweza kuvinjari na kufanya biashara.",
+      "rateLimited": "Kuna mazungumzo mengi ya sauti kwa sasa. Jaribu tena baada ya dakika moja.",
+      "mic": "Hatukuweza kutumia maikrofoni yako. Iruhusu kwenye kivinjari chako, kisha jaribu tena.",
+      "failed": "Mwongozo wa sauti haukuweza kuunganishwa. Jaribu tena."
+    },
+    "timeLeft": "Zimebaki {time}",
+    "timeLeftLabel": "Zimebaki {minutes, plural, one {dakika #} other {dakika #}} {seconds, plural, one {sekunde #} other {sekunde #}}",
+    "end": "Maliza",
+    "endLabel": "Maliza mazungumzo",
+    "again": "Ongea tena",
+    "close": "Funga",
+    "privacy": "Wakati hiki kimewashwa, sauti yako inaenda kwa ElevenLabs. Haioni kamwe pochi yako wala mahali ulipo.",
+    "context": {
+      "city": "Mtumiaji anatazama masoko ya {city}.",
+      "market": "Mtumiaji anatazama soko {id}: \"{question}\", uwezekano wa NDIYO ni {percent}%.",
+      "marketNoPrice": "Mtumiaji anatazama soko {id}: \"{question}\", bado hakuna bei.",
+      "ticketFilled": "Tiketi ya biashara iliyo kwenye skrini imejazwa. Mtumiaji lazima aikague na kuithibitisha kwenye pochi yake mwenyewe."
+    },
+    "tools": {
+      "unit": "USDC ya majaribio (mUSDC), pesa za majaribio zisizo na thamani halisi",
+      "risk": "Unaweza kupoteza kiasi chote ulichoweka.",
+      "chance": "Soko linaona uwezekano wa NDIYO kuwa takriban {percent}%.",
+      "noPrice": "Soko hili bado halina bei.",
+      "noMeans": "HAPANA inashinda ikiwa hilo halitatokea.",
+      "fallback": "Data isipofika kamwe, soko hili litaamuliwa kuwa {side}.",
+      "perStake": "Kwa makadirio: {stake} USDC ya majaribio kwenye NDIYO hulipa takriban {yesPayout} NDIYO ikishinda; {stake} kwenye HAPANA hulipa takriban {noPayout} HAPANA ikishinda. Upande wako ukishindwa, unapoteza {stake} yote.",
+      "noStakeExample": "Kwa sasa hakuna bei hai ya kukokotoa malipo.",
+      "indicative": "Ni makadirio tu, kutokana na uwezekano wa sasa. Hayajumuishi athari ya bei wala ada; paneli ya biashara inaonyesha bei kamili kabla hujathibitisha.",
+      "ticketReady": "Tiketi imejazwa; tafadhali ikague na uthibitishe kwenye pochi yako.",
+      "noOpenMarkets": "Kwa sasa hakuna masoko yaliyo wazi kwa {city}. Masoko mapya hufunguliwa kila siku.",
+      "examples": "Devnet bado haina masoko hai, kwa hivyo hii ni mifano. Inaonyesha jinsi masoko yanavyofanya kazi lakini haiwezi kufanyiwa biashara.",
+      "status": {
+        "open": "Liko wazi kwa biashara.",
+        "closed": "Biashara imefungwa. Tunasubiri data.",
+        "settled": "Limeamuliwa.",
+        "fallback": "Limeamuliwa kwa matokeo ya akiba kwa sababu data haikufika kamwe."
+      },
+      "errors": {
+        "side": "Upande lazima uwe NDIYO (YES) au HAPANA (NO).",
+        "amountInvalid": "Kiasi lazima kiwe namba kubwa kuliko 0.",
+        "amountTooBig": "Kiasi kinaweza kuwa hadi {max} USDC ya majaribio tu.",
+        "unknownMarket": "Siwezi kupata soko hilo. Tumia findMarkets kupata kitambulisho (id) cha soko.",
+        "closed": "Soko hilo haliko wazi kwa biashara.",
+        "example": "Hilo ni soko la mfano. Haliko kwenye devnet na haliwezi kufanyiwa biashara.",
+        "noPrice": "Soko hilo halina bei inayoweza kutumika kwa sasa.",
+        "unknownCity": "Bado hakuna masoko ya mji huo.",
+        "topic": "Mada lazima iwe mvua, joto, baridi, sarafu au yoyote (rain, heat, cold, currency au any).",
+        "ticket": "Tiketi ya biashara haikuweza kujazwa. Mwombe mtumiaji aijaze kwenye ukurasa wa soko.",
+        "data": "Data ya soko haikuweza kupakiwa. Jaribu tena baada ya muda mfupi."
+      }
+    }
+  },
+  "wallet": {
+    "connect": "Unganisha pochi",
+    "connectShort": "Pochi",
+    "pillLabel": "Pochi {address}, {balance} mUSDC ya majaribio. Fungua menyu ya pochi.",
+    "menuHeading": "Pochi yako",
+    "connectHeading": "Unganisha pochi",
+    "detectedHeading": "Pochi zilizo kwenye kivinjari hiki",
+    "noneDetected": "Hakuna kiendelezi cha pochi kilichopatikana. Sakinisha Phantom, Solflare au Backpack na uibadilishe iwe devnet, au tumia pochi ya majaribio.",
+    "connectNamed": "Unganisha {name}",
+    "burnerButton": "Tumia pochi ya majaribio",
+    "burnerNote": "Pochi ya majaribio kwenye kifaa hiki, pesa za majaribio pekee. Hakuna kusakinisha, hakuna kujisajili. Inaishi kwenye kivinjari hiki, kwa hivyo ukifuta data ya tovuti, pochi itafutika.",
+    "burnerLabel": "Pochi ya majaribio kwenye kifaa hiki, pesa za majaribio pekee",
+    "extensionLabel": "Imeunganishwa kwa {name}",
+    "devnetNote": "Nearcast inafanya kazi kwenye Solana devnet. Pochi yako ikiuliza, ibadilishe iwe devnet.",
+    "connecting": "Inaunganisha…",
+    "rejected": "Pochi haikuunganishwa. Jaribu tena.",
+    "addressLabel": "Anwani",
+    "copy": "Nakili anwani",
+    "copied": "Anwani imenakiliwa",
+    "balanceLabel": "Pesa za majaribio",
+    "balance": "{amount} mUSDC",
+    "solLabel": "SOL ya devnet kwa ada za mtandao",
+    "sol": "{amount} SOL",
+    "loadingBalance": "Inasoma salio…",
+    "getTestMoney": "Pata pesa za majaribio",
+    "funding": "Tunaomba bomba litoe mUSDC 1,000 za majaribio…",
+    "funded": "Zimeongezwa {usdc} mUSDC za majaribio.",
+    "fundedSol": "Zimeongezwa {usdc} mUSDC za majaribio na {sol} SOL ya devnet.",
+    "rateLimited": "Pochi hii tayari imepata pesa za majaribio ndani ya saa moja iliyopita. Jaribu tena baadaye.",
+    "fundFailed": "Bomba la pesa za majaribio halikujibu. Jaribu tena baada ya dakika moja.",
+    "needsSol": "Pochi hii bado haina SOL ya devnet ya kulipia ada za mtandao (biashara ya kwanza hugharimu takriban SOL 0.003). Bomba la pesa za majaribio limeishiwa na SOL kwa sasa, na airdrop ya umma ya Solana imefungwa.",
+    "needsSolHow": "Pata SOL ya devnet bila malipo kwenye faucet.solana.com kwa kubandika anwani ya pochi hii, au unganisha Phantom au Solflare iliyowekwa kwenye devnet.",
+    "solFaucet": "Fungua faucet.solana.com",
+    "newTab": "(inafunguka kwenye kichupo kipya)",
+    "positions": "Nafasi zako",
+    "disconnect": "Tenganisha",
+    "forget": "Futa pochi hii ya majaribio",
+    "forgetConfirm": "Ufute pochi hii ya majaribio? Pesa zake za majaribio na nafasi zake haziwezi kurejeshwa.",
+    "close": "Funga",
+    "testMoney": "Pesa za majaribio, hazina thamani halisi."
+  },
+  "trade": {
+    "heading": "Biashara",
+    "testMoney": "Pesa za majaribio, hazina thamani halisi.",
+    "modeLabel": "Nunua au uza",
+    "buy": "Nunua",
+    "sell": "Uza",
+    "sideLabel": "Matokeo",
+    "sideYes": "NDIYO",
+    "sideNo": "HAPANA",
+    "action": {
+      "buyyes": "Nunua NDIYO",
+      "buyno": "Nunua HAPANA",
+      "sellyes": "Uza NDIYO",
+      "sellno": "Uza HAPANA"
+    },
+    "amountBuy": "Kiasi kwa mUSDC",
+    "amountSell": "Hisa za kuuza",
+    "holding": "Una hisa {amount} za {side}.",
+    "max": "Zote",
+    "invalidAmount": "Weka kiasi, kama 5 au 12.5.",
+    "quoteHeading": "Bei yako",
+    "quoteLoading": "Tunapata bei hai…",
+    "quoteLive": "Bei hai, imeigwa kwenye devnet. Husasishwa kila baada ya sekunde chache.",
+    "estimateNote": "Ni makadirio tu. Unganisha pochi upate bei kamili.",
+    "estimateNoFunds": "Ni makadirio tu: pochi hii haina pesa za kutosha kwa biashara hii.",
+    "sharesOut": "Hisa utakazopata",
+    "usdcOut": "mUSDC utakazopata",
+    "avgPrice": "Bei ya wastani kwa hisa",
+    "avgPriceValue": "{price} mUSDC",
+    "priceAfter": "Uwezekano wa NDIYO baada ya biashara yako",
+    "fee": "Ada ({percent} ya upande wa mUSDC)",
+    "payout": "Utakacholipwa {side} ikishinda",
+    "minOut": "Kiwango cha chini utakachopata (utelezi wa bei {slippage})",
+    "slippage": "Utelezi wa bei",
+    "slippageHint": "Bei ikibadilika zaidi ya kiasi hiki kabla biashara yako haijakamilika, inaghairiwa na hakuna pesa inayotumika.",
+    "confirm": "Thibitisha: {action}",
+    "connectFirst": "Unganisha pochi ili kufanya biashara.",
+    "notEnoughUsdc": "mUSDC za majaribio hazitoshi. Tumia Pata pesa za majaribio kwenye menyu ya pochi.",
+    "notEnoughShares": "Huna hisa nyingi kiasi hicho.",
+    "needsSol": "Pochi yako inahitaji kwanza SOL kidogo ya devnet kwa ada za mtandao. Angalia menyu ya pochi.",
+    "signingExtension": "Idhinisha muamala kwenye {name}…",
+    "signingBurner": "Tunasaini kwa pochi yako ya majaribio…",
+    "sending": "Tunatuma kwenye Solana devnet…",
+    "confirmed": "Imekamilika. Biashara yako iko kwenye devnet.",
+    "viewTx": "Tazama muamala kwenye Solscan (devnet)",
+    "newTab": "(inafunguka kwenye kichupo kipya)",
+    "error": {
+      "slippage": "Bei ilibadilika zaidi ya utelezi uliouruhusu, kwa hivyo hakuna kilichofanyika. Angalia bei mpya kisha jaribu tena.",
+      "expired": "Biashara kwenye soko hili imefungwa.",
+      "rejected": "Ulighairi kwenye pochi yako. Hakuna kilichotumwa.",
+      "noSol": "Pochi yako haina SOL ya devnet kwa ada ya mtandao.",
+      "failed": "Biashara haikufanikiwa. Hakuna pesa iliyotumika isipokuwa ada yoyote ya mtandao."
+    },
+    "closed": "Biashara imefungwa. Soko hujiamua lenyewe kutokana na chanzo chake cha data; rudi hapa kudai ukishinda.",
+    "resolved": "Soko hili limeamuliwa kuwa {outcome}.",
+    "claim": "Dai mUSDC {amount}",
+    "claimNothing": "Huna hisa zilizoshinda za kudai kwenye soko hili.",
+    "claimed": "Umedai. mUSDC ziko kwenye pochi yako.",
+    "redeem": "Badilisha jozi {amount} kwa mUSDC {amount}",
+    "redeemExplain": "Una NDIYO na HAPANA zote mbili. NDIYO moja pamoja na HAPANA moja hulipa mUSDC 1 kamili kila mara, upande wowote ukishinda, kwa hivyo unaweza kubadilisha kila jozi kurudi kuwa mUSDC 1 sasa hivi, bila ada.",
+    "redeemChecking": "Tunakagua ubadilishaji kwenye devnet kwanza…",
+    "redeemed": "Imebadilishwa. mUSDC ziko kwenye pochi yako.",
+    "prepared": "Msaidizi wako wa sauti amejaza hii. Ikague, kisha thibitisha ili kusaini kwenye pochi yako mwenyewe.",
+    "aiNote": "Msaidizi wa sauti anaweza kujaza biashara, lakini ni wewe tu unayeweza kuisaini.",
+    "exampleNote": "Hili ni soko la mfano, kwa hivyo haliwezi kufanyiwa biashara."
+  },
+  "positions": {
+    "heading": "Nafasi yako",
+    "yesShares": "Hisa za NDIYO",
+    "noShares": "Hisa za HAPANA",
+    "value": "Thamani yake ni takriban mUSDC {value} kwa uwezekano wa sasa (kabla ya ada).",
+    "none": "Bado huna hisa zozote kwenye soko hili.",
+    "connect": "Unganisha pochi uone nafasi yako.",
+    "metaTitle": "Nafasi zako",
+    "metaDescription": "Kila soko la Nearcast ulilo na hisa, na thamani yake kwa uwezekano wa sasa. Pesa za majaribio za devnet pekee.",
+    "pageTitle": "Nafasi zako",
+    "pageIntro": "Kila soko ulilo na hisa, likisomwa moja kwa moja kutoka Solana devnet.",
+    "pageEmpty": "Bado huna nafasi. Chagua soko na ufanye biashara yako ya kwanza.",
+    "pageConnect": "Unganisha pochi uone nafasi zako.",
+    "loading": "Tunasoma nafasi zako kutoka devnet…",
+    "loadFailed": "Hatukuweza kusoma devnet sasa hivi. Jaribu tena baada ya muda mfupi.",
+    "openMarket": "Fungua soko",
+    "total": "Jumla: takriban mUSDC {value} kwa uwezekano wa sasa (kabla ya ada).",
+    "claimable": "Limeamuliwa: dai kwenye ukurasa wa soko",
+    "won": "Umeshinda: dai mUSDC {amount}",
+    "lost": "Umeshindwa: upande huu haukushinda",
+    "claimedStatus": "Imedaiwa"
+  },
+  "stats": {
+    "metaTitle": "Nearcast kwa takwimu",
+    "metaDescription": "Masoko, biashara, pochi, kiasi cha biashara na ada, zimehesabiwa moja kwa moja kutoka kwenye miamala ya Solana devnet. Pesa za majaribio, hazina thamani halisi.",
+    "title": "Nearcast kwa takwimu",
+    "intro": "Kila namba hapa imehesabiwa kutoka kwenye miamala ya Solana devnet, si kutoka kwenye hifadhidata yetu. Husasishwa takriban kila dakika 5.",
+    "testMoney": "Pesa za majaribio, hazina thamani halisi: kila kiasi ni mUSDC ya devnet.",
+    "loading": "Tunahesabu kutoka devnet…",
+    "updated": "{minutes, plural, =0 {Imesasishwa sasa hivi.} one {Imesasishwa dakika # iliyopita.} other {Imesasishwa dakika # zilizopita.}}",
+    "stale": "Devnet ina shughuli nyingi kwa sasa, kwa hivyo hizi ni namba za mwisho zilizopatikana vizuri.",
+    "unavailable": "Hatukuweza kusoma devnet sasa hivi, na bado hakuna namba zilizohifadhiwa. Jaribu tena baada ya dakika chache.",
+    "retry": "Jaribu tena",
+    "externalWallets": "Pochi za nje",
+    "externalWalletsNote": "Pochi {total} zimefanya biashara; {team} kati yake ni zetu",
+    "trades": "Biashara",
+    "tradesNote": "{external} kutoka pochi za nje",
+    "volume": "Kiasi cha biashara (mUSDC)",
+    "volumeNote": "{external} kutoka pochi za nje",
+    "fees": "Ada za muundaji zilizopatikana (mUSDC)",
+    "feesNote": "1% ya kila biashara, inayoshikiliwa na PDA yetu ya mamlaka",
+    "markets": "Masoko yaliyoundwa",
+    "marketsNote": "{open} yako wazi, {awaiting} yanasubiri kuamuliwa; miji {cities} katika nchi {countries}",
+    "settled": "Yameamuliwa kwa kanuni",
+    "settledNote": "na programu kutokana na kipimo kilichothibitishwa; hakuna mtu anayechagua mshindi",
+    "fallback": "Yameamuliwa kwa matokeo ya akiba",
+    "fallbackNote": "upande uliotangazwa, baada ya siku 3 bila kipimo",
+    "seeding": "Mtaji wa kuanzisha unahesabiwa peke yake: amana {deposits} za ukwasi zenye thamani ya mUSDC {amount} zilifungua masoko ({team} kutoka pochi ya mlinzi wetu). Mtaji wa kuanzisha si biashara na haumo kwenye kiasi cha biashara.",
+    "howTitle": "Jinsi tunavyohesabu",
+    "howTrades": "Biashara ni muamala uliofanikiwa kwenye mojawapo ya masoko yetu unaoita amri ya swap ya pm-AMM. Kwa kila soko tunasoma saini zake {cap} za karibuni zaidi, kisha kila muamala.",
+    "howVolume": "Kiasi cha biashara ni upande wa mUSDC wa kila ubadilishaji: kilichotoka kwenye pochi ya mfanyabiashara wakati wa kununua (pamoja na ada), au kilichoifikia wakati wa kuuza.",
+    "howWallets": "Pochi ni wasainiji tofauti wa ubadilishaji huo. Pochi za nje haziwajumuishi zetu wenyewe: pochi ya maendeleo ya mlinzi na pochi zetu za majaribio ya mwanzo hadi mwisho.",
+    "howFees": "Ada ni salio la mUSDC kwenye akaunti ya tokeni ya PDA yetu ya mamlaka. pm-AMM humlipa muundaji wa soko nusu ya ada yake ya 2%.",
+    "howCapped": "{count, plural, =0 {Hakuna soko lenye saini zaidi ya {cap}, kwa hivyo hakuna kilichoachwa.} one {Soko # lina saini zaidi ya {cap}, kwa hivyo biashara zake za zamani zaidi zimeachwa.} other {Masoko # yana saini zaidi ya {cap}, kwa hivyo biashara zao za zamani zaidi zimeachwa.}}",
+    "linksIntro": "Jikagulie mwenyewe kwenye Solscan (devnet):",
+    "linkProgram": "Programu yetu ya kuamua matokeo",
+    "linkAuthority": "PDA ya mamlaka (muundaji wa soko; hupata ada)",
+    "linkSample": "Biashara ya mfano (ununuzi wetu wa kwanza wa majaribio)",
+    "linkApi": "Namba hizi kama JSON",
+    "tradesTitle": "Biashara za karibuni",
+    "tradesCaption": "Biashara za karibuni zaidi kwenye masoko ya Nearcast, za karibuni kwanza. Pochi za timu zimewekwa alama.",
+    "tradesEmpty": "Bado hakuna biashara. Chagua soko na uwe wa kwanza.",
+    "colMarket": "Soko",
+    "colSide": "Upande",
+    "colAmount": "mUSDC",
+    "colWallet": "Pochi",
+    "colTime": "Muda",
+    "side": {
+      "usdcToYes": "Nunua NDIYO",
+      "usdcToNo": "Nunua HAPANA",
+      "yesToUsdc": "Uza NDIYO",
+      "noToUsdc": "Uza HAPANA",
+      "yesToNo": "NDIYO kwenda HAPANA",
+      "noToYes": "HAPANA kwenda NDIYO"
+    },
+    "teamBadge": "timu",
+    "viewTx": "Tazama biashara hii kwenye Solscan",
+    "footerLink": "Takwimu"
+  }
+}

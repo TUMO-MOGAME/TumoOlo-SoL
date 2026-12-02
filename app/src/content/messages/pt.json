@@ -1,1 +1,522 @@
-{}
+{
+  "meta": {
+    "title": "Nearcast: mercados de previsão sobre o lugar onde você mora",
+    "description": "Chuva, calor e a sua moeda, na sua própria cidade. Construído sobre o pm-AMM, liquidado por oráculos, não por um administrador. Apenas dinheiro de teste da devnet.",
+    "machineTranslated": "Esta página foi traduzida automaticamente e ainda não foi revisada."
+  },
+  "nav": {
+    "brand": "Nearcast",
+    "search": "Busque sua cidade",
+    "nearMe": "Perto de mim",
+    "wallet": "Conectar carteira",
+    "skip": "Pular para o conteúdo"
+  },
+  "tabs": {
+    "nearMe": "Perto de mim",
+    "live": "Ao vivo",
+    "closingSoon": "Fecham em breve",
+    "new": "Novos",
+    "weather": "Clima",
+    "currency": "Moeda"
+  },
+  "home": {
+    "discover": "Descubra",
+    "cities": "Lagos,Lima,Seul,Nairóbi,Manila,Londres",
+    "lede": "Vai chover na sua roça neste fim de semana? A sua moeda vai cair até sexta? Assuma uma posição com poucos toques. Cada mercado se liquida sozinho com base em dados públicos, não na palavra de uma pessoa.",
+    "comingSoon": "Mercados para a sua cidade chegam em breve."
+  },
+  "outcome": {
+    "yes": "Sim",
+    "no": "Não"
+  },
+  "notice": {
+    "testMoney": "Apenas dinheiro de teste da devnet. Ele não tem valor real."
+  },
+  "footer": {
+    "privacy": "Privacidade",
+    "builtOn": "Construído sobre o PREDICT pm-AMM · Dados do clima por Open-Meteo (CC BY 4.0)"
+  },
+  "legal": {
+    "legalName": "[LEGAL NAME]",
+    "legalStatus": "[LEGAL STATUS, e.g. sole proprietor]",
+    "registration": "[REGISTRATION NUMBER, or Not registered]",
+    "address": "[PHYSICAL ADDRESS]",
+    "phone": "[PHONE]",
+    "email": "[EMAIL]",
+    "infoOfficerName": "[INFORMATION OFFICER NAME]",
+    "infoOfficerEmail": "[INFORMATION OFFICER EMAIL]",
+    "footerHeading": "Informações legais",
+    "nameLabel": "Nome",
+    "statusLabel": "Natureza jurídica",
+    "registrationLabel": "Registro",
+    "addressLabel": "Endereço",
+    "phoneLabel": "Telefone",
+    "emailLabel": "E-mail",
+    "testMoney": "Dinheiro de teste, sem valor real. O Nearcast funciona apenas na Solana devnet.",
+    "pmAmm": "Os mercados funcionam sobre o PREDICT pm-AMM.",
+    "openMeteoBefore": "Dados do clima por",
+    "openMeteo": "Open-Meteo",
+    "openMeteoLicence": "CC BY 4.0",
+    "privacy": "Política de privacidade"
+  },
+  "privacy": {
+    "metaTitle": "Política de privacidade · Nearcast",
+    "metaDescription": "O que o Nearcast coleta (quase nada), por quê, quem mais vê e os seus direitos segundo a POPIA.",
+    "title": "Política de privacidade",
+    "template": "Modelo: esta política ainda não foi revisada por um consultor jurídico, e esta versão foi traduzida automaticamente do inglês; a versão em inglês é a que vale. O texto entre [colchetes] precisa ser preenchido ou conferido antes do lançamento.",
+    "lastUpdated": "Última atualização: 1º de dezembro de 2026",
+    "sections": {
+      "summary": {
+        "heading": "Em resumo",
+        "body": "O Nearcast não tem contas nem formulários de cadastro, e não usa cookies. A sua localização é calculada no seu próprio navegador e nunca é enviada para nós. Quando você negocia, o endereço da sua carteira e as suas operações são gravados na Solana devnet, uma blockchain pública de teste que qualquer pessoa pode ler. O dinheiro da devnet é dinheiro de teste, sem valor real."
+      },
+      "responsible": {
+        "heading": "Quem é o responsável",
+        "body": "A parte responsável segundo a Lei de Proteção de Informações Pessoais (POPIA) é {legalName} ({legalStatus}, registro: {registration}), {address}. Telefone {phone}, e-mail {email}."
+      },
+      "officer": {
+        "heading": "Encarregado de informações",
+        "body": "O nosso encarregado de informações é {infoOfficerName}. Fale com essa pessoa pelo {infoOfficerEmail} sobre qualquer assunto desta política."
+      },
+      "collect": {
+        "heading": "O que é coletado, e por quê",
+        "items": {
+          "accounts": "Sem contas, sem rastreamento e sem cookies. Não pedimos o seu nome, e-mail ou telefone. O idioma que você escolhe fica no endereço da página, não em um cookie. Se você usar a carteira de teste, a chave dela e uma lista dos mercados que você resgatou ficam salvas apenas no seu próprio navegador (armazenamento local deste dispositivo). Elas nunca são enviadas para nós, e você pode apagar a carteira de teste no menu da carteira.",
+          "location": "A sua localização: se você tocar em \"Perto de mim\", o seu navegador pede permissão e calcula a cidade mais próxima da nossa lista. As coordenadas ficam no seu navegador. Elas nunca são enviadas para nós nem armazenadas.",
+          "wallet": "O endereço da sua carteira e as suas operações: quando você conecta uma carteira e negocia, o endereço público da sua carteira, o mercado, o lado e o valor são enviados para a Solana devnet. É assim que uma blockchain funciona: o registro é público, permanente e visível para qualquer pessoa. Se preferir, use uma carteira que não esteja ligada à sua identidade real.",
+          "ip": "O seu endereço IP: a nossa hospedagem e os provedores de RPC da blockchain veem o seu endereço IP e os dados do seu navegador, porque toda requisição na internet os carrega. Eles usam isso para entregar a página, manter o serviço seguro e bloquear abusos.",
+          "analytics": "Estatísticas de visitas: contamos as visualizações de página com o Vercel Web Analytics, que não usa cookies e não identifica você. Isso serve apenas para ver quais páginas são úteis.",
+          "voice": "Agente de voz (só se você usar): se você tocar no botão do microfone, a sua voz e a conversa são enviadas para a ElevenLabs para que o agente possa entender e responder você. O microfone nunca é ligado sem que você toque no botão.",
+          "faucet": "Dinheiro de teste: se você pedir dinheiro de teste da devnet, o endereço da sua carteira (e o seu endereço IP, para limitar abusos) é enviado para o faucet do pm-AMM."
+        }
+      },
+      "operators": {
+        "heading": "Quem mais trata informações (operadores)",
+        "items": {
+          "vercel": "Vercel Inc. (Estados Unidos): hospeda o site e roda o Web Analytics sem cookies. Vê endereços IP e detalhes das requisições.",
+          "rpc": "OrbitFlare [verify country] e o RPC público da devnet da Solana Foundation (api.devnet.solana.com): repassam as suas transações para a Solana devnet. Veem endereços IP e endereços de carteira.",
+          "faucet": "O faucet da devnet do PREDICT pm-AMM (pm-amm-devnet.vercel.app, hospedado pela Vercel): envia dinheiro de teste. Vê o endereço da sua carteira e o seu endereço IP.",
+          "elevenlabs": "ElevenLabs (Estados Unidos), apenas quando você usa o agente de voz: processa a sua voz e a conversa.",
+          "data": "Open-Meteo (clima, Suíça), Frankfurter (taxas de câmbio) e Switchboard (oráculos): fornecem os dados públicos que liquidam os mercados. Quem os consulta são os nossos servidores e os oráculos; o seu navegador não, e eles não recebem nenhuma informação sobre você."
+        },
+        "wallets": "O seu aplicativo de carteira (por exemplo Phantom ou Solflare) é escolhido por você e funciona segundo a sua própria política de privacidade."
+      },
+      "crossBorder": {
+        "heading": "Transferências internacionais",
+        "body": "A nossa hospedagem, os provedores de RPC e o agente de voz ficam fora da África do Sul, principalmente nos Estados Unidos. Usamos esses serviços porque são necessários para operar o serviço, e eles seguem os seus próprios termos de proteção de dados. A seção 72 da POPIA permite essas transferências quando o destinatário está sujeito a uma proteção comparável ou quando a transferência é necessária para prestar o serviço que você pede. [Legal adviser: confirm the basis for each operator.]"
+      },
+      "retention": {
+        "heading": "Por quanto tempo é guardado",
+        "items": {
+          "location": "Localização: nunca é armazenada.",
+          "logs": "Registros de requisições da hospedagem e do RPC (endereços IP): guardados pela Vercel e pelos provedores de RPC por um curto período, segundo as suas próprias políticas [verify periods].",
+          "analytics": "Estatísticas de visitas: guardadas apenas como totais anônimos.",
+          "voice": "Conversas de voz: [CONFIGURE in the ElevenLabs agent settings, e.g. deleted after 30 days].",
+          "chain": "Endereços de carteira e operações na Solana devnet: permanentes e públicos. Ninguém, nem nós, pode apagá-los. A Solana pode reiniciar a devnet de tempos em tempos."
+        }
+      },
+      "rights": {
+        "heading": "Os seus direitos",
+        "body": "Segundo a POPIA, você pode perguntar se temos informações sobre você e pedir uma cópia delas, pedir que as corrijamos ou apaguemos, se opor ao tratamento delas e reclamar ao Information Regulator (o Regulador de Informações). Como guardamos quase nada que identifique você, a maioria dos pedidos será respondida com \"não temos nada\". Não podemos alterar nem apagar registros em uma blockchain pública. Fale com o nosso encarregado de informações pelo {infoOfficerEmail}."
+      },
+      "regulator": {
+        "heading": "O Information Regulator (África do Sul)",
+        "body": "Woodmead North Office Park, 54 Maxwell Drive, Woodmead, Johannesburg, 2191. Telefone 010 023 5200, ligação gratuita 0800 017 160. Dúvidas gerais: enquiries@inforegulator.org.za. Reclamações sobre a POPIA: POPIAComplaints@inforegulator.org.za. Site: inforegulator.org.za."
+      },
+      "security": {
+        "heading": "Segurança",
+        "body": "O site é servido apenas por HTTPS, com cabeçalhos de segurança rígidos. Não mantemos nenhum banco de dados de visitantes. Só a sua carteira pode assinar uma operação; o agente de IA pode explicar e preparar uma operação, mas nunca assiná-la."
+      },
+      "changes": {
+        "heading": "Alterações",
+        "body": "Se esta política mudar, a nova versão será publicada nesta página com uma nova data."
+      }
+    }
+  },
+  "notFound": {
+    "title": "Página não encontrada",
+    "body": "Essa página não existe, ou o mercado já fechou e foi substituído.",
+    "home": "Voltar aos mercados"
+  },
+  "city": {
+    "searchLabel": "Busque sua cidade",
+    "placeholder": "Busque sua cidade",
+    "listLabel": "Cidades",
+    "noMatch": "Nenhuma cidade da nossa lista corresponde a “{query}”.",
+    "results": "{count, plural, =0 {Nenhuma cidade corresponde.} one {# cidade corresponde. Use as setas para cima e para baixo para escolher.} other {# cidades correspondem. Use as setas para cima e para baixo para escolher.}}",
+    "nearMe": "Perto de mim",
+    "nearMeLabel": "Usar a minha localização para escolher a cidade mais próxima",
+    "locating": "Procurando a cidade mais próxima…",
+    "denied": "A permissão de localização foi recusada. Busque a sua cidade em vez disso.",
+    "unavailable": "A sua localização não está disponível. Busque a sua cidade em vez disso.",
+    "found": "Mostrando {city}, a cidade mais próxima da nossa lista.",
+    "privacy": "Perto de mim lê a sua localização apenas dentro deste navegador para escolher a cidade mais próxima. Ela nunca é enviada para nós e nunca é armazenada.",
+    "current": "Mostrando mercados de {city}",
+    "change": "Trocar de cidade"
+  },
+  "markets": {
+    "heading": "Mercados em {city}",
+    "pickCity": "Escolha a sua cidade, ou toque em Perto de mim, para ver os mercados sobre o lugar onde você mora.",
+    "featured": "Destaques em {city}",
+    "cityList": "Todos os mercados de {city}",
+    "movingToday": "Em movimento hoje",
+    "movingHint": "Outros lugares, com as maiores variações desde a abertura de cada mercado.",
+    "empty": "Ainda não há mercados para {city}. Novos mercados abrem todos os dias.",
+    "emptyTab": "Nenhum mercado corresponde a este filtro agora.",
+    "examples": "Ainda não há mercados ativos na devnet, então estes exemplos mostram como eles vão ficar.",
+    "offline": "Não conseguimos acessar a Solana devnet agora. Estes são exemplos, não mercados reais.",
+    "exampleBadge": "Exemplo",
+    "tabsLabel": "Filtros de mercados",
+    "noPrice": "Ainda sem preço",
+    "movedUp": "Subiu {points} pontos desde a abertura",
+    "movedDown": "Caiu {points} pontos desde a abertura",
+    "movedFlat": "Sem alteração desde a abertura",
+    "tabHeading": {
+      "nearMe": "Perto de mim",
+      "live": "Mercados ao vivo",
+      "closingSoon": "Fecham em breve",
+      "new": "Mercados novos",
+      "weather": "Mercados de clima",
+      "currency": "Mercados de moeda"
+    },
+    "count": "{count, plural, =0 {Nenhum mercado} one {# mercado} other {# mercados}}",
+    "view": "Ver mercado",
+    "chanceOfYes": "chance de SIM",
+    "yesShort": "SIM"
+  },
+  "market": {
+    "metric": {
+      "RainMm": "Chuva",
+      "TempMaxC": "Calor",
+      "TempMinC": "Frio",
+      "FxPerUsd": "Moeda"
+    },
+    "question": {
+      "RainMm": {
+        "AtLeast": "Vão cair pelo menos {threshold} mm de chuva em {city} em {day}?",
+        "Below": "Vão cair menos de {threshold} mm de chuva em {city} em {day}?"
+      },
+      "TempMaxC": {
+        "AtLeast": "{city} vai chegar a {threshold} °C em {day}?",
+        "Below": "{city} vai ficar abaixo de {threshold} °C em {day}?"
+      },
+      "TempMinC": {
+        "AtLeast": "{city} vai ficar em {threshold} °C ou mais durante a noite de {day}?",
+        "Below": "{city} vai cair abaixo de {threshold} °C em {day}?"
+      },
+      "FxPerUsd": {
+        "AtLeast": "1 dólar americano vai comprar pelo menos {threshold} {currency} em {day}?",
+        "Below": "1 dólar americano vai comprar menos de {threshold} {currency} em {day}?"
+      }
+    },
+    "rule": {
+      "RainMm": {
+        "AtLeast": "SIM se cair pelo menos {threshold} mm de chuva em {city} em {day}, no horário local.",
+        "Below": "SIM se cair menos de {threshold} mm de chuva em {city} em {day}, no horário local."
+      },
+      "TempMaxC": {
+        "AtLeast": "SIM se a temperatura máxima em {city} em {day}, no horário local, for de pelo menos {threshold} °C.",
+        "Below": "SIM se a temperatura máxima em {city} em {day}, no horário local, for inferior a {threshold} °C."
+      },
+      "TempMinC": {
+        "AtLeast": "SIM se a temperatura mínima em {city} em {day}, no horário local, for de pelo menos {threshold} °C.",
+        "Below": "SIM se a temperatura mínima em {city} em {day}, no horário local, for inferior a {threshold} °C."
+      },
+      "FxPerUsd": {
+        "AtLeast": "SIM se 1 dólar americano comprar pelo menos {threshold} {currency} pela cotação publicada para {day} (UTC).",
+        "Below": "SIM se 1 dólar americano comprar menos de {threshold} {currency} pela cotação publicada para {day} (UTC)."
+      }
+    },
+    "units": {
+      "RainMm": "{value} mm",
+      "TempMaxC": "{value} °C",
+      "TempMinC": "{value} °C",
+      "FxPerUsd": "{value} {currency}"
+    },
+    "chanceHeading": "Chance de SIM",
+    "yes": "SIM {percent}%",
+    "no": "NÃO {percent}%",
+    "barLabel": "SIM {yes}%, NÃO {no}%",
+    "ruleHeading": "A regra",
+    "sourceHeading": "De onde vem a resposta",
+    "sourceLink": "Abrir a fonte de dados fixada",
+    "sourceNewTab": "(abre em uma nova aba)",
+    "settlesAuto": "Este mercado é liquidado com base nessa fonte, a partir de {when}: o keeper do Nearcast informa o número, assinado com a nossa chave reserva de confiança (uma chave de administrador), e o programa aplica a regra para decidir SIM ou NÃO. Ninguém escolhe o vencedor.",
+    "fallback": "Se os dados nunca chegarem, este mercado é resolvido como {side}.",
+    "feedId": "Tarefa de dados fixada: {id}",
+    "weatherCredit": "Dados do clima por Open-Meteo (CC BY 4.0).",
+    "fxCredit": "Taxas de câmbio do Frankfurter.",
+    "statusHeading": "Situação",
+    "status": {
+      "open": "Aberto para negociação",
+      "closed": "Negociação encerrada. Aguardando os dados.",
+      "settled": "Liquidado: a medição foi {value}, então {outcome} venceu.",
+      "fallback": "Os dados nunca chegaram, então este mercado foi resolvido como {outcome}."
+    },
+    "endsIn": "A negociação termina em {time}",
+    "ended": "A negociação terminou",
+    "endsAt": "A negociação termina em {when} ({zone})",
+    "countdownDays": "{d} d {h} h {m} min",
+    "countdownHours": "{h} h {m} min {s} s",
+    "localTime": "Horário de {city}",
+    "utc": "UTC",
+    "solscan": "Ver no Solscan (devnet)",
+    "back": "Todos os mercados",
+    "example": "Este é um mercado de exemplo. Ele não está na devnet e não pode ser negociado.",
+    "tradingSoon": "A negociação abre aqui em breve.",
+    "detailsHeading": "Detalhes do mercado",
+    "addressLabel": "Conta do mercado"
+  },
+  "agent": {
+    "button": "Fale com o Nearcast",
+    "buttonHint": "Inicia uma conversa por voz. O seu microfone só liga depois que você tocar aqui.",
+    "note": "IA · dinheiro de teste · você assina cada operação",
+    "noteFooter": "Fale com o Nearcast (o botão redondo do microfone): IA · dinheiro de teste · você assina cada operação.",
+    "panelLabel": "Guia de voz do Nearcast",
+    "status": {
+      "connecting": "Conectando…",
+      "listening": "Ouvindo",
+      "speaking": "O Nearcast está falando",
+      "ended": "Conversa encerrada.",
+      "timeUp": "O tempo acabou: cada conversa dura até 3 minutos."
+    },
+    "errors": {
+      "notConfigured": "O guia de voz ainda não está configurado. Você ainda pode navegar e negociar.",
+      "rateLimited": "Muitas sessões de voz neste momento. Tente de novo em um minuto.",
+      "mic": "Não conseguimos usar o seu microfone. Permita o acesso no navegador e tente de novo.",
+      "failed": "O guia de voz não conseguiu se conectar. Tente de novo."
+    },
+    "timeLeft": "Faltam {time}",
+    "timeLeftLabel": "Faltam {minutes, plural, one {# minuto} other {# minutos}} {seconds, plural, one {# segundo} other {# segundos}}",
+    "end": "Encerrar",
+    "endLabel": "Encerrar a conversa",
+    "again": "Falar de novo",
+    "close": "Fechar",
+    "privacy": "Enquanto isto estiver ligado, a sua voz vai para a ElevenLabs. Ela nunca vê a sua carteira nem a sua localização.",
+    "context": {
+      "city": "O usuário está vendo mercados de {city}.",
+      "market": "O usuário está vendo o mercado {id}: \"{question}\", chance de SIM {percent}%.",
+      "marketNoPrice": "O usuário está vendo o mercado {id}: \"{question}\", ainda sem preço.",
+      "ticketFilled": "O formulário da operação na tela está preenchido. O usuário precisa conferi-lo e confirmar na própria carteira."
+    },
+    "tools": {
+      "unit": "USDC de teste (mUSDC), dinheiro de teste sem valor real",
+      "risk": "Você pode perder todo o valor que colocar.",
+      "chance": "O mercado acha que SIM tem cerca de {percent}% de chance.",
+      "noPrice": "Este mercado ainda não tem preço.",
+      "noMeans": "NÃO vence se isso não acontecer.",
+      "fallback": "Se os dados nunca chegarem, este mercado é resolvido como {side}.",
+      "perStake": "Aproximadamente: {stake} USDC de teste em SIM pagam cerca de {yesPayout} se SIM vencer; {stake} em NÃO pagam cerca de {noPayout} se NÃO vencer. Se o seu lado perder, você perde os {stake} inteiros.",
+      "noStakeExample": "Não há um preço ao vivo para calcular um pagamento agora.",
+      "indicative": "Apenas indicativo, com base na chance atual. Não inclui o impacto no preço nem as taxas; o painel de negociação mostra a cotação exata antes de você confirmar.",
+      "ticketReady": "O formulário da operação está preenchido; confira e confirme na sua carteira.",
+      "noOpenMarkets": "Não há mercados abertos para {city} agora. Novos mercados abrem todos os dias.",
+      "examples": "A devnet ainda não tem mercados ativos, então estes são exemplos. Eles mostram como os mercados funcionam, mas não podem ser negociados.",
+      "status": {
+        "open": "Aberto para negociação.",
+        "closed": "A negociação foi encerrada. Aguardando os dados.",
+        "settled": "Liquidado.",
+        "fallback": "Resolvido pela opção reserva porque os dados nunca chegaram."
+      },
+      "errors": {
+        "side": "O lado precisa ser SIM (YES) ou NÃO (NO).",
+        "amountInvalid": "O valor precisa ser um número maior que 0.",
+        "amountTooBig": "O valor pode ser no máximo {max} USDC de teste.",
+        "unknownMarket": "Não encontro esse mercado. Use findMarkets para obter um id de mercado.",
+        "closed": "Esse mercado não está aberto para negociação.",
+        "example": "Esse é um mercado de exemplo. Ele não está na devnet e não pode ser negociado.",
+        "noPrice": "Esse mercado não tem um preço utilizável agora.",
+        "unknownCity": "Ainda não há mercados para essa cidade.",
+        "topic": "O tema precisa ser chuva, calor, frio, moeda ou qualquer (rain, heat, cold, currency ou any).",
+        "ticket": "Não foi possível preencher o formulário da operação. Peça ao usuário para preenchê-lo na página do mercado.",
+        "data": "Não foi possível carregar os dados do mercado. Tente de novo daqui a pouco."
+      }
+    }
+  },
+  "wallet": {
+    "connect": "Conectar carteira",
+    "connectShort": "Carteira",
+    "pillLabel": "Carteira {address}, {balance} mUSDC de teste. Abra o menu da carteira.",
+    "menuHeading": "Sua carteira",
+    "connectHeading": "Conecte uma carteira",
+    "detectedHeading": "Carteiras neste navegador",
+    "noneDetected": "Nenhuma extensão de carteira encontrada. Instale Phantom, Solflare ou Backpack e mude para a devnet, ou use uma carteira de teste.",
+    "connectNamed": "Conectar {name}",
+    "burnerButton": "Usar uma carteira de teste",
+    "burnerNote": "Carteira de teste neste dispositivo, apenas dinheiro de teste. Sem instalar nada, sem cadastro. Ela fica neste navegador, então limpar os dados do site apaga a carteira.",
+    "burnerLabel": "Carteira de teste neste dispositivo, apenas dinheiro de teste",
+    "extensionLabel": "Conectada com {name}",
+    "devnetNote": "O Nearcast funciona na Solana devnet. Se a sua carteira pedir, mude para a devnet.",
+    "connecting": "Conectando…",
+    "rejected": "A carteira não se conectou. Tente de novo.",
+    "addressLabel": "Endereço",
+    "copy": "Copiar endereço",
+    "copied": "Endereço copiado",
+    "balanceLabel": "Dinheiro de teste",
+    "balance": "{amount} mUSDC",
+    "solLabel": "SOL da devnet para as taxas de rede",
+    "sol": "{amount} SOL",
+    "loadingBalance": "Lendo o saldo…",
+    "getTestMoney": "Pegar dinheiro de teste",
+    "funding": "Pedindo ao faucet 1.000 mUSDC de teste…",
+    "funded": "Foram adicionados {usdc} mUSDC de teste.",
+    "fundedSol": "Foram adicionados {usdc} mUSDC de teste e {sol} SOL da devnet.",
+    "rateLimited": "Esta carteira já recebeu dinheiro de teste na última hora. Tente de novo mais tarde.",
+    "fundFailed": "O faucet de dinheiro de teste não respondeu. Tente de novo em um minuto.",
+    "needsSol": "Esta carteira ainda não tem SOL da devnet para pagar as taxas de rede (uma primeira operação custa cerca de 0,003 SOL). O faucet de dinheiro de teste está sem SOL no momento, e o airdrop público da Solana está fechado.",
+    "needsSolHow": "Pegue SOL da devnet de graça em faucet.solana.com colando o endereço desta carteira, ou conecte a Phantom ou a Solflare configurada na devnet.",
+    "solFaucet": "Abrir faucet.solana.com",
+    "newTab": "(abre em uma nova aba)",
+    "positions": "Suas posições",
+    "disconnect": "Desconectar",
+    "forget": "Apagar esta carteira de teste",
+    "forgetConfirm": "Apagar esta carteira de teste? O dinheiro de teste e as posições dela não poderão ser recuperados.",
+    "close": "Fechar",
+    "testMoney": "Dinheiro de teste, sem valor real."
+  },
+  "trade": {
+    "heading": "Negociar",
+    "testMoney": "Dinheiro de teste, sem valor real.",
+    "modeLabel": "Comprar ou vender",
+    "buy": "Comprar",
+    "sell": "Vender",
+    "sideLabel": "Resultado",
+    "sideYes": "SIM",
+    "sideNo": "NÃO",
+    "action": {
+      "buyyes": "Comprar SIM",
+      "buyno": "Comprar NÃO",
+      "sellyes": "Vender SIM",
+      "sellno": "Vender NÃO"
+    },
+    "amountBuy": "Valor em mUSDC",
+    "amountSell": "Cotas para vender",
+    "holding": "Você tem {amount} cotas de {side}.",
+    "max": "Máx.",
+    "invalidAmount": "Digite um valor, como 5 ou 12.5.",
+    "quoteHeading": "Sua cotação",
+    "quoteLoading": "Obtendo uma cotação ao vivo…",
+    "quoteLive": "Cotação ao vivo, simulada na devnet. Atualiza a cada poucos segundos.",
+    "estimateNote": "Apenas uma estimativa. Conecte uma carteira para ter uma cotação exata.",
+    "estimateNoFunds": "Apenas uma estimativa: esta carteira não tem o suficiente para esta operação.",
+    "sharesOut": "Cotas que você recebe",
+    "usdcOut": "mUSDC que você recebe",
+    "avgPrice": "Preço médio por cota",
+    "avgPriceValue": "{price} mUSDC",
+    "priceAfter": "Chance de SIM depois da sua operação",
+    "fee": "Taxa ({percent} do lado em mUSDC)",
+    "payout": "Pago se {side} vencer",
+    "minOut": "O mínimo que você vai receber ({slippage} de slippage)",
+    "slippage": "Slippage (variação de preço)",
+    "slippageHint": "Se o preço mudar mais do que isso antes de a sua operação ser concluída, ela é cancelada e nada é gasto.",
+    "confirm": "Confirmar: {action}",
+    "connectFirst": "Conecte uma carteira para negociar.",
+    "notEnoughUsdc": "mUSDC de teste insuficiente. Use Pegar dinheiro de teste no menu da carteira.",
+    "notEnoughShares": "Você não tem tantas cotas.",
+    "needsSol": "A sua carteira precisa primeiro de um pouco de SOL da devnet para as taxas de rede. Veja o menu da carteira.",
+    "signingExtension": "Aprove a transação na {name}…",
+    "signingBurner": "Assinando com a sua carteira de teste…",
+    "sending": "Enviando para a Solana devnet…",
+    "confirmed": "Pronto. A sua operação está na devnet.",
+    "viewTx": "Ver a transação no Solscan (devnet)",
+    "newTab": "(abre em uma nova aba)",
+    "error": {
+      "slippage": "O preço mudou mais do que o seu slippage permite, então nada aconteceu. Confira a nova cotação e tente de novo.",
+      "expired": "A negociação neste mercado foi encerrada.",
+      "rejected": "Você cancelou na sua carteira. Nada foi enviado.",
+      "noSol": "A sua carteira não tem SOL da devnet para a taxa de rede.",
+      "failed": "A operação não foi concluída. Nada foi gasto, exceto uma eventual taxa de rede."
+    },
+    "closed": "Negociação encerrada. O mercado se liquida sozinho a partir da sua fonte de dados; volte aqui para resgatar se você ganhar.",
+    "resolved": "Este mercado foi resolvido como {outcome}.",
+    "claim": "Resgatar {amount} mUSDC",
+    "claimNothing": "Você não tem cotas vencedoras para resgatar neste mercado.",
+    "claimed": "Resgatado. Os mUSDC estão na sua carteira.",
+    "redeem": "Trocar {amount} pares por {amount} mUSDC",
+    "redeemExplain": "Você tem SIM e NÃO ao mesmo tempo. Um SIM mais um NÃO sempre pagam exatamente 1 mUSDC, seja qual for o lado vencedor, então você pode trocar cada par de volta por 1 mUSDC agora, sem taxa.",
+    "redeemChecking": "Verificando a troca na devnet primeiro…",
+    "redeemed": "Trocado. Os mUSDC estão na sua carteira.",
+    "prepared": "O seu assistente de voz preencheu isto. Confira e depois confirme para assinar na sua própria carteira.",
+    "aiNote": "O assistente de voz pode preencher uma operação, mas só você pode assiná-la.",
+    "exampleNote": "Este é um mercado de exemplo, então não pode ser negociado."
+  },
+  "positions": {
+    "heading": "Sua posição",
+    "yesShares": "Cotas de SIM",
+    "noShares": "Cotas de NÃO",
+    "value": "Vale cerca de {value} mUSDC pela chance atual (antes das taxas).",
+    "none": "Você ainda não tem cotas neste mercado.",
+    "connect": "Conecte uma carteira para ver a sua posição.",
+    "metaTitle": "Suas posições",
+    "metaDescription": "Todos os mercados do Nearcast em que você tem cotas, e quanto elas valem pela chance atual. Apenas dinheiro de teste da devnet.",
+    "pageTitle": "Suas posições",
+    "pageIntro": "Todos os mercados em que você tem cotas, lidos ao vivo da Solana devnet.",
+    "pageEmpty": "Ainda não há posições. Escolha um mercado e faça a sua primeira operação.",
+    "pageConnect": "Conecte uma carteira para ver as suas posições.",
+    "loading": "Lendo as suas posições na devnet…",
+    "loadFailed": "Não conseguimos ler a devnet agora. Tente de novo daqui a pouco.",
+    "openMarket": "Abrir mercado",
+    "total": "Total: cerca de {value} mUSDC pelas chances atuais (antes das taxas).",
+    "claimable": "Resolvido: resgate na página do mercado",
+    "won": "Você ganhou: resgate {amount} mUSDC",
+    "lost": "Perdeu: este lado não venceu",
+    "claimedStatus": "Resgatado"
+  },
+  "stats": {
+    "metaTitle": "Nearcast em números",
+    "metaDescription": "Mercados, operações, carteiras, volume e taxas, contados direto das transações da Solana devnet. Dinheiro de teste, sem valor real.",
+    "title": "Nearcast em números",
+    "intro": "Cada número aqui é contado a partir de transações da Solana devnet, não de um banco de dados nosso. Atualiza mais ou menos a cada 5 minutos.",
+    "testMoney": "Dinheiro de teste, sem valor real: todos os valores são mUSDC da devnet.",
+    "loading": "Contando a partir da devnet…",
+    "updated": "Atualizado {minutes, plural, =0 {agora mesmo} one {há # min} other {há # min}}.",
+    "stale": "A devnet está ocupada agora, então estes são os últimos números válidos.",
+    "unavailable": "Não conseguimos ler a devnet agora, e ainda não há números salvos. Tente de novo em alguns minutos.",
+    "retry": "Tentar de novo",
+    "externalWallets": "Carteiras externas",
+    "externalWalletsNote": "{total} carteiras negociaram; {team} delas são nossas",
+    "trades": "Operações",
+    "tradesNote": "{external} de carteiras externas",
+    "volume": "Volume (mUSDC)",
+    "volumeNote": "{external} de carteiras externas",
+    "fees": "Taxas de criador recebidas (mUSDC)",
+    "feesNote": "1% de cada operação, guardado pela nossa PDA de autoridade",
+    "markets": "Mercados criados",
+    "marketsNote": "{open} abertos, {awaiting} aguardando liquidação; {cities} cidades em {countries} países",
+    "settled": "Liquidados pela regra",
+    "settledNote": "pelo programa, a partir de uma medição atestada; nenhuma pessoa escolhe o vencedor",
+    "fallback": "Resolvidos pela opção reserva",
+    "fallbackNote": "o lado declarado, depois de 3 dias sem medição",
+    "seeding": "A liquidez inicial é contada à parte: {deposits} depósitos de liquidez no valor de {amount} mUSDC abriram os mercados ({team} vindos da carteira do nosso keeper). A liquidez inicial não é uma operação e não entra no volume.",
+    "howTitle": "Como contamos",
+    "howTrades": "Uma operação é uma transação bem-sucedida em um dos nossos mercados que chama a instrução swap do pm-AMM. Para cada mercado, lemos as {cap} assinaturas mais recentes e depois cada transação.",
+    "howVolume": "O volume é o lado em mUSDC de cada swap: o que saiu da carteira de quem negociou em uma compra (taxa incluída), ou o que chegou a ela em uma venda.",
+    "howWallets": "As carteiras são os assinantes distintos desses swaps. As carteiras externas não incluem as nossas: a carteira de desenvolvimento do keeper e as nossas carteiras de teste de ponta a ponta.",
+    "howFees": "As taxas são o saldo em mUSDC da conta de token da nossa PDA de autoridade. O pm-AMM paga ao criador do mercado metade da sua taxa de 2%.",
+    "howCapped": "{count, plural, =0 {Nenhum mercado tem mais de {cap} assinaturas, então nada fica de fora.} one {# mercado tem mais de {cap} assinaturas, então as operações mais antigas dele ficam de fora.} other {# mercados têm mais de {cap} assinaturas, então as operações mais antigas deles ficam de fora.}}",
+    "linksIntro": "Confira você mesmo no Solscan (devnet):",
+    "linkProgram": "O nosso programa resolvedor",
+    "linkAuthority": "A PDA de autoridade (criadora dos mercados; recebe as taxas)",
+    "linkSample": "Uma operação de exemplo (a nossa primeira compra de teste)",
+    "linkApi": "Estes números em JSON",
+    "tradesTitle": "Últimas operações",
+    "tradesCaption": "As operações mais recentes nos mercados do Nearcast, das mais novas para as mais antigas. As carteiras da equipe estão marcadas.",
+    "tradesEmpty": "Ainda não há operações. Escolha um mercado e seja o primeiro.",
+    "colMarket": "Mercado",
+    "colSide": "Lado",
+    "colAmount": "mUSDC",
+    "colWallet": "Carteira",
+    "colTime": "Hora",
+    "side": {
+      "usdcToYes": "Comprar SIM",
+      "usdcToNo": "Comprar NÃO",
+      "yesToUsdc": "Vender SIM",
+      "noToUsdc": "Vender NÃO",
+      "yesToNo": "SIM para NÃO",
+      "noToYes": "NÃO para SIM"
+    },
+    "teamBadge": "equipe",
+    "viewTx": "Ver esta operação no Solscan",
+    "footerLink": "Estatísticas"
+  }
+}

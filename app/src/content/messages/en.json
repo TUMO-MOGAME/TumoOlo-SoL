@@ -1,7 +1,8 @@
 {
   "meta": {
     "title": "Nearcast: prediction markets about the place you live",
-    "description": "Rain, heat and your currency, in your own city. Built on pm-AMM, settled by oracles, not by an admin. Devnet test money only."
+    "description": "Rain, heat and your currency, in your own city. Built on pm-AMM, settled by oracles, not by an admin. Devnet test money only.",
+    "machineTranslated": "This page was machine-translated and hasn't been reviewed yet."
   },
   "nav": {
     "brand": "Nearcast",
