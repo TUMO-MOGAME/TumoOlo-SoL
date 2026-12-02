@@ -189,6 +189,8 @@ export type DecodedRule = {
   feedHash: Buffer;
   fallbackYes: boolean;
   status: number;
+  settledValueE6: bigint;
+  yesWon: boolean;
 };
 
 /** Decodes the leading fields of a `MarketRule` account (IDL order). */
@@ -218,7 +220,10 @@ export function decodeRule(data: Buffer): DecodedRule {
   const feedHash = Buffer.from(data.subarray(o, (o += 32)));
   const fallbackYes = data[o++] === 1;
   const status = data[o++];
-  return { pmMarket, marketId, creator, city, latE2, lonE2, metric, comparison, thresholdE6, date, endTs, settleAfter, feedHash, fallbackYes, status };
+  const settledValueE6 = data.readBigInt64LE(o);
+  o += 8;
+  const yesWon = data[o++] === 1;
+  return { pmMarket, marketId, creator, city, latE2, lonE2, metric, comparison, thresholdE6, date, endTs, settleAfter, feedHash, fallbackYes, status, settledValueE6, yesWon };
 }
 
 /** Returns the list of mismatches between a plan and its on-chain rule (empty = good). */
