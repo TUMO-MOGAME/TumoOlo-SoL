@@ -1,6 +1,7 @@
 // Server-only: reads /stats from devnet. The RPC URL (it may carry an API key) never leaves the server.
 //
-// Rate limits (OrbitFlare free tier: 10 req/s): every call goes through one throttle (6 req/s) with back-off on 429,
+// Rate limits (OrbitFlare free tier: 10 req/s): every call goes through one throttle (6 req/s on
+// SOLANA_RPC_URL, 2 req/s on the stricter public devnet fallback) with back-off on 429,
 // and the work is cached in layers so a refresh only reads what is new:
 // - each transaction, once parsed, is cached for good (a confirmed transaction never changes);
 // - a market that stopped trading over an hour ago is scanned once and cached for good (pm-AMM refuses swaps after end_ts);
@@ -25,7 +26,8 @@ const REFRESH_SECONDS = 300;
 const FINAL_AFTER_S = 3600;
 
 const PUBLIC_DEVNET = "https://api.devnet.solana.com";
-const throttle = createThrottle(6);
+const keyedThrottle = createThrottle(6);
+const publicThrottle = createThrottle(2);
 const MARKET_CONCURRENCY = 4;
 const TX_CONCURRENCY = 3;
 
@@ -37,7 +39,7 @@ function rpcUrl(): string {
 
 async function rpc<T>(method: string, params: unknown[]): Promise<T> {
   return withRetry(async () => {
-    await throttle();
+    await (process.env.SOLANA_RPC_URL ? keyedThrottle : publicThrottle)();
     const res = await fetch(rpcUrl(), {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -52,7 +54,7 @@ async function rpc<T>(method: string, params: unknown[]): Promise<T> {
     if (body.error?.code === 429 || /rate limit|too many/i.test(body.error?.message ?? "")) throw new RateLimitedError(method);
     if (body.error) throw new Error(`RPC ${method} error: ${body.error.message ?? "unknown"}`);
     return body.result as T;
-  }, { tries: 4 });
+  }, { tries: 4, baseMs: 2000 });
 }
 
 class NotYetAvailable extends Error {}
