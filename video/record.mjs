@@ -303,7 +303,7 @@ const SCENES = {
       "test wallet funding",
     );
     await clickVisibly(page, trade.getByRole("button", { name: "Buy", exact: true }));
-    await clickVisibly(page, trade.getByRole("button", { name: "YES", exact: true }));
+    await clickVisibly(page, trade.getByRole("button", { name: /^YES/ } /* accessible name is e.g. "YES74.9%" */));
     const amount = trade.locator("#trade-amount");
     await clickVisibly(page, amount);
     await amount.fill("");
