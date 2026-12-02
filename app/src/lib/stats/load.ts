@@ -13,7 +13,7 @@ import { TEAM_ADDRESSES } from "@/content/teamWallets";
 import { getMarkets } from "@/lib/chain";
 import { MUSDC_MINT } from "@/lib/trade/constants";
 import { aggregate, type MarketScan, type Stats, type StatsMarket } from "./aggregate";
-import { createLastGood, createThrottle, RateLimitedError, withRetry, type Served } from "./fallback";
+import { createLastGood, createThrottle, mapPool, RateLimitedError, withRetry, type Served } from "./fallback";
 import { parseTx, type RawTx, type TxSummary } from "./parse";
 
 /** Our resolver's authority PDA: the pm-AMM creator of every Nearcast market, so it receives the creator fee. */
@@ -26,6 +26,8 @@ const FINAL_AFTER_S = 3600;
 
 const PUBLIC_DEVNET = "https://api.devnet.solana.com";
 const throttle = createThrottle(6);
+const MARKET_CONCURRENCY = 4;
+const TX_CONCURRENCY = 3;
 
 function rpcUrl(): string {
   const url = process.env.SOLANA_RPC_URL || PUBLIC_DEVNET;
@@ -50,7 +52,7 @@ async function rpc<T>(method: string, params: unknown[]): Promise<T> {
     if (body.error?.code === 429 || /rate limit|too many/i.test(body.error?.message ?? "")) throw new RateLimitedError(method);
     if (body.error) throw new Error(`RPC ${method} error: ${body.error.message ?? "unknown"}`);
     return body.result as T;
-  });
+  }, { tries: 4 });
 }
 
 class NotYetAvailable extends Error {}
@@ -68,15 +70,16 @@ const parsedTx = unstable_cache(
 
 async function scanMarket(market: string, strict: boolean): Promise<MarketScan> {
   const sigs = await rpc<{ signature: string; err: unknown }[]>("getSignaturesForAddress", [market, { limit: SIGNATURE_CAP, commitment: "confirmed" }]);
-  const txs: TxSummary[] = [];
-  for (const s of sigs) {
-    if (s.err !== null) continue; // failed transactions never count
+  const ok = sigs.filter((s) => s.err === null); // failed transactions never count
+  const parsed = await mapPool(ok, TX_CONCURRENCY, async (s) => {
     try {
-      txs.push(await parsedTx(s.signature));
+      return await parsedTx(s.signature);
     } catch (e) {
       if (strict || !(e instanceof NotYetAvailable)) throw e;
+      return null;
     }
-  }
+  });
+  const txs = parsed.filter((t): t is TxSummary => t !== null);
   return { market, signatures: sigs.length, capped: sigs.length >= SIGNATURE_CAP, txs };
 }
 
@@ -106,11 +109,11 @@ async function computeStats(): Promise<Stats> {
     endTs: m.rule.endTs,
     name: m.pm?.name ?? null,
   }));
-  const scans: MarketScan[] = [];
-  // One market at a time: the throttle paces the calls, and a 429 stops the run early.
-  for (const m of statsMarkets) {
-    scans.push(await (nowS > m.endTs + FINAL_AFTER_S ? scanFinalMarket(m.pmMarket) : scanLiveMarket(m.pmMarket)));
-  }
+  // A few markets at a time; the shared throttle keeps the request rate under the limit, and the first error that
+  // survives the retries stops the run (each market finished so far stays cached, so the next run resumes).
+  const scans = await mapPool(statsMarkets, MARKET_CONCURRENCY, (m) =>
+    nowS > m.endTs + FINAL_AFTER_S ? scanFinalMarket(m.pmMarket) : scanLiveMarket(m.pmMarket),
+  );
   const feesMicro = await authorityFees();
   return aggregate({ markets: statsMarkets, scans, feesMicro, team: TEAM_ADDRESSES, nowS, computedAt: Date.now(), cap: SIGNATURE_CAP });
 }

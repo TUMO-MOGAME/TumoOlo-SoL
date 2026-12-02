@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { TEAM_ADDRESSES, TEAM_WALLETS } from "../src/content/teamWallets.ts";
 import { base58Decode, base58Encode } from "../src/lib/base58.ts";
 import { aggregate } from "../src/lib/stats/aggregate.ts";
-import { createLastGood, createThrottle, RateLimitedError, withRetry } from "../src/lib/stats/fallback.ts";
+import { createLastGood, createThrottle, mapPool, RateLimitedError, withRetry } from "../src/lib/stats/fallback.ts";
 import { DEPOSIT_LIQUIDITY_DISCRIMINATOR, parseTx, shortAddress, SWAP_DIRECTIONS, SWAP_DISCRIMINATOR, usdcDelta } from "../src/lib/stats/parse.ts";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -231,4 +231,20 @@ test("the stats loader is server-only and reads the RPC URL from the server env"
   assert.match(src, /^import "server-only";/m);
   assert.match(src, /process\.env\.SOLANA_RPC_URL/);
   assert.doesNotMatch(src, /NEXT_PUBLIC_SOLANA_RPC_URL/);
+});
+
+test("mapPool keeps order, caps how many run at once, and stops on an error", async () => {
+  let running = 0;
+  let peak = 0;
+  const out = await mapPool([5, 1, 4, 2, 3], 2, async (x) => {
+    running++; peak = Math.max(peak, running);
+    await new Promise((r) => setTimeout(r, x));
+    running--;
+    return x * 10;
+  });
+  assert.deepEqual(out, [50, 10, 40, 20, 30]);
+  assert.equal(peak, 2);
+  const seen = [];
+  await assert.rejects(mapPool([1, 2, 3, 4], 1, async (x) => { seen.push(x); if (x === 2) throw new Error("429"); return x; }), /429/);
+  assert.deepEqual(seen, [1, 2]);
 });
