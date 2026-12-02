@@ -15,6 +15,7 @@ register("../tests/helpers/ts-hooks.mjs", import.meta.url);
 
 const { fetchChainMarkets } = await import("../src/lib/chainRead.ts");
 const { computeStats, createStatsRpc, scanMarket, toStatsMarkets } = await import("../src/lib/stats/compute.ts");
+const { createThrottle } = await import("../src/lib/stats/fallback.ts");
 const { makeSnapshot, parseSnapshot } = await import("../src/lib/stats/snapshot.ts");
 const { TEAM_ADDRESSES } = await import("../src/content/teamWallets.ts");
 
@@ -22,7 +23,13 @@ const OUT = fileURLToPath(new URL("../src/content/stats-snapshot.json", import.m
 const started = Date.now();
 const secs = () => ((Date.now() - started) / 1000).toFixed(1);
 
-const rpc = createStatsRpc({ rpcUrl: process.env.SOLANA_RPC_URL, historyUrl: process.env.STATS_HISTORY_RPC_URL });
+// Offline, so it can afford to go slower than the API route: 1 req/s on public devnet and up to ~4 min of back-off per call.
+const rpc = createStatsRpc({
+  rpcUrl: process.env.SOLANA_RPC_URL,
+  historyUrl: process.env.STATS_HISTORY_RPC_URL,
+  publicThrottle: createThrottle(1),
+  retry: { tries: 8, baseMs: 2000 },
+});
 let calls = 0;
 const counted = (method, params) => {
   calls++;

@@ -210,6 +210,29 @@ test("withRetry backs off on 429 only, then gives up", async () => {
   assert.equal(other, 1);
 });
 
+test("createStatsRpc honours a caller's retry budget on 429 (the offline snapshot uses a longer one)", async () => {
+  const { createStatsRpc } = await import("../src/lib/stats/compute.ts");
+  const real = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls++;
+    if (calls < 5) return new Response("", { status: 429 });
+    return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result: 42 }), { status: 200 });
+  };
+  try {
+    const noWait = async () => {};
+    const patient = createStatsRpc({ publicThrottle: noWait, retry: { tries: 5, baseMs: 1 } });
+    assert.equal(await patient("getSlot", []), 42);
+    assert.equal(calls, 5);
+    calls = 0;
+    const impatient = createStatsRpc({ publicThrottle: noWait, retry: { tries: 2, baseMs: 1 } });
+    await assert.rejects(impatient("getSlot", []), RateLimitedError);
+    assert.equal(calls, 2);
+  } finally {
+    globalThis.fetch = real;
+  }
+});
+
 test("the throttle spaces calls to the rate limit", async () => {
   let t = 0;
   const waits = [];

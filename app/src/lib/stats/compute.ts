@@ -44,6 +44,8 @@ export function createStatsRpc(opts: {
   keyedThrottle?: () => Promise<void>;
   publicThrottle?: () => Promise<void>;
   deadline?: () => number;
+  /** Back-off on 429. The offline snapshot script waits longer than the API route can. */
+  retry?: { tries: number; baseMs: number };
 }): Rpc {
   const keyedThrottle = opts.keyedThrottle ?? createThrottle(6);
   const publicThrottle = opts.publicThrottle ?? createThrottle(2);
@@ -75,7 +77,7 @@ export function createStatsRpc(opts: {
       if (body.error?.code === 429 || /rate limit|too many/i.test(body.error?.message ?? "")) throw new RateLimitedError(method);
       if (body.error) throw new Error(`RPC ${method} error: ${body.error.message ?? "unknown"}`);
       return body.result as T;
-    }, { tries: 4, baseMs: 2000 });
+    }, opts.retry ?? { tries: 4, baseMs: 2000 });
   };
 }
 
