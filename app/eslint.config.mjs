@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored third-party build output (self-hosted for the CSP), not our code:
+    "public/vendor/**",
   ]),
 ]);
 

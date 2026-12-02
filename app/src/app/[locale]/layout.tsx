@@ -7,6 +7,7 @@ import "../globals.css";
 import { routing, rtlLocales, type Locale } from "@/i18n/routing";
 import { siteDefaults } from "@/lib/seo";
 import { SiteFooter } from "@/components/SiteFooter";
+import { VoiceButton } from "@/components/voice/VoiceButton";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -26,7 +27,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   return (
     <html lang={locale} dir={rtlLocales.includes(locale as Locale) ? "rtl" : "ltr"} className="h-full antialiased">
       <body className="min-h-full flex flex-col">
-        <NextIntlClientProvider>{children}<SiteFooter /></NextIntlClientProvider>
+        <NextIntlClientProvider>{children}<SiteFooter /><VoiceButton /></NextIntlClientProvider>
       </body>
     </html>
   );
