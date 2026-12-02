@@ -1,0 +1,22 @@
+{
+  "date": "2026-11-28",
+  "program": "CCxdxnma6mLeYWMSDPdbqa4wnf97WgksUDfABvu9iVUX",
+  "authority": "DY4x2ZX26Y1BP7aZ86wVfxw3fu3cGjKVkXvJHHM3Mymj",
+  "cluster": "devnet",
+  "markets": [
+    {
+      "slot": "nairobi|RainMm|AtLeast|2026-11-28",
+      "marketId": "3136968740856072291",
+      "pmMarket": "ChHh28qMEfCRczceiMe3SE6BdKEfoSXiHocq5LF131TG",
+      "rule": "GtrnQaXBRcZbwCNgRDuyrs3hXxWFmjoG2cBLuwDJycqi",
+      "name": "Will it rain in Nairobi on Sat 28 Nov? (settle proof)",
+      "cityId": "nairobi",
+      "metric": "RainMm",
+      "thresholdE6": "1000000",
+      "endTs": 1796205997,
+      "settleAfter": 1796205997,
+      "signature": "P342W8wVJNfWExBQxQDAdt9PcVZQMwmQmdGe5pproN6Sp2iTRHEQktu9NasXHYTNBFB88wQzLd7iwLpbVVjrdYr",
+      "note": "settle proof: past day with a known archive value; end_ts = settle_after = create time + 360 s"
+    }
+  ]
+}
