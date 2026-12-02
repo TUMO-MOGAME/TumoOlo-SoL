@@ -32,7 +32,9 @@ export async function handleTokenRequest({
   if (!apiKey || !agentId) {
     return { status: 503, body: { error: "not_configured", message: "Voice agent not configured" }, headers: NO_STORE };
   }
-  if (secFetchSite && secFetchSite !== "same-origin") {
+  // SR-04: the header must be PRESENT and same-origin (browsers always send it). This stops cross-site browser
+  // requests (CSRF) only: a script can set the header itself, which is why the per-IP limit below still matters.
+  if (secFetchSite !== "same-origin") {
     return { status: 403, body: { error: "forbidden" }, headers: NO_STORE };
   }
   const limit = limiter.take(ip, nowMs);

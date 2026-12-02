@@ -1,6 +1,8 @@
 // GET /api/agent/token: mints a short-lived ElevenLabs conversation token (WebRTC) for the private voice agent.
 // The API key and agent id stay on the server (ELEVENLABS_API_KEY, ELEVENLABS_AGENT_ID; never NEXT_PUBLIC_*).
 // Not cached; rate-limited per IP (5 a minute); 503 { error: "not_configured" } when the env vars are missing.
+// Browser same-origin only: requests without "Sec-Fetch-Site: same-origin" get 403 (SR-04). That stops cross-site
+// browser use (CSRF) only; a script can send the header, so the per-IP limit is what caps scripted use.
 
 import type { NextRequest } from "next/server";
 import { clientIp, createRateLimiter } from "@/lib/agent/rateLimit";

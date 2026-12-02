@@ -3,14 +3,16 @@
 
 import type { NextRequest } from "next/server";
 import { clientIp, createRateLimiter } from "@/lib/agent/rateLimit";
-import { handleSponsorRequest, parseSponsorKey } from "@/lib/sponsor/fund";
+import { createDailyCap, handleSponsorRequest, parseSponsorKey } from "@/lib/sponsor/fund";
 import { PUBLIC_DEVNET_RPC } from "@/lib/trade/constants";
 
 export const dynamic = "force-dynamic";
 
-// 3 sponsored wallets per IP per hour, per server instance.
+// 3 sponsored wallets per IP per hour and DAILY_PAYOUT_CAP payouts per UTC day, per server instance (SR-06).
+// Per-instance memory only: Turnstile + a shared store (Upstash) is the real fix, once those keys exist.
 const limiter = createRateLimiter({ capacity: 3, windowMs: 60 * 60_000 });
 const funded = new Set<string>();
+const dailyCap = createDailyCap();
 
 export async function POST(request: NextRequest) {
   const secret = parseSponsorKey(process.env.SPONSOR_SECRET_KEY);
@@ -26,6 +28,7 @@ export async function POST(request: NextRequest) {
     secFetchSite: request.headers.get("sec-fetch-site"),
     limiter,
     funded,
+    dailyCap,
     deps: {
       genesisHash: () => conn.getGenesisHash(),
       balance: (address) => conn.getBalance(new web3.PublicKey(address)),
