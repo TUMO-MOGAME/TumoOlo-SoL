@@ -181,6 +181,7 @@ Clash: X Layer TapeOut is due Fri 4 Dec at 18:00 SAST.
 | 1 Dec | Stay on Anchor 1.2.2; use switchboard-on-demand without its `anchor` feature (`solana-v3` + getrandom `custom`) | The `anchor` feature doesn't compile on Anchor 1.x; the plain build does |
 | 1 Dec | Oracle gate postponed to midday Wed 2 Dec, not failed | Switchboard's Crossbar and devnet gateways are down (evidence in `spikes/oracle/quote-results.json`) |
 | 1 Dec | Repo: github.com/TUMO-MOGAME/TumoOlo-SoL (public) | Tumo created it |
+| 2 Dec | **Gate: keeper route** ("trusted fallback (admin key)") | Switchboard still DOWN at 10:08 UTC (DNS SERVFAIL, Crossbar refusing connections). settle_attested is already live and tested; the README and submission are updated. Retry Switchboard daily |
 | 2 Dec | ElevenLabs: Tumo has a **Creator** account (~275 min/month) | Enough for the traction push; still cap sessions at ~3 min and rate-limit the token route |
 | 2 Dec | Legal details deferred; placeholders stay | Tumo will fill them before launch |
 | 1 Dec | YES/NO pills use black text | White on #0E9F6E/#E5484D fails WCAG AA (~3.3:1 and 3.9:1); black passes (~6.3:1 and 5.3:1) |

@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = join(here, "..", "..");
-const SKIP = new Set(["node_modules", ".next", "target", ".git", "test-ledger", ".anchor", ".surfpool"]);
+const SKIP = new Set(["node_modules", ".next", "target", ".git", "test-ledger", ".anchor", ".surfpool", ".worktrees", ".claude"]);
 
 function* files(dir) {
   for (const name of readdirSync(dir)) {
