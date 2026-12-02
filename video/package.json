@@ -1,0 +1,15 @@
+{
+  "name": "nearcast-video",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Demo video pipeline: record the live site with headless Edge, assemble with ffmpeg, narrate with ElevenLabs.",
+  "scripts": {
+    "record": "node record.mjs",
+    "build": "node build.mjs",
+    "narrate": "node narrate.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "1.65.1"
+  }
+}
