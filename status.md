@@ -128,6 +128,14 @@ Clash: X Layer TapeOut is due Fri 4 Dec at 18:00 SAST.
     Wallet now ~7.38 SOL and 221.8 mUSDC: **claim the faucet before the next day's run**.
   - Gotcha: under Git Bash pass `WALLET=//wsl.localhost/Ubuntu/home/tumo/nearcast-home/.config/solana/id.json`.
   - 23 keeper tests pass. Addresses are pinned against a live devnet market; args are round-tripped through the IDL coder.
+- 2 Dec ~13:20 UTC: translations live in 7 locales, machine-drafted and labelled, 408 strings each, tests check
+  keys/placeholders/ICU/brands. The review list is `docs/i18n-review.md`; the new /stats snapshot strings also need review.
+- 2 Dec: **/stats fixed for Vercel**. It serves a committed snapshot (`app/src/content/stats-snapshot.json`,
+  computedAt 12:51 UTC) in <1 s. A live recount runs only if `STATS_HISTORY_RPC_URL` (e.g. a Helius devnet key) or
+  `STATS_LIVE_REFRESH=1` is set.
+  - Refresh: `cd app && node scripts/stats-snapshot.mjs` (~4 min on public devnet), then commit the JSON and redeploy.
+    Make this part of every keeper run.
+  - Counting logic is shared (`lib/chainRead.ts`, `lib/stats/compute.ts`). App: 189 tests.
 - 2 Dec ~13:00 UTC: **security fixes merged and deployed** ✅ (program upgrade sig `2b4CRTgq…Zfvo`, slot 528664805; app redeployed).
   - SR-01/02: `create_market` is admin-only (`config` is the 2nd account). **Verified on live devnet:** a non-admin create
     simulates to `NotAdmin` (6008).
