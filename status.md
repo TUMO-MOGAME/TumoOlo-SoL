@@ -5,6 +5,18 @@
 Clash: X Layer TapeOut is due Fri 4 Dec at 18:00 SAST.
 
 ## Done
+- 2 Dec ~15:30 UTC session:
+  - Redeployed `c89234c` (team-wallet update) to Vercel; live 200.
+  - **8 Dec markets: 29/29 on devnet** (23 opened today, all verified; 0.53 SOL + 230 mUSDC; 1 authority top-up).
+    Wallet now 12.67 SOL, 51.8 mUSDC (**claim the faucet before the next open run**). Keeper runs use Windows Node
+    with `WALLET=//wsl.localhost/...` (WSL has no Node).
+  - Stats snapshot: public devnet 429'd the first two runs; the offline script now paces at 1 req/s with 8 retries
+    (`createStatsRpc({ retry })`, test added). The API route keeps its defaults.
+  - Auto-settle: `keeper/scripts/settle-hourly.ps1` (logs to `%LOCALAPPDATA%\nearcast\logs`, outside the repo) and
+    `keeper/scripts/register-settle-task.ps1` (hourly from Fri 4 Dec 00:00 UTC = 02:00 SAST, for 10 days; IgnoreNew,
+    StartWhenAvailable, WakeToRun, 50-min limit, runs only while Tumo is logged on). Dry run via the wrapper: 175 admin
+    rules, 174 open, all feed hashes OK, 0 refused, first settles ~Fri 4 Dec 00:00 UTC. **Not registered yet: Tumo to approve.**
+  - Traction post drafts: `docs/traction-posts.md` (X, WhatsApp, Superteam; per-city links). Nothing posted.
 - 1 Dec, day 1 step 1 (environment): C: 26.1 GB free. Windows: Node 24.19, pnpm 12.5.1, git 2.55. WSL Ubuntu:
   rustc/cargo 1.99.1, Agave CLI 3.1.10, anchor-cli 1.2.2 (avm, 1.1.2 also installed), Surfpool 1.7.0.
   Throwaway Solana HOME via `source scripts/wsl-env.sh` → `/home/tumo/nearcast-home`, devnet,
