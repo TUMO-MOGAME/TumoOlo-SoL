@@ -167,8 +167,10 @@ Clash: X Layer TapeOut is due Fri 4 Dec at 18:00 SAST.
     uses ffmpeg; `narrate.mjs` does ElevenLabs TTS (not run).
   - The first silent cut was 176 s. The recording trade was buy YES 5 mUSDC on Nairobi rain Fri 4 Dec,
     sig `wQCSdZnNRabxCwEjidNGVvpoZkhS94jYi7bgkAaeedovJVuR4kR4VRDcwQHeMmfh9gB2CAxmYPa2daq2j1f5zTg`.
-  - The lead's worktree cleanup deleted the git-ignored `video/out/`. It is being re-recorded in the main checkout
-    (9 scenes done 12:21 UTC; s4 + build at 13:16 UTC). **Lesson: copy ignored outputs out before removing a worktree.**
+  - The lead's worktree cleanup deleted the git-ignored `video/out/`. Re-recorded in the main checkout and rebuilt
+    (176.0 s, 2 Dec 13:16 UTC; s4 trade sig `4HjmWkww…`, wallet `FxEDfe…` added to teamWallets). Backup outside the repo:
+    `C:\Users\tumom\Hackathons\nearcast-video\nearcast-demo-silent-2026-12-02.mp4`.
+    **Lesson: copy ignored outputs out before removing a worktree.**
   - Solscan blocks headless browsers (Cloudflare), so the video uses Solana Explorer.
   - For narration: Tumo picks a voice, then runs `node narrate.mjs <voice_id>` and `python build.py --runs …`.
 - 2 Dec: **security review** (agent; report `docs/security-review.md` on branch agent/review, reproduction tests included).
@@ -271,14 +273,21 @@ Clash: X Layer TapeOut is due Fri 4 Dec at 18:00 SAST.
 - 1 Dec: research (3 passes) → research.md; plan updated (FX via Switchboard+Frankfurter not Pyth; no Blinks; Phantom embedded wallet; PDA authority must be SOL-funded; hash ids; fallback side). START-PROMPT.md written.
 - 1 Dec: read the hackathon page and the pm-AMM docs. Wrote plan.md, submission.md and this file.
 
-## Next up
-1. ~19:23 UTC today: compare the Open-Meteo re-fetch (`spikes/oracle/openmeteo-fetch-2.txt`) and retry Switchboard
-   (`node spikes/oracle/quote.cjs`).
-2. If a quote comes back: write a `settle` instruction. It verifies the quote at ix 0 (QuoteVerifier, solana-v3 build) and checks
-   `feed_id == rule.feed_hash`, `max_age` and the fallback side. Add LiteSVM tests, then one devnet settle.
-3. **Gate deadline: midday Wed 2 Dec.** If Switchboard is still unreachable, take the keeper fallback (research.md §4.4), labelled "admin key".
-4. Day 2 (plan §8): resolver create/settle/refund fallback/dispute window; keeper with the city list.
-5. Tumo: hackathon registration ✅ and OrbitFlare account ✅ (1 Dec). OrbitFlare Solana Free has a devnet tab in API-key mode
+## Next up (as of 2 Dec ~13:30 UTC)
+1. Redeploy to Vercel (`c89234c`, team-wallet update, is pushed but not deployed): `cd app && pnpm dlx vercel@68.2.0 deploy --prod --yes`.
+2. Dev wallet `CzQ8h5k…` topped up by Tumo (2 Dec). Finish the 23 missing 8 Dec markets: `node src/open.ts 2026-12-08 --focus`
+   in `keeper/` (WALLET path set; the keeper must be the config admin). Then refresh the stats snapshot
+   (`cd app && node scripts/stats-snapshot.mjs`), commit, push, redeploy.
+3. Automatic settling from Fri 4 Dec 00:00 UTC (`keeper/src/settle.ts`). Recommended: a Windows scheduled task on this PC
+   (WSL keys stay local); GitHub Actions would need the attester key as a secret. Tumo still to confirm.
+4. ElevenLabs: Tumo gives the key → `scripts/elevenlabs/create-agent.mjs`, set ELEVENLABS_API_KEY + ELEVENLABS_AGENT_ID locally and in
+   Vercel, add its CDN to the CSP or self-host libsamplerate; then narrate the video (`node narrate.mjs <voice_id>`, `python build.py --runs …`).
+5. Traction (0 external wallets): draft posts for X, WhatsApp, Superteam linking to each city's markets. Fill `legal.*` placeholders before any public post.
+6. Judge-style review of the whole submission, then finalise `submission.md` (aim: submission-ready Thu 3 Dec).
+7. Retry Switchboard daily (`node scripts/check-switchboard.mjs`); native-speaker review of translations (`docs/i18n-review.md`).
+
+Older notes:
+- Tumo: hackathon registration ✅ and OrbitFlare account ✅ (1 Dec). OrbitFlare Solana Free has a devnet tab in API-key mode
    (no IPs whitelisted). Limits: 10 req/s and 1 tx/s, shared with mainnet; no gRPC; websockets on. Fine for building; ask for
    Developer from about Thu 3 Dec for the traction push. It has "Devnet Allowed Domains": on day 3, lock it to localhost and the Vercel
    domain so the browser can use OrbitFlare directly. ✅ 1 Dec: the devnet endpoint works (616 ms vs ~1,080 ms public); WSL loads it from `~/nearcast-home/.rpc` (mode 600, outside the repo) via `scripts/wsl-env.sh`. Devnet URL: `https://devnet.rpc.orbitflare.com?api_key=<License Key>` (or the `x-api-key` header); `{region}.rpc.orbitflare.com` is MAINNET. Check any URL with `node scripts/check-rpc.mjs` (devnet only). Still to do: put the devnet URL in `app/.env.local` + WSL `.profile`, open the
