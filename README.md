@@ -104,6 +104,14 @@ pnpm dev
 - No personal data on-chain. A market stores a city and a rule. "Near me" runs in the browser, is rounded to
   the nearest listed city, and is never sent or stored.
 - The voice agent explains and prepares trades. Only the user's wallet signs; only the program settles.
+- **Security review (2 Dec 2026): see [docs/security-review.md](docs/security-review.md).** After the fixes,
+  only the program's Config admin can create markets, so nobody can claim a question with their own rule or spend
+  the authority PDA's SOL. A market's `settle_after` can't fall before its date can have ended anywhere (the
+  program checks the timezone-free bound; the keeper checks the city's exact local midnight plus a margin before it
+  signs), and `end_ts` is at most 30 days out. The keeper and the app only trust rules created by the admin
+  (`app/src/lib/admin.ts`). The fee sponsor and the voice-token route accept same-origin browser requests only,
+  pay each wallet once, and the sponsor stops at 40 payouts a day per server instance. Turnstile and a shared
+  rate-limit store are still to come.
 
 ## Oracle route status
 
