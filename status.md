@@ -128,6 +128,20 @@ Clash: X Layer TapeOut is due Fri 4 Dec at 18:00 SAST.
     Wallet now ~7.38 SOL and 221.8 mUSDC: **claim the faucet before the next day's run**.
   - Gotcha: under Git Bash pass `WALLET=//wsl.localhost/Ubuntu/home/tumo/nearcast-home/.config/solana/id.json`.
   - 23 keeper tests pass. Addresses are pinned against a live devnet market; args are round-tripped through the IDL coder.
+- 2 Dec ~11:30 UTC: **LIVE on Vercel → https://nearcast-mu.vercel.app** ✅ (project `nearcast`, account tumo-mogame, linked from `app/`).
+  - Production env (values hidden): `SOLANA_RPC_URL` (OrbitFlare devnet), `SPONSOR_SECRET_KEY`, `NEXT_PUBLIC_SOLANA_RPC_URL`
+    (public devnet), `NEXT_PUBLIC_SITE_URL`. ElevenLabs vars are not set yet, so voice returns 503.
+  - Live checks:
+    - home and market pages 200 with **real devnet markets**; privacy, positions, sitemap, robots 200; unknown path 404
+    - all security headers served; **no cookies**; the canonical uses the live domain; no RPC key in the HTML
+    - sponsor route live
+  - **Lighthouse (live):** desktop 100/100/100/100 (LCP 0.7 s); mobile slow-4G 95/100/100/100 (LCP 2.1 s, TBT 200 ms).
+  - Redeploy: `cd app && pnpm dlx vercel@68.2.0 deploy --prod --yes`. `vercel link` also added a `VERCEL_OIDC_TOKEN` line to
+    app/.env.local; Tumo to confirm `SOLANA_RPC_URL` is still there.
+  - Launch standard still open:
+    - 360px check on a real phone
+    - the `legal.*` placeholders (deferred)
+    - a live form-delivery test (not applicable: no forms)
 - 2 Dec: **real devnet trade proven** ✅ with a fresh burner sponsored by the dev wallet (Tumo approved) on "Will Manila reach
   31 °C on Thu 3 Dec?" (`8aXAR7Vm…Qf3`).
   - Buy 5 mUSDC: quoted 7.85369 YES, got 7.853616 YES (sig `4GGZKNs4…nczTrN`). The simulated quote was accurate to 0.001%.
