@@ -5,6 +5,7 @@ import { ChanceBar } from "@/components/ChanceBar";
 import { Countdown } from "@/components/Countdown";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SourceNotice, TestMoneyNote } from "@/components/SourceNotice";
+import { TradePanel } from "@/components/TradePanel";
 import { CITIES } from "@/content/cities";
 import { Link } from "@/i18n/navigation";
 import { isBase58Address } from "@/lib/base58";
@@ -115,7 +116,6 @@ export default async function MarketPage({ params }: PageProps<"/[locale]/m/[pmM
             ) : (
               <p className="text-muted">{tm("noPrice")}</p>
             )}
-            <p className="text-muted">{t("tradingSoon")}</p>
           </section>
 
           <section aria-labelledby="status-heading" className="flex flex-col gap-1">
@@ -133,6 +133,24 @@ export default async function MarketPage({ params }: PageProps<"/[locale]/m/[pmM
             </p>
           </section>
 
+        </article>
+
+        {!isExample && market.pm && (
+          <TradePanel
+            pmMarket={rule.pmMarket}
+            creator={market.pm.authority}
+            initialPool={{
+              reserveYes: market.pm.reserveYes,
+              reserveNo: market.pm.reserveNo,
+              lZero: market.pm.lZero,
+              endTs: market.pm.endTs,
+              resolved: market.pm.resolved,
+              winningSide: market.pm.winningSide,
+            }}
+          />
+        )}
+
+        <article aria-label={t("ruleHeading")} className="flex flex-col gap-6 rounded-card bg-surface p-6 backdrop-blur sm:p-8">
           <section aria-labelledby="rule-heading" className="flex flex-col gap-1">
             <h2 id="rule-heading" className="text-label font-semibold text-muted">
               {t("ruleHeading")}
