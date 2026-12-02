@@ -31,16 +31,23 @@ const publicThrottle = createThrottle(2);
 const MARKET_CONCURRENCY = 4;
 const TX_CONCURRENCY = 3;
 
-function rpcUrl(): string {
-  const url = process.env.SOLANA_RPC_URL || PUBLIC_DEVNET;
+// OrbitFlare's free devnet node keeps no transaction history ("Transaction history is not available from this node"),
+// so history reads go to public devnet (or STATS_HISTORY_RPC_URL) at the public rate; everything else uses SOLANA_RPC_URL.
+const HISTORY_METHODS = new Set(["getSignaturesForAddress", "getTransaction"]);
+
+function route(method: string): { url: string; keyed: boolean } {
+  const history = HISTORY_METHODS.has(method);
+  const keyedUrl = history ? process.env.STATS_HISTORY_RPC_URL : process.env.SOLANA_RPC_URL;
+  const url = keyedUrl || PUBLIC_DEVNET;
   if (/mainnet/i.test(url)) throw new Error("Refusing a mainnet RPC endpoint");
-  return url;
+  return { url, keyed: Boolean(keyedUrl) };
 }
 
 async function rpc<T>(method: string, params: unknown[]): Promise<T> {
+  const { url, keyed } = route(method);
   return withRetry(async () => {
-    await (process.env.SOLANA_RPC_URL ? keyedThrottle : publicThrottle)();
-    const res = await fetch(rpcUrl(), {
+    await (keyed ? keyedThrottle : publicThrottle)();
+    const res = await fetch(url, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
