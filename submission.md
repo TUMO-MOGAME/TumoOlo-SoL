@@ -24,8 +24,9 @@ one person, one city, one week.
 - **Take a position in seconds.** A burner wallet with test USDC: no install, no sign-up. Or connect Phantom / Solflare.
 - **Talk to it.** An ElevenLabs voice agent explains any market in your language (30+ languages) and fills in
   the trade, and you sign. The AI never signs.
-- **Settles itself.** Every market is settled by our resolver program from public data (Open-Meteo weather,
-  FX feeds) through on-chain oracles. No admin picks the winner.
+- **Settles by rule.** Every market is settled by our resolver program from public data (Open-Meteo weather,
+  Frankfurter exchange rates). A keeper reports the raw number and the program decides the side, so no admin
+  picks the winner. Today the reporting key is a labelled "admin key"; Switchboard oracles are the next step.
 
 ## How it works
 - **pm-AMM is the core.** Every market is a PREDICT pm-AMM market (`GV1FMG…N16y`). Our questions (temperature,
@@ -39,8 +40,10 @@ one person, one city, one week.
   the question. A market resolves only by that rule, through one of two permissionless routes: *settle* from a
   data reading (the program applies the rule and resolves by CPI), or, if no reading arrives within 3 days,
   *fallback* to the declared side. No instruction lets anyone pick the winner. YES+NO pairs can always be
-  redeemed for 1 mUSDC. TODO: name the reading route we shipped (Switchboard oracle quote, or the
-  keeper-attested "admin key" route where the keeper signs the raw reading and the program decides).
+  redeemed for 1 mUSDC. **Reading route shipped: keeper-attested, labelled "trusted fallback (admin key)".** The keeper
+  signs the raw reading (ed25519, bound to the market and its pinned source hash); the program verifies the signature
+  on-chain and applies the stored rule itself. We built the Switchboard On-Demand route first (each market pins the
+  feed hash), but Switchboard's servers were unreachable for the whole build window. Moving to it is the next step.
 - **Tested against the real pm-AMM.** LiteSVM tests run our program against pm-AMM dumped from devnet: only our
   PDA can resolve, not before the end time, not twice, mUSDC only, fallback timing, id squatting. TODO: final test count.
 - **Daily local markets.** A keeper opens markets from templates for 40 cities (rain, heat, local currency per USD)

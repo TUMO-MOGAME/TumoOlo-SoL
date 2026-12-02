@@ -107,7 +107,7 @@ pnpm dev
 
 ## Oracle route status
 
-_Last checked: 1 Dec 2026, 20:31 UTC with `node scripts/check-switchboard.mjs` → **DOWN**._
+_Last checked: 2 Dec 2026, 10:08 UTC with `node scripts/check-switchboard.mjs` → **DOWN**._
 
 - **Plan A, Switchboard On-Demand.** Each market pins the hash of an exact data job (URL + JSON path). `settle`
   verifies a Switchboard quote in the same transaction and requires its feed id to match. The crate builds
@@ -119,7 +119,10 @@ _Last checked: 1 Dec 2026, 20:31 UTC with `node scripts/check-switchboard.mjs` �
   and anyone can compare that number with the public API. It is still a trusted key, and the UI and
   submission label it **"admin key"**. Moving to Switchboard stays the next step.
 
-**Shipped route:** TODO (update once decided on 2 Dec).
+**Shipped route: Plan B, keeper-attested ("trusted fallback (admin key)")**, decided at the gate on 2 Dec 2026
+10:08 UTC because Switchboard was still unreachable. `settle_attested` is live on devnet. The attester key is
+`yGeh1t5cybNSSSSZsrX61xRXZW2GDSi2SUJaJL2WjxM` and the admin can rotate it. Every settled market shows the signed
+value and the public source URL, so anyone can check it. Plan A stays the next step once Switchboard is back.
 
 ## Credits and licences
 
