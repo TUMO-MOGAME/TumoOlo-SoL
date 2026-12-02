@@ -18,6 +18,8 @@ export const DECIMALS = 6;
 export const SWAP_FEE_BPS = 200;
 /** Compute budget for a swap (pm-AMM's CU.HEAVY). */
 export const SWAP_COMPUTE_UNITS = 1_400_000;
+/** Compute budget for redeem_pair (pm-AMM's CU.DEFAULT, as the SDK's own redeemPair uses). */
+export const REDEEM_COMPUTE_UNITS = 400_000;
 
 /** pm-AMM's faucet: 1,000 mUSDC per wallet per hour (+ a little devnet SOL when its reserve allows). */
 export const FAUCET_URL = "https://pm-amm-devnet.vercel.app/api/faucet";

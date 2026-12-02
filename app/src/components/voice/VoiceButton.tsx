@@ -37,24 +37,31 @@ export function VoiceButton() {
     wasOpen.current = open;
   }, [open]);
 
+  // Phones (< sm): a round microphone button in the corner, its name and note kept for screen readers and the note
+  // repeated in the footer. From sm up: the full pill with the visible note. The footer keeps --voice-reserve free
+  // under the page, so the end of every page can scroll clear of it.
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-end p-4">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-end px-4 pb-(--voice-offset)">
       {open ? (
         <VoiceSession key={run} onAgain={() => setRun((n) => n + 1)} onClose={() => setOpen(false)} />
       ) : (
         <button
           ref={pillRef}
           type="button"
+          data-voice-pill
           onClick={() => setOpen(true)}
           onPointerEnter={() => void loadSession().catch(() => {})}
           onFocus={() => void loadSession().catch(() => {})}
           aria-describedby="voice-hint"
-          className="pointer-events-auto flex min-h-12 max-w-full items-center gap-3 rounded-pill bg-fg px-5 py-2 text-start text-bg shadow-lg"
+          className="pointer-events-auto flex size-(--voice-pill-size) max-w-full items-center justify-center gap-3 rounded-pill bg-fg text-start text-bg shadow-lg sm:size-auto sm:min-h-(--voice-pill-size) sm:justify-start sm:px-5 sm:py-2"
         >
-          <MicIcon className="size-5 shrink-0" />
-          <span className="flex flex-col leading-tight">
+          <MicIcon className="size-6 shrink-0 sm:size-5" />
+          <span className="sr-only sm:not-sr-only sm:flex sm:flex-col sm:leading-tight">
             <span className="font-bold">{t("button")}</span>
-            <span className="text-xs opacity-80">{t("note")}</span>
+            <span className="text-xs opacity-80">
+              <span className="sr-only sm:hidden">, </span>
+              {t("note")}
+            </span>
           </span>
           <span id="voice-hint" className="sr-only">
             {t("buttonHint")}

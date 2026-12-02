@@ -1,4 +1,4 @@
-// Hand-built pm-AMM instructions (swap, claim_winnings) with no Anchor in the browser bundle.
+// Hand-built pm-AMM instructions (swap, claim_winnings, redeem_pair) with no Anchor in the browser bundle.
 // Layout from src/lib/idl/pm_amm.json; tests/trade-ix.test.mjs checks the bytes and accounts against @pm-amm/sdk's
 // own builders, so a program or SDK change that moves anything fails the tests.
 
@@ -10,6 +10,7 @@ import type { Direction } from "./math.ts";
 
 export const SWAP_DISCRIMINATOR = [248, 198, 158, 145, 225, 117, 135, 200] as const;
 export const CLAIM_WINNINGS_DISCRIMINATOR = [161, 215, 24, 59, 14, 236, 242, 221] as const;
+export const REDEEM_PAIR_DISCRIMINATOR = [157, 102, 125, 192, 31, 48, 165, 114] as const;
 /** SwapDirection enum order in the IDL. */
 export const DIRECTION_INDEX: Record<Direction, number> = { usdcToYes: 0, usdcToNo: 1, yesToUsdc: 2, noToUsdc: 3 };
 
@@ -76,6 +77,36 @@ export function claimWinningsIx(p: { signer: PublicKey; market: PublicKey }): Tr
   const data = new Uint8Array(16);
   data.set(CLAIM_WINNINGS_DISCRIMINATOR, 0);
   data.set(u64le(BigInt(1)), 8);
+  return new TransactionInstruction({
+    programId: programId(),
+    keys: [
+      { pubkey: p.signer, isSigner: true, isWritable: true },
+      r(p.market),
+      r(mint),
+      w(yes),
+      w(no),
+      w(marketVaultOf(p.market)),
+      w(ata(yes, p.signer)),
+      w(ata(no, p.signer)),
+      w(ata(mint, p.signer)),
+      r(new PublicKey(TOKEN_PROGRAM)),
+    ],
+    data: Buffer.from(data),
+  });
+}
+
+/**
+ * redeem_pair(amount): burns `amount` YES and `amount` NO (raw, 6 decimals) and pays `amount` mUSDC from the vault.
+ * Valid at any time, before or after resolution.
+ */
+export function redeemPairIx(p: { signer: PublicKey; market: PublicKey; amount: bigint }): TransactionInstruction {
+  if (p.amount <= BigInt(0)) throw new Error("redeem amount must be positive");
+  const mint = usdcMint();
+  const yes = yesMintOf(p.market);
+  const no = noMintOf(p.market);
+  const data = new Uint8Array(16);
+  data.set(REDEEM_PAIR_DISCRIMINATOR, 0);
+  data.set(u64le(p.amount), 8);
   return new TransactionInstruction({
     programId: programId(),
     keys: [

@@ -5,10 +5,10 @@
 import { Buffer } from "buffer";
 import { ComputeBudgetProgram, Connection, PublicKey, Transaction, type TransactionInstruction } from "@solana/web3.js";
 import { createAssociatedTokenAccountIdempotentInstruction } from "@solana/spl-token";
-import { MUSDC_MINT, PROTOCOL_DAO, SWAP_COMPUTE_UNITS } from "./constants.ts";
+import { MUSDC_MINT, PROTOCOL_DAO, REDEEM_COMPUTE_UNITS, SWAP_COMPUTE_UNITS } from "./constants.ts";
 import { decodePmMarket, type PmMarket } from "../decode.ts";
 import type { Direction } from "./math.ts";
-import { ata, claimWinningsIx, noMintOf, swapIx, yesMintOf } from "./pmAmmIx.ts";
+import { ata, claimWinningsIx, noMintOf, redeemPairIx, swapIx, yesMintOf } from "./pmAmmIx.ts";
 
 /** A signer that turns an unsigned legacy transaction into signed wire bytes. */
 export type SignFn = (tx: Transaction) => Promise<Uint8Array>;
@@ -44,6 +44,38 @@ export function buildClaimTx(p: { owner: PublicKey; market: PublicKey }): Transa
     make(usdc),
     claimWinningsIx({ signer: p.owner, market: p.market }),
   );
+}
+
+/** Redeem `amount` YES+NO pairs for `amount` mUSDC (the mUSDC ATA is created if missing, as the SDK does). */
+export function buildRedeemPairTx(p: { owner: PublicKey; market: PublicKey; amount: bigint; payer?: PublicKey }): Transaction {
+  const usdc = new PublicKey(MUSDC_MINT);
+  const payer = p.payer ?? p.owner;
+  const make = (mint: PublicKey) => createAssociatedTokenAccountIdempotentInstruction(payer, ata(mint, p.owner), p.owner, mint);
+  return new Transaction().add(
+    ComputeBudgetProgram.setComputeUnitLimit({ units: REDEEM_COMPUTE_UNITS }),
+    make(yesMintOf(p.market)),
+    make(noMintOf(p.market)),
+    make(usdc),
+    redeemPairIx({ signer: p.owner, market: p.market, amount: p.amount }),
+  );
+}
+
+/**
+ * Simulates the exact redeem transaction and returns the mUSDC the owner's account would gain. Throws QuoteError
+ * when the program would refuse it, so nothing is sent that is known to fail. `simPayer` as in simulateQuote.
+ */
+export async function simulateRedeemPair(conn: Connection, p: { owner: PublicKey; market: PublicKey; amount: bigint; simPayer?: PublicKey }): Promise<bigint> {
+  const out = ata(new PublicKey(MUSDC_MINT), p.owner);
+  const pre = await tokenAmount(conn, out);
+  const payer = p.simPayer ?? p.owner;
+  const tx = buildRedeemPairTx({ owner: p.owner, market: p.market, amount: p.amount, payer });
+  tx.feePayer = payer;
+  tx.recentBlockhash = (await conn.getLatestBlockhash("confirmed")).blockhash;
+  const sim = await conn.simulateTransaction(tx, undefined, [out]);
+  if (sim.value.err) throw new QuoteError(JSON.stringify(sim.value.err), sim.value.logs ?? []);
+  const acc = sim.value.accounts?.[0];
+  if (!acc) throw new QuoteError("no account in simulation result");
+  return tokenAmountFromData(Buffer.from(acc.data[0], "base64")) - pre;
 }
 
 /** The token account that receives a swap's output. */
