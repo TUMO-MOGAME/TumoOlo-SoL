@@ -5,8 +5,9 @@
 // 1. this instance's own live numbers, if it has any newer than the snapshot;
 // 2. otherwise the committed snapshot (src/content/stats-snapshot.json, from scripts/stats-snapshot.mjs), marked stale;
 // 3. a 503 only if there is no snapshot and a live count fails.
-// A live refresh runs after the response (next/server `after`), capped at REFRESH_BUDGET_MS. Its work is cached in
-// layers (lib/stats/compute.ts does the counting) so repeated short attempts converge:
+// A live refresh (only with a keyed history RPC, see LIVE_REFRESH) runs after the response (next/server `after`),
+// capped at REFRESH_BUDGET_MS. Its work is cached in layers (lib/stats/compute.ts does the counting), so short
+// attempts build on each other:
 // - each parsed transaction is cached for good (a confirmed transaction never changes);
 // - a market that stopped trading over an hour ago is scanned once and cached for good;
 // - open markets are re-scanned at most every 5 minutes; the whole result is cached for 5 minutes.
@@ -28,6 +29,13 @@ const REFRESH_SECONDS = 300;
 export const REFRESH_BUDGET_MS = 40_000;
 /** After a failed refresh, wait this long before trying again on this instance. */
 const RETRY_AFTER_MS = 60_000;
+
+/**
+ * A live count is only tried when it can plausibly finish: with a keyed history RPC (STATS_HISTORY_RPC_URL), or when
+ * STATS_LIVE_REFRESH=1 forces it. On public devnet alone (2 req/s, shared Vercel IPs) a cold count needs ~300 calls
+ * and, measured locally on 2 Dec, 40 s attempts never converge, so the snapshot is served without trying.
+ */
+const LIVE_REFRESH = Boolean(process.env.STATS_HISTORY_RPC_URL) || process.env.STATS_LIVE_REFRESH === "1";
 
 const SNAPSHOT = parseSnapshot(snapshotJson);
 if (!SNAPSHOT) console.error("[stats] the bundled snapshot is missing or malformed");
@@ -99,7 +107,7 @@ function refresh(): Promise<void> {
 }
 
 function needsRefresh(now: number): boolean {
-  if (inflight) return false;
+  if (!LIVE_REFRESH || inflight) return false;
   const fresh = latest?.value && !latest.stale && now - latest.value.computedAt < REFRESH_SECONDS * 1000;
   return !fresh && now - lastAttempt >= RETRY_AFTER_MS;
 }
@@ -111,7 +119,8 @@ function needsRefresh(now: number): boolean {
  */
 export async function getStats(background: (task: () => Promise<void>) => void): Promise<ServedStats> {
   const snapshot = SNAPSHOT;
-  if (needsRefresh(Date.now())) {
+  // With no snapshot and live counting off, still try once per RETRY_AFTER_MS rather than answer 503 forever.
+  if (needsRefresh(Date.now()) || (!snapshot && !latest?.value && !inflight && Date.now() - lastAttempt >= RETRY_AFTER_MS)) {
     const task = refresh();
     if (!snapshot && !latest?.value) await task;
     else background(() => task);

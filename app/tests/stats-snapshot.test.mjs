@@ -96,6 +96,9 @@ test("the loader serves the bundled snapshot without waiting and caps live refre
   assert.match(src, /if \(!snapshot && !latest\?\.value\) await task;\s*else background\(\(\) => task\);/);
   const budget = Number(src.match(/REFRESH_BUDGET_MS = ([\d_]+)/)[1].replaceAll("_", ""));
   assert.ok(budget > 0 && budget <= 45_000, `refresh budget ${budget} ms`);
+  // Live counting only where it can finish: a keyed history RPC, or an explicit opt-in.
+  assert.match(src, /const LIVE_REFRESH = Boolean\(process\.env\.STATS_HISTORY_RPC_URL\) \|\| process\.env\.STATS_LIVE_REFRESH === "1";/);
+  assert.match(src, /if \(!LIVE_REFRESH \|\| inflight\) return false;/);
 });
 
 // ---- the committed snapshot ----
