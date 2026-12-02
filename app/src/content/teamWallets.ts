@@ -11,6 +11,8 @@ export const TEAM_WALLETS: readonly TeamWallet[] = [
   { address: "4TuFTsq7Pc9TVxHZRZTdxXtGvEhrEMUEX1F7LGN4jpMv", role: "e2e" },
   // Demo-video recorder's test wallet (video/record.mjs, 2 Dec): bought YES on Nairobi rain, sig wQCSdZnN….
   { address: "3WeXz3rDye35pedUCTKhw4McyLodq48i1VVWVLG5nQv7", role: "e2e" },
+  // Demo-video re-record test wallet (2 Dec 13:16 UTC): bought YES on Nairobi rain Sat 5 Dec, sig 4HjmWkww….
+  { address: "FxEDfeNLxg6dbpNwGKzarQMnWmYN5qtZYz4fVZcY4iwL", role: "e2e" },
   // Wallet funded in the sponsor route's live test (2 Dec); never traded.
   { address: "G2YxMCta819yhf39b96RBWkUvBcXuU9gk9Jc6yFQJ44J", role: "e2e" },
   // Fee sponsor for new test wallets (sends SOL, does not trade).
