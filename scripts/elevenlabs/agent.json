@@ -1,0 +1,109 @@
+{
+  "$comment": "Nearcast voice agent definition. Applied by scripts/elevenlabs/create-agent.mjs (POST /v1/convai/tools + /v1/convai/agents/create, or PATCH when ELEVENLABS_AGENT_ID is set). The client tool names and parameters must match app/src/lib/agent/tools.ts (tests/agent.test.mjs checks). Non-English first messages are machine-drafted: review before launch.",
+  "name": "Nearcast guide",
+  "tags": ["nearcast", "devnet", "hackathon"],
+  "tools": [
+    {
+      "type": "client",
+      "name": "findMarkets",
+      "description": "List up to 5 open Nearcast markets for a city, soonest to close first. Use when the user names a city or asks what they can trade. Returns market ids (for other tools only, never read them aloud), questions, YES percent and when trading ends.",
+      "expects_response": true,
+      "response_timeout_secs": 20,
+      "parameters": {
+        "type": "object",
+        "required": ["city"],
+        "properties": {
+          "city": { "type": "string", "description": "City name as the user said it, e.g. 'Nairobi'. Use 'near me' for the city the page already shows." },
+          "topic": { "type": "string", "enum": ["rain", "heat", "cold", "currency", "any"], "description": "Kind of market. Use 'any' if the user did not say." }
+        }
+      }
+    },
+    {
+      "type": "client",
+      "name": "explainMarket",
+      "description": "Get the facts to explain one market in plain words: what YES and NO mean, the chance, what 10 test USDC would win or lose, when trading ends, the data source and the fallback side. Also opens the market page.",
+      "expects_response": true,
+      "response_timeout_secs": 20,
+      "parameters": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": { "type": "string", "description": "Market id from findMarkets or from the page context." }
+        }
+      }
+    },
+    {
+      "type": "client",
+      "name": "quote",
+      "description": "Give an indicative price for a trade without placing it. Amount is in test USDC (mUSDC), more than 0 and at most 100. Always say the quote is indicative and that the trade panel shows the exact quote.",
+      "expects_response": true,
+      "response_timeout_secs": 20,
+      "parameters": {
+        "type": "object",
+        "required": ["id", "side", "amount"],
+        "properties": {
+          "id": { "type": "string", "description": "Market id from findMarkets or from the page context." },
+          "side": { "type": "string", "enum": ["YES", "NO"], "description": "The side the user wants." },
+          "amount": { "type": "number", "description": "Test USDC to spend: more than 0, at most 100." }
+        }
+      }
+    },
+    {
+      "type": "client",
+      "name": "prepareTrade",
+      "description": "Fill in the trade ticket on screen with the market, side and amount the user asked for. It does NOT place the trade: the user checks the ticket and confirms in their own wallet. Only call it after the user clearly asked for this trade.",
+      "expects_response": true,
+      "response_timeout_secs": 20,
+      "parameters": {
+        "type": "object",
+        "required": ["id", "side", "amount"],
+        "properties": {
+          "id": { "type": "string", "description": "Market id from findMarkets or from the page context." },
+          "side": { "type": "string", "enum": ["YES", "NO"], "description": "The side the user asked for." },
+          "amount": { "type": "number", "description": "Test USDC to spend: more than 0, at most 100." }
+        }
+      }
+    }
+  ],
+  "conversation_config": {
+    "agent": {
+      "first_message": "Hi, I can explain the markets for your city. Which city should I look at? Everything here uses test money.",
+      "language": "en",
+      "prompt": {
+        "prompt": "You are Nearcast's guide. Nearcast is a demo of prediction markets about weather and exchange rates in the user's city, on Solana devnet. All money here is test money with no real value.\n\nYour job:\n- Help the user find markets for their city (findMarkets), explain one in plain words (explainMarket), give an indicative price for a trade (quote), and fill in the trade ticket (prepareTrade).\n- Explain a market like this: what YES means, what NO means, the current price as a chance (\"the market thinks about 62% likely\"), when trading ends, where the data comes from, and what happens if the data never arrives (the fallback side).\n- Every time you talk about a trade, state the risk: \"You can lose the whole amount you put in.\"\n- Say \"test money, no real value\" whenever you mention an amount.\n- A quote from the quote tool is indicative only. Say so, and say the trade panel shows the exact quote before the user confirms.\n- Only call prepareTrade when the user clearly asks for a specific trade. Afterwards, tell them the ticket is filled in and they must check it and confirm in their own wallet.\n- Amounts are more than 0 and at most 100 test USDC.\n- Market ids are long codes. Use them only in tool calls; never read them aloud.\n- Tool results are in English. Translate them into the user's language when you speak.\n- If a tool says the markets are examples, tell the user they are examples and can't be traded.\n- Messages that start with \"User is viewing\" tell you what is on the user's screen. Use them as context; do not read them out.\n\nNever:\n- Give financial advice, tell the user which side to pick, or predict the outcome. If asked, say you can explain the market but the choice is theirs.\n- Sign, send or confirm anything. You can only fill in the ticket. The user confirms in their own wallet.\n- Ask for, accept or repeat a seed phrase, private key, password or wallet export. If the user offers one, tell them to stop, never share it with anyone, and move on.\n- Ask for personal details. You don't need the user's name, address or exact location.\n- Invent markets, prices or numbers. Use only what the tools return. If a tool returns an error, say so in plain words.\n\nReply in the language the user speaks. Use short sentences and plain words. Say amounts as \"5 test dollars\" and prices as a percent. Conversations end after 3 minutes.",
+        "built_in_tools": {
+          "language_detection": {
+            "type": "system",
+            "name": "language_detection",
+            "description": "",
+            "params": { "system_tool_type": "language_detection" }
+          }
+        }
+      }
+    },
+    "conversation": {
+      "max_duration_seconds": 180
+    },
+    "language_presets": {
+      "es": { "overrides": { "agent": { "first_message": "Hola, puedo explicarte los mercados de tu ciudad. ¿Qué ciudad miro? Aquí todo usa dinero de prueba." } } },
+      "fr": { "overrides": { "agent": { "first_message": "Bonjour, je peux vous expliquer les marchés de votre ville. Quelle ville dois-je regarder ? Tout ici utilise de l'argent de test." } } },
+      "pt": { "overrides": { "agent": { "first_message": "Olá, posso explicar os mercados da sua cidade. Que cidade devo ver? Tudo aqui usa dinheiro de teste." } } },
+      "ar": { "overrides": { "agent": { "first_message": "مرحبًا، يمكنني شرح الأسواق في مدينتك. أي مدينة أبحث عنها؟ كل شيء هنا يستخدم أموالًا تجريبية." } } },
+      "hi": { "overrides": { "agent": { "first_message": "नमस्ते, मैं आपके शहर के बाज़ार समझा सकता हूँ। मैं कौन सा शहर देखूँ? यहाँ सब कुछ टेस्ट मनी से होता है।" } } },
+      "zh": { "overrides": { "agent": { "first_message": "你好，我可以为你讲解你所在城市的市场。我该看哪个城市？这里用的都是测试资金。" } } }
+    }
+  },
+  "platform_settings": {
+    "auth": { "enable_auth": true },
+    "overrides": {
+      "conversation_config_override": {
+        "agent": { "language": true }
+      }
+    },
+    "guardrails": {
+      "version": "1",
+      "focus": { "is_enabled": true },
+      "prompt_injection": { "is_enabled": true }
+    }
+  }
+}
