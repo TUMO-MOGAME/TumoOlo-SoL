@@ -1,0 +1,77 @@
+{
+  "source": "snapshot",
+  "computedAt": "2026-12-02T12:51:25.360Z",
+  "stats": {
+    "computedAt": 1796215885360,
+    "markets": {
+      "created": 152,
+      "open": 151,
+      "awaiting": 0,
+      "settled": 1,
+      "fallback": 0,
+      "cities": 10,
+      "countries": 10
+    },
+    "trades": {
+      "total": 3,
+      "external": 0,
+      "team": 3
+    },
+    "wallets": {
+      "total": 2,
+      "external": 0,
+      "team": 2
+    },
+    "volume": {
+      "totalMicro": 12633354,
+      "externalMicro": 0
+    },
+    "fees": {
+      "authorityMicro": 176871,
+      "fromCountedTradesMicro": 126871
+    },
+    "seeding": {
+      "deposits": 152,
+      "usdcMicro": 1520000000,
+      "teamDeposits": 152
+    },
+    "recent": [
+      {
+        "sig": "wQCSdZnNRabxCwEjidNGVvpoZkhS94jYi7bgkAaeedovJVuR4kR4VRDcwQHeMmfh9gB2CAxmYPa2daq2j1f5zTg",
+        "market": "GDFirsVKe9mGwhRM3h63bLFPivBVfPnm3ESLEGbWJw1J",
+        "title": "Will it rain in Nairobi on Fri 4 Dec?",
+        "direction": "usdcToYes",
+        "usdcMicro": 5000000,
+        "trader": "3WeX…nQv7",
+        "team": true,
+        "blockTime": 1796213661
+      },
+      {
+        "sig": "3Mr6UHQu2paLoFU3eZ9he6rUMPWh9C4u5Cgcjzc3x5uaMcxoobV7EVPyzoSoszLeTWgXSDRdPeibfZVsVqrPbEJ8",
+        "market": "8aXAR7Vm6sqmeuEj7F41gnoRR5hM66oNcD5wVBtz8Qf3",
+        "title": "Will Manila reach 31 °C on Thu 3 Dec?",
+        "direction": "yesToUsdc",
+        "usdcMicro": 2633354,
+        "trader": "4TuF…jpMv",
+        "team": true,
+        "blockTime": 1796210619
+      },
+      {
+        "sig": "4GGZKNs4cB3vcdchnoVU1SFXsejJyGVGEd58DyhmqoYVrq4KY8bG8EE8D6zHLrWLpCgMzR6LW3UDNnoc67nczTrN",
+        "market": "8aXAR7Vm6sqmeuEj7F41gnoRR5hM66oNcD5wVBtz8Qf3",
+        "title": "Will Manila reach 31 °C on Thu 3 Dec?",
+        "direction": "usdcToYes",
+        "usdcMicro": 5000000,
+        "trader": "4TuF…jpMv",
+        "team": true,
+        "blockTime": 1796210613
+      }
+    ],
+    "scan": {
+      "marketsScanned": 152,
+      "signatures": 156,
+      "cappedMarkets": 0,
+      "cap": 300
+    }
+  }
+}
