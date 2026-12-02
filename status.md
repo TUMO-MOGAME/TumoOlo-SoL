@@ -292,9 +292,8 @@ Clash: X Layer TapeOut is due Fri 4 Dec at 18:00 SAST.
 - 1 Dec: read the hackathon page and the pm-AMM docs. Wrote plan.md, submission.md and this file.
 
 ## Next up (as of 2 Dec ~16:30 UTC)
-1. **Tumo: approve the settle task**, then run `powershell -NoProfile -ExecutionPolicy Bypass -File keeper\scriptsegister-settle-task.ps1`
-   before Fri 4 Dec 00:00 UTC. The PC must be on and logged in; check `%LOCALAPPDATA%
-earcast\logs` and commit `keeper/out/settled-*.json`.
+1. **Tumo: approve the settle task**, then run `powershell -NoProfile -ExecutionPolicy Bypass -File keeper\scripts\register-settle-task.ps1`
+   before Fri 4 Dec 00:00 UTC. The PC must be on and logged in; check `%LOCALAPPDATA%\nearcast\logs` and commit `keeper/out/settled-*.json`.
 2. **Markets for the judging window** (judge review's top issue): every market closes by 8 Dec. Claim the faucet (wallet has 51.8 mUSDC),
    then open focus markets for ~9–15 Dec (29/day ≈ 0.9 SOL + 290 mUSDC each) and extend the settle task (`-RepetitionDuration`) past the last date + 3 days.
 3. Fill the `legal.*` placeholders (they show in the live footer), then post `docs/traction-posts.md`. Check the sponsor balance (1 SOL ≈ 100 users) first.
