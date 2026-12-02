@@ -1,0 +1,86 @@
+{
+  "date": "2026-12-08",
+  "program": "CCxdxnma6mLeYWMSDPdbqa4wnf97WgksUDfABvu9iVUX",
+  "authority": "DY4x2ZX26Y1BP7aZ86wVfxw3fu3cGjKVkXvJHHM3Mymj",
+  "cluster": "devnet",
+  "markets": [
+    {
+      "slot": "lagos|RainMm|AtLeast|2026-12-08",
+      "marketId": "8032489518431983217",
+      "pmMarket": "28u6KBgT3FsEDSf4yzQBWXzNHup6SG1euS4vnFXeRTZu",
+      "rule": "HKGiBeJ458QdierTEDhfB55TgVYzzSaMAaVW6X5XaccH",
+      "name": "Will it rain in Lagos on Tue 8 Dec?",
+      "cityId": "lagos",
+      "metric": "RainMm",
+      "thresholdE6": "1000000",
+      "endTs": 1796684400,
+      "settleAfter": 1796799600,
+      "signature": "5mpT5s4KT1DAZwmSSGLJHbnNh8k6aVtvfx9oeWCDT7ufP3gLBbTDMJoeQyv2yE2HoTyA2Ut4x6wZMqFqwyRg7TP5"
+    },
+    {
+      "slot": "lagos|TempMaxC|AtLeast|2026-12-08",
+      "marketId": "9879348523551392588",
+      "pmMarket": "H16j88yk54wyPn6QJFN9DB8SXYhRGomB81paFS7yyNdF",
+      "rule": "CnB6RScoH1NzB47azRPqaKsDpNKQc3ChFWwTGV2BsfrK",
+      "name": "Will Lagos reach 32 °C on Tue 8 Dec?",
+      "cityId": "lagos",
+      "metric": "TempMaxC",
+      "thresholdE6": "32000000",
+      "endTs": 1796684400,
+      "settleAfter": 1796799600,
+      "signature": "28EmgQ4yMcLXJEXP7XKUWaoeim9bGvdY1hiFMmw4NUZhiL7vvKnF1V2oKXna1q9jztVfbn6PpxcwxXnTJnm15eTB"
+    },
+    {
+      "slot": "lagos|FxPerUsd|AtLeast|2026-12-08",
+      "marketId": "8668291509116299348",
+      "pmMarket": "4dsMTwMS2KfeRcJUUx6aYDMxW9GFZZ83XRRTqPhFQ3AH",
+      "rule": "EACQ3VTPfWFYHvFKn4p3jCA9MsuvMDFgq9jgpPgZP4uz",
+      "name": "Will 1 USD buy at least 1,375 NGN on Tue 8 Dec?",
+      "cityId": "lagos",
+      "metric": "FxPerUsd",
+      "thresholdE6": "1375000000",
+      "endTs": 1796688000,
+      "settleAfter": 1796796000,
+      "signature": "342hBaU735tFYicXG4xpzZv4ivYxzcGxuMqmBB7n6wsrK75AwoAPrDzFUVNYZwhWbF8Hppme3M677ovw8BTVMn7x"
+    },
+    {
+      "slot": "nairobi|RainMm|AtLeast|2026-12-08",
+      "marketId": "14820199423615931652",
+      "pmMarket": "46cffXL7dyo3uiZpkskuMN9kPRNRLMydG4tC3wcGrVs1",
+      "rule": "6NnfnaERWxiwi5eiA8oS7Qqv1mMk1YJVaX7a8ooEkYgG",
+      "name": "Will it rain in Nairobi on Tue 8 Dec?",
+      "cityId": "nairobi",
+      "metric": "RainMm",
+      "thresholdE6": "1000000",
+      "endTs": 1796677200,
+      "settleAfter": 1796792400,
+      "signature": "3Z34CwmFW2tXfw38q53k2CdgTCTH776LQKoGZwuYd3ZbCq6BjNXNCsFksiLtUHhoWmFAis9GdrZL3zxGLFMjMPS3"
+    },
+    {
+      "slot": "nairobi|TempMaxC|AtLeast|2026-12-08",
+      "marketId": "737029558592474046",
+      "pmMarket": "DLwPJeXDgtFeeKmbZP8v7GioCepY35J8a3mJk9KKej5y",
+      "rule": "ETiqxrV4Cbduq9MLZUoadm2wBdMwfjK6DUetqeysFKVh",
+      "name": "Will Nairobi reach 24 °C on Tue 8 Dec?",
+      "cityId": "nairobi",
+      "metric": "TempMaxC",
+      "thresholdE6": "24000000",
+      "endTs": 1796677200,
+      "settleAfter": 1796792400,
+      "signature": "Y9T49WC5jaBK3pZozojs6isiBycVjdRofu65zuyrqxUdPCPFpAgPTRRbG7dw88yydZ2UuGqx38o7NNYKv7gZctc"
+    },
+    {
+      "slot": "nairobi|FxPerUsd|AtLeast|2026-12-08",
+      "marketId": "8647939302038104825",
+      "pmMarket": "AgMiuoqHLV6PgBgjwzujsm24fDhvt6qNKpTe7rEweXac",
+      "rule": "9uE5e2P1sfDnG1GHFVH94njdcbULbxPoeV7tm817RZiN",
+      "name": "Will 1 USD buy at least 130.1 KES on Tue 8 Dec?",
+      "cityId": "nairobi",
+      "metric": "FxPerUsd",
+      "thresholdE6": "130100000",
+      "endTs": 1796688000,
+      "settleAfter": 1796796000,
+      "signature": "2nF5RAtr2W5fPjmYVD1MsVkmBTmb1z7W5rD1zAtn5p3PdKTkXey2ar8Ge8PszXd9eGwKjwQPCVGiPrn38zZSE3Be"
+    }
+  ]
+}
