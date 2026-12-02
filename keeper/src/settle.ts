@@ -6,6 +6,8 @@
 // For each Open rule: rebuild the feed from the rule's own fields and REFUSE unless its hash equals the pinned
 // feed_hash; read the number at the pinned JSON path of exactly that URL; sign the 98-byte attestation of the raw
 // value; send [ComputeBudget, Ed25519 verify, settle_attested]. The program decides YES/NO, never the keeper.
+// Only rules created by the Config admin are touched, and none whose settle_after is before the measured day is
+// final (local midnight + margin for weather, next 00:00 UTC for FX) (SR-01, SR-01b).
 // Devnet only (genesis hash checked). Never prints the RPC URL or keys.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -20,6 +22,7 @@ import {
   RULE_STATUS,
   attestMessage,
   classifyWindow,
+  configAdmin,
   configAttester,
   configPda,
   decide,
@@ -32,6 +35,7 @@ import {
   readingAt,
   resolveFallbackIx,
   settleAttestedIx,
+  signingRefusal,
   toE6,
   weatherDateOk,
   type RuleFeed,
@@ -95,13 +99,20 @@ if (!dryRun) {
     console.error("set WALLET (devnet fee payer) and ATTESTER (attester keypair) to keypair files, or use --dry-run");
     process.exit(1);
   }
-  const cfg = await withRetry("config", () => conn.getAccountInfo(configPda()));
-  if (!cfg || !configAttester(cfg.data).equals(attester.publicKey)) {
-    console.error("REFUSING: ATTESTER is not the attester in the program's Config account.");
-    process.exit(1);
-  }
-  console.log(`attester matches Config (${attester.publicKey.toBase58()}); fee payer ${payer.publicKey.toBase58()}`);
 }
+// Config: the attester must be ours, and only rules created by the admin are ever signed or resolved (SR-01).
+const cfg = await withRetry("config", () => conn.getAccountInfo(configPda()));
+if (!cfg) {
+  console.error("REFUSING: the program's Config account does not exist.");
+  process.exit(1);
+}
+const admin = configAdmin(cfg.data);
+if (attester && !configAttester(cfg.data).equals(attester.publicKey)) {
+  console.error("REFUSING: ATTESTER is not the attester in the program's Config account.");
+  process.exit(1);
+}
+if (attester) console.log(`attester matches Config (${attester.publicKey.toBase58()}); fee payer ${payer!.publicKey.toBase58()}`);
+console.log(`Config admin ${admin.toBase58()}: rules created by anyone else are ignored.`);
 
 // Rules: by discriminator and the current account size (older-layout accounts are skipped).
 type Item = { address: PublicKey; rule: DecodedRule };
@@ -124,6 +135,11 @@ if (only) {
   console.log(`${all.length} rule accounts: ${current.length} current layout${old ? `, ${old} older layout skipped` : ""}.`);
 }
 
+const foreign = items.filter((i) => !i.rule.creator.equals(admin));
+for (const f of foreign) {
+  console.error(`  IGNORED ${f.rule.pmMarket.toBase58()}  ${f.rule.city}: created by ${f.rule.creator.toBase58()}, not the Config admin`);
+}
+items = items.filter((i) => i.rule.creator.equals(admin));
 const open = items.filter((i) => i.rule.status === RULE_STATUS.Open).sort((a, b) => a.rule.settleAfter - b.rule.settleAfter);
 const now0 = await chainNow(conn);
 const t0 = Date.now();
@@ -167,7 +183,9 @@ for (const { address, rule: r } of open) {
       // Check the pinned source now, so a bad rule shows up days before it matters.
       let note = "";
       try {
-        note = feedHashMatches(feedFromRule(r), r) ? "feed hash ok" : "FEED HASH MISMATCH (will refuse)";
+        const rf = feedFromRule(r);
+        const refusal = signingRefusal(rf, r, admin);
+        note = !feedHashMatches(rf, r) ? "FEED HASH MISMATCH (will refuse)" : refusal ? `TIMING/CREATOR (will refuse): ${refusal}` : "feed hash and timing ok";
       } catch (e) {
         note = `FEED NOT REBUILDABLE (will refuse): ${(e as Error).message}`;
       }
@@ -211,6 +229,14 @@ for (const { address, rule: r } of open) {
     const rf = feedFromRule(r);
     if (!feedHashMatches(rf, r)) {
       console.error(`  REFUSED ${label}: rebuilt feed hash ${rf.hash.toString("hex").slice(0, 12)}… ≠ pinned ${r.feedHash.toString("hex").slice(0, 12)}…`);
+      failures++;
+      continue;
+    }
+    // SR-01b: never sign a reading for a day that may not be over yet (precise local-day end + margin), nor for a
+    // rule the admin didn't create.
+    const refusal = signingRefusal(rf, r, admin);
+    if (refusal) {
+      console.error(`  REFUSED ${label}: ${refusal}`);
       failures++;
       continue;
     }
