@@ -128,6 +128,19 @@ Clash: X Layer TapeOut is due Fri 4 Dec at 18:00 SAST.
     Wallet now ~7.38 SOL and 221.8 mUSDC: **claim the faucet before the next day's run**.
   - Gotcha: under Git Bash pass `WALLET=//wsl.localhost/Ubuntu/home/tumo/nearcast-home/.config/solana/id.json`.
   - 23 keeper tests pass. Addresses are pinned against a live devnet market; args are round-tripped through the IDL coder.
+- 2 Dec: **security review** (agent; report `docs/security-review.md` on branch agent/review, reproduction tests included).
+  - **2 High CONFIRMED:**
+    - SR-01: anyone could call our `create_market` first and squat a predictable market id under our PDA with their own
+      settle time, feed hash and fallback side. This means the earlier "squatted id is never adopted" note was only true for
+      squats made directly on pm-AMM.
+    - SR-01b: a squatter could get a market settled on a mid-day reading.
+  - Medium: SR-02 PDA rent drain via junk markets; SR-04 a missing `Sec-Fetch-Site` passes the same-origin check;
+    SR-06 sponsor drain with fresh wallets.
+  - Low: SR-05 double-pay race; SR-03 a signed reading has no expiry.
+  - Checked OK: the ed25519 parsing, replay, the settle/fallback windows and decide() overflow.
+  - **No exploitation:** all 128 rule accounts on devnet were created by the keeper wallet (checked 2 Dec).
+  - Fixes in progress on agent/sec-fix: admin-only create, a settle_after bound, keeper and app trust only admin-created rules,
+    strict same-origin, a sponsor daily cap and an end_ts cap. Deploy after the 5–8 Dec market run (the create interface changes).
 - 2 Dec ~11:30 UTC: **LIVE on Vercel → https://nearcast-mu.vercel.app** ✅ (project `nearcast`, account tumo-mogame, linked from `app/`).
   - Production env (values hidden): `SOLANA_RPC_URL` (OrbitFlare devnet), `SPONSOR_SECRET_KEY`, `NEXT_PUBLIC_SOLANA_RPC_URL`
     (public devnet), `NEXT_PUBLIC_SITE_URL`. ElevenLabs vars are not set yet, so voice returns 503.

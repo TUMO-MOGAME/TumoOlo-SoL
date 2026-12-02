@@ -80,7 +80,7 @@
       "collect": {
         "heading": "What is collected, and why",
         "items": {
-          "accounts": "No accounts, no tracking and no cookies. We do not ask for your name, email or phone number. The language you choose is kept in the page address, not in a cookie.",
+          "accounts": "No accounts, no tracking and no cookies. We do not ask for your name, email or phone number. The language you choose is kept in the page address, not in a cookie. If you use the test wallet, its key and a list of markets you have claimed are saved only in your own browser (local storage on this device). They are never sent to us, and you can delete the test wallet from the wallet menu.",
           "location": "Your location: if you press \"Near me\", your browser asks for permission and works out the nearest city on our list. The coordinates stay in your browser. They are never sent to us or stored.",
           "wallet": "Your wallet address and trades: when you connect a wallet and trade, your public wallet address, the market, the side and the amount are sent to the Solana devnet. That is how a blockchain works: the record is public, permanent and visible to anyone. Use a wallet that is not linked to your real identity if you prefer.",
           "ip": "Your IP address: our host and the blockchain RPC providers see your IP address and browser details, because every request on the internet carries them. They use it to deliver the page, keep the service secure and block abuse.",
@@ -270,6 +270,7 @@
     "button": "Talk to Nearcast",
     "buttonHint": "Starts a voice conversation. Your microphone turns on only after you press this.",
     "note": "AI · test money · you sign every trade",
+    "noteFooter": "Talk to Nearcast (the round microphone button): AI · test money · you sign every trade.",
     "panelLabel": "Nearcast voice guide",
     "status": {
       "connecting": "Connecting…",
@@ -430,6 +431,10 @@
     "claim": "Claim {amount} mUSDC",
     "claimNothing": "You have no winning shares to claim in this market.",
     "claimed": "Claimed. The mUSDC is in your wallet.",
+    "redeem": "Redeem {amount} pairs for {amount} mUSDC",
+    "redeemExplain": "You hold both YES and NO. One YES plus one NO always pays exactly 1 mUSDC, whichever side wins, so you can swap each pair back for 1 mUSDC now, with no fee.",
+    "redeemChecking": "Checking the redeem on devnet first…",
+    "redeemed": "Redeemed. The mUSDC is in your wallet.",
     "prepared": "Your voice assistant filled this in. Check it, then confirm to sign in your own wallet.",
     "aiNote": "The voice assistant can fill in a trade, but only you can sign it.",
     "exampleNote": "This is an example market, so it can't be traded."
@@ -451,7 +456,10 @@
     "loadFailed": "Couldn't read devnet just now. Try again in a moment.",
     "openMarket": "Open market",
     "total": "Total: about {value} mUSDC at current chances (before fees).",
-    "claimable": "Resolved: claim on the market page"
+    "claimable": "Resolved: claim on the market page",
+    "won": "You won: claim {amount} mUSDC",
+    "lost": "Lost: this side didn't win",
+    "claimedStatus": "Claimed"
   },
   "stats": {
     "metaTitle": "Nearcast in numbers",

@@ -128,6 +128,12 @@ export function positionValue(yesRaw: bigint, noRaw: bigint, yesPrice: number): 
   return fromRaw(yesRaw) * p + fromRaw(noRaw) * (1 - p);
 }
 
+/** How many whole YES+NO pairs (raw) can be redeemed for 1 mUSDC each: the smaller of the two balances. */
+export function redeemablePairs(yesRaw: bigint, noRaw: bigint): bigint {
+  const pairs = yesRaw < noRaw ? yesRaw : noRaw;
+  return pairs > B0 ? pairs : B0;
+}
+
 /** Formats a raw amount for display with up to `max` decimals (default 2). */
 export function formatRaw(raw: bigint, locale: string, max = 2): string {
   return new Intl.NumberFormat(locale, { maximumFractionDigits: max, minimumFractionDigits: 0 }).format(fromRaw(raw));

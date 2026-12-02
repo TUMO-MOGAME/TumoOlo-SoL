@@ -23,6 +23,12 @@
   --text-section: 24px;
   --text-body: 16px;
   --text-label: 14px;
+
+  /* The floating "Talk to Nearcast" button: its height, and the space kept free under the page for it
+     (button + 1rem offset + 1rem gap + the phone's safe area), so it never sits on top of the last content. */
+  --voice-pill-size: 3rem;
+  --voice-offset: calc(1rem + env(safe-area-inset-bottom));
+  --voice-reserve: calc(var(--voice-pill-size) + 2rem + env(safe-area-inset-bottom));
 }
 
 :root[data-theme="dark"] {

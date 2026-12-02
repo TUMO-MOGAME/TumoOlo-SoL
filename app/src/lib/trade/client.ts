@@ -8,7 +8,7 @@ import { signTransaction } from "../wallet/store.ts";
 import { browserRpcUrl } from "./constants.ts";
 import type { Direction } from "./math.ts";
 import { noMintOf, yesMintOf } from "./pmAmmIx.ts";
-import { buildClaimTx, buildSwapTx, readHoldings, signAndSend, simulateQuote, type Holdings, type SimQuote } from "./tx.ts";
+import { buildClaimTx, buildRedeemPairTx, buildSwapTx, QuoteError, readHoldings, signAndSend, simulateQuote, simulateRedeemPair, type Holdings, type SimQuote } from "./tx.ts";
 
 let conn: Connection | null = null;
 const connection = () => (conn ??= new Connection(browserRpcUrl(), "confirmed"));
@@ -53,6 +53,19 @@ export function swap(p: { owner: string; pmMarket: string; creator: string; dire
 export function claim(p: { owner: string; pmMarket: string; onSent?: (sig: string) => void }): Promise<string> {
   const owner = new PublicKey(p.owner);
   return signAndSend(connection(), buildClaimTx({ owner, market: new PublicKey(p.pmMarket) }), owner, signTransaction, p.onSent);
+}
+
+/**
+ * Redeem YES+NO pairs for mUSDC: simulate the exact transaction first (it must pay exactly `amount`), then the user
+ * signs in their own wallet. Nothing is sent if the simulation fails.
+ */
+export async function redeemPairs(p: { owner: string; pmMarket: string; amount: bigint; onChecked?: () => void; onSent?: (sig: string) => void }): Promise<string> {
+  const owner = new PublicKey(p.owner);
+  const market = new PublicKey(p.pmMarket);
+  const paid = await simulateRedeemPair(connection(), { owner, market, amount: p.amount });
+  if (paid !== p.amount) throw new QuoteError(`redeem simulation paid ${paid}, expected ${p.amount}`);
+  p.onChecked?.();
+  return signAndSend(connection(), buildRedeemPairTx({ owner, market, amount: p.amount }), owner, signTransaction, p.onSent);
 }
 
 /** YES and NO mint addresses for each market (for matching a wallet's token accounts to positions). */

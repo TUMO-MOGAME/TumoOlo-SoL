@@ -7,6 +7,7 @@ import { CITIES } from "@/content/cities";
 import { getMarkets } from "@/lib/chain";
 import { pageMetadata } from "@/lib/seo";
 import { describe, phase, yesChance } from "@/lib/markets";
+import { marketWinner } from "@/lib/positionOutcome";
 
 /** Market list re-read at most every 30 s; the wallet's balances are read in the browser. */
 export const revalidate = 30;
@@ -30,7 +31,8 @@ export default async function PositionsPage({ params }: PageProps<"/[locale]/pos
     .map((m) => {
       const d = describe(m.rule, CITIES, locale);
       const p = phase(m, nowS);
-      return { pmMarket: m.rule.pmMarket, question: tm(d.questionKey, d.values), chance: yesChance(m, nowS), resolved: Boolean(m.pm?.resolved) || p === "settled" || p === "fallback" };
+      const winner = marketWinner({ pmResolved: m.pm?.resolved, pmWinningSide: m.pm?.winningSide, ruleStatus: m.rule.status, ruleYesWon: m.rule.yesWon });
+      return { pmMarket: m.rule.pmMarket, question: tm(d.questionKey, d.values), chance: yesChance(m, nowS), resolved: Boolean(winner) || p === "settled" || p === "fallback", winner };
     });
 
   return (
