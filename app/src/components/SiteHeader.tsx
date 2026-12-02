@@ -1,11 +1,13 @@
-// Site header: brand, pill city search, "Near me", and the wallet pill (disabled and hidden on phones until trading
-// arrives in the next pass).
+// Site header: brand, pill city search, "Near me", and the wallet pill (connect, balance, "Get test money").
+// It also mounts the voice agent's cross-page trade-ticket router (PrepareTradeRouter), since it is on every page.
 
 import { getTranslations } from "next-intl/server";
 import { CITIES } from "@/content/cities";
 import { Link } from "@/i18n/navigation";
 import { CitySearch, type CityOption } from "./CitySearch";
 import { NearMeButton, type CityPoint } from "./NearMeButton";
+import { PrepareTradeRouter } from "./PrepareTradeRouter";
+import { WalletPill } from "./WalletPill";
 
 export const LOCATION_NOTE_ID = "location-note";
 
@@ -32,13 +34,8 @@ export async function SiteHeader({ locale }: { locale: string }) {
           <CitySearch options={options} />
         </div>
         <NearMeButton cities={points} noteId={LOCATION_NOTE_ID} />
-        <button
-          type="button"
-          disabled
-          className="hidden min-h-12 rounded-pill bg-fg px-5 py-3 text-label text-bg disabled:opacity-60 sm:inline-block"
-        >
-          {t("wallet")}
-        </button>
+        <WalletPill />
+        <PrepareTradeRouter />
       </header>
       <p id={LOCATION_NOTE_ID} className="mx-auto w-full max-w-6xl px-4 pt-2 text-label text-muted sm:px-6">
         {tc("privacy")}
