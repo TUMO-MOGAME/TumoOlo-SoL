@@ -128,6 +128,23 @@ Clash: X Layer TapeOut is due Fri 4 Dec at 18:00 SAST.
     Wallet now ~7.38 SOL and 221.8 mUSDC: **claim the faucet before the next day's run**.
   - Gotcha: under Git Bash pass `WALLET=//wsl.localhost/Ubuntu/home/tumo/nearcast-home/.config/solana/id.json`.
   - 23 keeper tests pass. Addresses are pinned against a live devnet market; args are round-tripped through the IDL coder.
+- 2 Dec ~13:00 UTC: **security fixes merged and deployed** ✅ (program upgrade sig `2b4CRTgq…Zfvo`, slot 528664805; app redeployed).
+  - SR-01/02: `create_market` is admin-only (`config` is the 2nd account). **Verified on live devnet:** a non-admin create
+    simulates to `NotAdmin` (6008).
+  - SR-01b: `settle_after` ≥ date 00:00 UTC + 10 h; the keeper also refuses to sign before local midnight + 8 h (FX: next 00:00 UTC).
+  - SR-09: `end_ts` ≤ now + 30 days. New errors: InvalidDate 6015, EndTooFar 6016.
+  - Keeper: refuses a non-admin WALLET; open.ts flags HIJACKED?/MISMATCH on existing rules (dry run 8 Dec: 6 ours verified,
+    0 foreign); settle.ts ignores non-admin rules; dry-run creator fix.
+  - App: lists only admin-created rules (`app/src/lib/admin.ts`).
+  - SR-04: sponsor and token routes require `Sec-Fetch-Site: same-origin` (live: curl without it gets 403).
+  - SR-05: race fixed. SR-06: daily cap of 40 payouts per instance. Turnstile + Upstash remain the real fix (needs keys).
+  - Tests on merged main: program 55, keeper 38, app 135 (228 total). Report: `docs/security-review.md`, with a "Status after fixes" column.
+- 2 Dec: **/stats** merged (counted from the chain).
+  - Markets created/open/settled/fallback, cities, trades, wallets (team vs external, `app/src/content/teamWallets.ts`),
+    volume, PDA fee balance, seeding shown separately.
+  - Layered cache, throttled RPC, last-good fallback.
+  - OrbitFlare free devnet keeps **no transaction history**, so history calls go to public devnet (`STATS_HISTORY_RPC_URL` optional).
+  - Honest count today: **0 external wallets**. Every trade so far is ours (e2e burner, video recorder).
 - 2 Dec: polish merged and deployed.
   - Voice pill: a round mic on phones, with space reserved under the page, so nothing important is covered at 360 or 1280.
   - Redeem YES+NO pairs: builder byte-for-byte vs the SDK; a devnet simulation paid exactly 1.000000 per pair.
