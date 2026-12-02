@@ -181,11 +181,11 @@ Clash: X Layer TapeOut is due Fri 4 Dec at 18:00 SAST.
 | 1 Dec | Stay on Anchor 1.2.2; use switchboard-on-demand without its `anchor` feature (`solana-v3` + getrandom `custom`) | The `anchor` feature doesn't compile on Anchor 1.x; the plain build does |
 | 1 Dec | Oracle gate postponed to midday Wed 2 Dec, not failed | Switchboard's Crossbar and devnet gateways are down (evidence in `spikes/oracle/quote-results.json`) |
 | 1 Dec | Repo: github.com/TUMO-MOGAME/TumoOlo-SoL (public) | Tumo created it |
+| 2 Dec | ElevenLabs: Tumo has a **Creator** account (~275 min/month) | Enough for the traction push; still cap sessions at ~3 min and rate-limit the token route |
+| 2 Dec | Legal details deferred; placeholders stay | Tumo will fill them before launch |
 | 1 Dec | YES/NO pills use black text | White on #0E9F6E/#E5484D fails WCAG AA (~3.3:1 and 3.9:1); black passes (~6.3:1 and 5.3:1) |
 
 ## Blockers
 - Switchboard's off-chain servers have been unreachable since 1 Dec 16:20 UTC, which blocks spike 2 end to end. Retry tonight and Wed morning.
   The keeper-attested route is live as the fallback.
-- Tumo to supply the ECTA/POPIA details for `app/src/content/messages/en.json` → `legal.*`: legal name, legal status, registration
-  number (or "not registered"), physical address, phone, email, information officer name and email.
-- Tumo to decide the ElevenLabs plan (Free while building; Creator $22/mo from Thu if the agent goes public).
+- ECTA/POPIA details: **deferred by Tumo (2 Dec)**. The `legal.*` placeholders stay until launch; fill them before any public post.
