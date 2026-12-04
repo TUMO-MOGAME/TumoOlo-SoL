@@ -5,6 +5,13 @@
 Clash: X Layer TapeOut is due Fri 4 Dec at 18:00 SAST.
 
 ## Done
+- 4 Dec: **voice agent live.** Tumo put the ElevenLabs key in `app/.env.local`. Its `ELEVENLABS_AGENT_ID` pointed at the
+  Social Assembly agent ("Emma"), so that agent was left untouched and `create-agent.mjs` made a new **"Nearcast guide"**
+  (4 client tools + language detection, auth on, voice from agent.json; no existing tools shared its tool names). Key and
+  new agent id are in Vercel Production; prod redeployed; live `/api/agent/token` gives 200 same-origin, 403 cross-site.
+  CSP: the client loads libsamplerate from jsdelivr only on websocket connections; we use WebRTC, so no change needed.
+  **Tumo: change `ELEVENLABS_AGENT_ID` in `app/.env.local` to the new id (in Vercel) for local dev.** Not yet tested: a
+  real spoken session in a browser (mic).
 - 2 Dec ~15:30 UTC session:
   - Redeployed `c89234c` (team-wallet update) to Vercel; live 200.
   - **8 Dec markets: 29/29 on devnet** (23 opened today, all verified; 0.53 SOL + 230 mUSDC; 1 authority top-up).
@@ -285,7 +292,7 @@ Clash: X Layer TapeOut is due Fri 4 Dec at 18:00 SAST.
   - The lead then set `localeCookie: false`, so **the site sets no cookies**.
   - Still to do:
     - fill `legal.*` placeholders (see Blockers)
-    - self-host ElevenLabs `libsamplerate` or add its CDN to the CSP when the voice agent lands
+    - ~~self-host ElevenLabs `libsamplerate` or add its CDN to the CSP~~ not needed: only the websocket path loads it; we use WebRTC (4 Dec)
     - set `NEXT_PUBLIC_SITE_URL` in production
   - 11 app tests, lint, typecheck and a 21-page build all clean.
 - 1 Dec, Agent E: README, MIT LICENSE, docs/voice-agent.md, scripts/check-switchboard.mjs (DOWN at 20:31 UTC); research §7
@@ -300,7 +307,7 @@ Clash: X Layer TapeOut is due Fri 4 Dec at 18:00 SAST.
 2. Markets for the judging window: 9, 10 and 11 Dec are 29/29; 12 Dec is 18/29; 13–15 Dec are queued for ~18:15 UTC
    (the pm-AMM faucet gives 1,000 mUSDC per wallet per hour, about 100 markets). Then refresh the stats snapshot and push.
 3. Fill the `legal.*` placeholders (they show in the live footer), then post `docs/traction-posts.md`. Check the sponsor balance (1 SOL ≈ 100 users) first.
-4. ElevenLabs: key + voice → `scripts/elevenlabs/create-agent.mjs`, Vercel env, then narrate and **rebuild the video**
+4. ElevenLabs: agent ✅ and Vercel env ✅ (4 Dec). Left: a spoken test on the live site, then narrate and **rebuild the video**
    (`video/script.md` captions changed: "network fees", "voice guide in your language") and put the YouTube link in submission.md.
 5. On submit day: refresh the stats snapshot and the Traction line in submission.md; tick Step 5.
 6. Retry Switchboard daily; native review of translations (`docs/i18n-review.md`, incl. the 4 strings changed 2 Dec).
